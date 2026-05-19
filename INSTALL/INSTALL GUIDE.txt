@@ -1,1 +1,46 @@
-https://fearxdev.gitbook.io/fearxdocs
+============================================================
+  nex_donatorsystem - Installation Guide
+  Made by NEX Development | wreckzy
+============================================================
+
+1. Drop the `nex_donatorsystem` folder into your resources directory
+   (e.g. resources/[assets]/nex_donatorsystem).
+
+2. Run `INSTALL/SQL/install.sql` against your server database.
+   This creates the following tables:
+     - nex_donatorsystem
+     - nex_donatorsystem_items
+     - nex_donatorsystem_categories
+     - nex_donatorsystem_purchases
+     - nex_donatorsystem_deals
+     - nex_donatorsystem_codes
+     - nex_donatorsystem_redeems
+     - nex_donatorsystem_settings
+
+3. Edit `configs/config.lua`:
+   - Set `Config.Locale`, `Config.Command`, `Config.Key`.
+   - Add your admin license identifiers to `Config.Admins`.
+
+4. Edit `configs/sv_config.lua`:
+   - Paste your Tebex server secret into `ServerConfig.TebexSecret`.
+   - Map your Tebex package IDs to coin amounts in
+     `ServerConfig.CoinPackages` (or leave it empty and use
+     `ServerConfig.CoinPerDollar` as a flat per-dollar rate).
+   - Replace the Discord webhook URLs with your own.
+
+5. Make sure these dependencies are running before
+   nex_donatorsystem starts:
+     - oxmysql
+     - ox_lib
+     - ox_inventory  (required for item/weapon delivery)
+     - qbx_core OR qb-core
+
+6. Add `ensure nex_donatorsystem` to your server.cfg.
+
+7. In-game, run `/prettyshop` (or press F5 by default) to
+   open the shop. Admins listed in Config.Admins will see the
+   Admin Panel tab inside the UI.
+
+============================================================
+  Made by NEX Development | wreckzy
+============================================================
