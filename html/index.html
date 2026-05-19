@@ -1,8 +1,17 @@
+<!--
+  ============================================================
+    nex_donatorsystem :: html/index.html
+    NEX Development | wreckzy
+    Tebex-integrated coin shop / donator system
+  ============================================================
+-->
 <!DOCTYPE html>
 <html>
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta charset="utf-8" />
+    <meta name="author" content="NEX Development | wreckzy" />
+    <meta name="application-name" content="nex_donatorsystem" />
     <link rel="stylesheet" href="globals.css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -202,6 +211,10 @@
           </div>
 
         </div>
+      </div>
+
+      <div id="nex-credit" style="position:fixed; bottom:8px; right:14px; z-index:100; pointer-events:none; font-family:'Geist',Helvetica,sans-serif; font-size:11px; letter-spacing:0.3px; color:rgba(255,255,255,0.45); text-shadow:0 1px 2px rgba(0,0,0,0.6);">
+        nex_donatorsystem &middot; made by <span style="color:#abfe08;">NEX Development | wreckzy</span>
       </div>
     </div>
 
@@ -1238,7 +1251,7 @@
               return;
             }
           }
-          fetch('https://FearX-Coinshop/close', { method: 'POST', body: JSON.stringify({}) });
+          fetch('https://nex_donatorsystem/close', { method: 'POST', body: JSON.stringify({}) });
         }
       });
 
@@ -1374,7 +1387,7 @@
       }
 
       function showToast(message, type) {
-        fetch('https://FearX-Coinshop/notify', { method: 'POST', body: JSON.stringify({ message: message, type: type || 'info' }) });
+        fetch('https://nex_donatorsystem/notify', { method: 'POST', body: JSON.stringify({ message: message, type: type || 'info' }) });
       }
 
       function createItemCard(item, size) {
@@ -1564,7 +1577,7 @@
       function confirmPayment() {
         if (!selectedItem) return;
         if (playerCoins < selectedItem.price) { showToast('Not enough coins!', 'error'); return; }
-        fetch('https://FearX-Coinshop/purchaseItem', { method: 'POST', body: JSON.stringify({ itemId: selectedItem.id }) })
+        fetch('https://nex_donatorsystem/purchaseItem', { method: 'POST', body: JSON.stringify({ itemId: selectedItem.id }) })
           .then(r => r.json()).then(data => {
             if (data.success) { showToast(data.message || 'Purchase successful!'); hideOverlay('payment'); }
             else { showToast(data.message || 'Purchase failed!', 'error'); }
@@ -1573,7 +1586,7 @@
 
       function testDrive() {
         if (!selectedItem || selectedItem.category !== 'vehicle') return;
-        fetch('https://FearX-Coinshop/testDrive', { method: 'POST', body: JSON.stringify({ itemId: selectedItem.id }) })
+        fetch('https://nex_donatorsystem/testDrive', { method: 'POST', body: JSON.stringify({ itemId: selectedItem.id }) })
           .then(r => r.json()).then(data => {
             if (data.success) showToast('Test drive started!');
             else showToast(data.message || 'Test drive failed!', 'error');
@@ -1618,7 +1631,7 @@
         if (btn) { btn.style.opacity = '0.5'; btn.style.pointerEvents = 'none'; }
         if (btnText) btnText.textContent = 'Redeeming...';
 
-        fetch('https://FearX-Coinshop/redeemCode', { method: 'POST', body: JSON.stringify({ redeemKey, targetId }) })
+        fetch('https://nex_donatorsystem/redeemCode', { method: 'POST', body: JSON.stringify({ redeemKey, targetId }) })
           .then(r => r.json()).then(data => {
             if (data.success) {
               showToast(data.message || 'Code redeemed successfully!');
@@ -1669,7 +1682,7 @@
       }
 
       function refreshAdminStats() {
-        fetch('https://FearX-Coinshop/getAdminStats', { method: 'POST', body: JSON.stringify({}) })
+        fetch('https://nex_donatorsystem/getAdminStats', { method: 'POST', body: JSON.stringify({}) })
           .then(r => r.json()).then(stats => {
             document.getElementById('stat-total-packages').textContent = (stats.totalPackages || 0).toLocaleString();
             document.getElementById('stat-total-sales').textContent = (stats.totalSales || 0).toLocaleString();
@@ -1681,7 +1694,7 @@
       function refreshRecentTransactions() {
         const container = document.getElementById('admin-recent-transactions');
         container.innerHTML = '<div class="text-white text-sm opacity-50 py-4 text-center [font-family:\'Geist\',Helvetica]">Loading...</div>';
-        fetch('https://FearX-Coinshop/getRecentTransactions', { method: 'POST', body: JSON.stringify({}) })
+        fetch('https://nex_donatorsystem/getRecentTransactions', { method: 'POST', body: JSON.stringify({}) })
           .then(r => r.json()).then(transactions => {
             if (!transactions || transactions.length === 0) {
               container.innerHTML = '<div class="text-white text-sm opacity-50 py-4 text-center [font-family:\'Geist\',Helvetica]">No transactions yet</div>';
@@ -1709,7 +1722,7 @@
       function refreshTopSelling() {
         const container = document.getElementById('admin-top-selling');
         container.innerHTML = '<div class="text-white text-sm opacity-50 py-4 text-center [font-family:\'Geist\',Helvetica]">Loading...</div>';
-        fetch('https://FearX-Coinshop/getTopSelling', { method: 'POST', body: JSON.stringify({}) })
+        fetch('https://nex_donatorsystem/getTopSelling', { method: 'POST', body: JSON.stringify({}) })
           .then(r => r.json()).then(items => {
             if (!items || items.length === 0) {
               container.innerHTML = '<div class="text-white text-sm opacity-50 py-4 text-center [font-family:\'Geist\',Helvetica]">No sales data yet</div>';
@@ -2071,7 +2084,7 @@
         if (currentCreateType === 'category') {
           const icon = document.getElementById('create-icon').value.trim();
           if (editingCategoryId) {
-            fetch('https://FearX-Coinshop/adminEditCategory', {
+            fetch('https://nex_donatorsystem/adminEditCategory', {
               method: 'POST',
               body: JSON.stringify({ id: editingCategoryId, name: name, icon: icon })
             }).then(r => r.json()).then(data => {
@@ -2083,7 +2096,7 @@
               }
             });
           } else {
-            fetch('https://FearX-Coinshop/adminCreateCategory', {
+            fetch('https://nex_donatorsystem/adminCreateCategory', {
               method: 'POST',
               body: JSON.stringify({ name: name, icon: icon })
             }).then(r => r.json()).then(data => {
@@ -2137,7 +2150,7 @@
 
         if (editingItemId) {
           itemData.id = editingItemId;
-          fetch('https://FearX-Coinshop/adminEditItem', { method: 'POST', body: JSON.stringify(itemData) })
+          fetch('https://nex_donatorsystem/adminEditItem', { method: 'POST', body: JSON.stringify(itemData) })
             .then(r => r.json()).then(data => {
               if (data.success) {
                 showToast(data.message || 'Updated successfully!');
@@ -2147,7 +2160,7 @@
               }
             });
         } else {
-          fetch('https://FearX-Coinshop/adminCreateItem', { method: 'POST', body: JSON.stringify(itemData) })
+          fetch('https://nex_donatorsystem/adminCreateItem', { method: 'POST', body: JSON.stringify(itemData) })
             .then(r => r.json()).then(data => {
               if (data.success) {
                 showToast(data.message || 'Created successfully!');
@@ -2298,19 +2311,19 @@
       function confirmDelete() {
         if (!pendingDeleteId) return;
         if (pendingDeleteType === 'category') {
-          fetch('https://FearX-Coinshop/adminDeleteCategory', { method: 'POST', body: JSON.stringify({ categoryId: pendingDeleteId }) })
+          fetch('https://nex_donatorsystem/adminDeleteCategory', { method: 'POST', body: JSON.stringify({ categoryId: pendingDeleteId }) })
             .then(r => r.json()).then(data => {
               if (data.success) showToast(data.message || 'Category deleted!');
               else showToast(data.message || 'Failed to delete!', 'error');
             });
         } else if (pendingDeleteType === 'deal') {
-          fetch('https://FearX-Coinshop/adminDeleteDeal', { method: 'POST', body: JSON.stringify({ dealId: pendingDeleteId }) })
+          fetch('https://nex_donatorsystem/adminDeleteDeal', { method: 'POST', body: JSON.stringify({ dealId: pendingDeleteId }) })
             .then(r => r.json()).then(data => {
               if (data.success) showToast(data.message || 'Deal deleted!');
               else showToast(data.message || 'Failed to delete!', 'error');
             });
         } else {
-          fetch('https://FearX-Coinshop/adminDeleteItem', { method: 'POST', body: JSON.stringify({ itemId: pendingDeleteId }) })
+          fetch('https://nex_donatorsystem/adminDeleteItem', { method: 'POST', body: JSON.stringify({ itemId: pendingDeleteId }) })
             .then(r => r.json()).then(data => {
               if (data.success) showToast(data.message || 'Item deleted!');
               else showToast(data.message || 'Failed to delete!', 'error');
@@ -2340,7 +2353,7 @@
 
       function confirmClearAll() {
         hideClearAllWarning();
-        fetch('https://FearX-Coinshop/adminClearAll', { method: 'POST', body: JSON.stringify({}) })
+        fetch('https://nex_donatorsystem/adminClearAll', { method: 'POST', body: JSON.stringify({}) })
           .then(r => r.json()).then(data => {
             if (data.success) showToast(data.message || 'All data cleared!');
             else showToast(data.message || 'Failed to clear data!', 'error');
@@ -2474,7 +2487,7 @@
       function confirmDealPurchase() {
         if (!selectedDeal) return;
         if (playerCoins < selectedDeal.price) { showToast('Not enough coins!', 'error'); return; }
-        fetch('https://FearX-Coinshop/purchaseDeal', { method: 'POST', body: JSON.stringify({ dealId: selectedDeal.id }) })
+        fetch('https://nex_donatorsystem/purchaseDeal', { method: 'POST', body: JSON.stringify({ dealId: selectedDeal.id }) })
           .then(r => r.json()).then(data => {
             if (data.success) { showToast(data.message || 'Deal purchased!'); hideOverlay('deal-purchase'); }
             else { showToast(data.message || 'Purchase failed!', 'error'); }
@@ -2608,7 +2621,7 @@
         if (!expiresIn || expiresIn <= 0) { showToast('Please enter a valid expiry time (e.g., 12H 30M 00S)!', 'error'); return; }
         if (dealSelectedItems.length === 0) { showToast('Please select at least 1 item!', 'error'); return; }
 
-        fetch('https://FearX-Coinshop/adminCreateDeal', { method: 'POST', body: JSON.stringify({
+        fetch('https://nex_donatorsystem/adminCreateDeal', { method: 'POST', body: JSON.stringify({
           name: name,
           description: document.getElementById('deal-description').value.trim(),
           price: price,
@@ -2665,7 +2678,7 @@
       function refreshOnlinePlayers() {
         const list = document.getElementById('admin-players-list');
         list.innerHTML = '<div class="flex items-center justify-center py-8 text-white opacity-50 [font-family:\'Geist\',Helvetica] text-sm">Loading...</div>';
-        fetch('https://FearX-Coinshop/getOnlinePlayers', { method: 'POST', body: JSON.stringify({}) })
+        fetch('https://nex_donatorsystem/getOnlinePlayers', { method: 'POST', body: JSON.stringify({}) })
           .then(r => r.json()).then(players => {
             onlinePlayersCache = players || [];
             renderPlayersList(onlinePlayersCache);
@@ -2725,7 +2738,7 @@
         const targetId = document.getElementById('modal-set-id').value.trim();
         const amount = document.getElementById('modal-set-amount').value.trim();
         if (!targetId || amount === '') { showToast('Fill in the amount!', 'error'); return; }
-        fetch('https://FearX-Coinshop/adminSetCoins', { method: 'POST', body: JSON.stringify({ targetId: String(targetId), amount: amount }) })
+        fetch('https://nex_donatorsystem/adminSetCoins', { method: 'POST', body: JSON.stringify({ targetId: String(targetId), amount: amount }) })
           .then(r => r.json()).then(data => {
             if (data.success) { showToast(data.message); hideSetCoinsModal(); refreshOnlinePlayers(); }
             else showToast(data.message || 'Failed', 'error');
@@ -2747,7 +2760,7 @@
         const targetId = document.getElementById('modal-give-id').value.trim();
         const amount = document.getElementById('modal-give-amount').value.trim();
         if (!targetId || !amount) { showToast('Fill in both fields!', 'error'); return; }
-        fetch('https://FearX-Coinshop/adminGiveCoins', { method: 'POST', body: JSON.stringify({ targetId, amount }) })
+        fetch('https://nex_donatorsystem/adminGiveCoins', { method: 'POST', body: JSON.stringify({ targetId, amount }) })
           .then(r => r.json()).then(data => {
             if (data.success) { showToast(data.message); hideGiveCoinsModal(); refreshOnlinePlayers(); }
             else showToast(data.message || 'Failed', 'error');
@@ -2758,7 +2771,7 @@
         const list = document.getElementById('admin-activity-logs');
         if (!list) return;
         list.innerHTML = '<div class="text-white text-sm opacity-50 py-4 text-center [font-family:\'Geist\',Helvetica]">Loading...</div>';
-        fetch('https://FearX-Coinshop/getPurchaseHistory', { method: 'POST', body: JSON.stringify({}) })
+        fetch('https://nex_donatorsystem/getPurchaseHistory', { method: 'POST', body: JSON.stringify({}) })
           .then(r => r.json()).then(history => {
             if (!history || history.length === 0) {
               list.innerHTML = '<div class="text-white text-sm opacity-50 py-4 text-center [font-family:\'Geist\',Helvetica]">No activity yet</div>';
@@ -2997,7 +3010,7 @@
 
       function saveThemeSettings() {
         const settings = getThemeFromForm();
-        fetch('https://FearX-Coinshop/adminSaveSettings', {
+        fetch('https://nex_donatorsystem/adminSaveSettings', {
           method: 'POST',
           body: JSON.stringify(settings)
         }).then(r => r.json()).then(data => {
@@ -3021,7 +3034,7 @@
       }
 
       function resetThemeSettings() {
-        fetch('https://FearX-Coinshop/adminResetSettings', {
+        fetch('https://nex_donatorsystem/adminResetSettings', {
           method: 'POST',
           body: JSON.stringify({})
         }).then(r => r.json()).then(data => {
