@@ -1,3 +1,8 @@
+--[[
+    nex_donatorsystem :: locales/_init.lua
+    NEX Development | wreckzy
+]]
+
 Locales = Locales or {}
 
 function T(key, ...)
