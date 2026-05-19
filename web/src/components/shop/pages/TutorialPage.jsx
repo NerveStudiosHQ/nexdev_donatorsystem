@@ -1,0 +1,61 @@
+// nex_donatorsystem :: src/components/shop/pages/TutorialPage.jsx — NEX Development | wreckzy
+
+import { FiBookOpen, FiShoppingCart, FiGift, FiUsers } from 'react-icons/fi';
+import { useT } from '../../../state/AppContext.jsx';
+import PageHeader from '../PageHeader.jsx';
+
+function Step({ index, icon: Icon, title, body }) {
+  return (
+    <div className="ox-card p-5 flex gap-4">
+      <div className="shrink-0 flex flex-col items-center">
+        <div className="w-11 h-11 rounded-ox bg-white text-black flex items-center justify-center font-bold text-[16px]">
+          {index}
+        </div>
+        <div className="w-px flex-1 bg-white/10 mt-2 mb-1" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2 mb-1.5">
+          <Icon className="w-4 h-4 text-zinc-300" />
+          <h3 className="text-[15px] font-bold text-white">{title}</h3>
+        </div>
+        <p className="text-[13px] text-zinc-400 leading-relaxed">{body}</p>
+      </div>
+    </div>
+  );
+}
+
+export default function TutorialPage() {
+  const t = useT();
+  return (
+    <div className="flex flex-col h-full overflow-hidden">
+      <PageHeader
+        icon={FiBookOpen}
+        title={t('ui_tutorial', 'Tutorial')}
+        subtitle={t('ui_tutorial_desc', 'This section will show you all the required knowledge on how to use this system')}
+      />
+
+      <div className="flex-1 overflow-y-auto scrollbar-hide">
+        <div className="px-7 py-6 max-w-[840px] flex flex-col gap-3">
+          <Step
+            index={1}
+            icon={FiShoppingCart}
+            title={t('ui_step_1', 'Step 1') + ' — Purchase a coin package'}
+            body={t('ui_tutorial_step_1', 'First get the TBX ID from here:') + ' Open your server\'s Tebex store, choose a coin package, complete checkout. Tebex emails you a transaction id that starts with `tbx-`.'}
+          />
+          <Step
+            index={2}
+            icon={FiGift}
+            title={t('ui_step_2', 'Step 2') + ' — Redeem coins to your wallet'}
+            body={t('ui_tutorial_step_2', 'Once you have the TBX ID, go to redeem and paste the TBX ID in the redeem box')}
+          />
+          <Step
+            index={3}
+            icon={FiUsers}
+            title={t('ui_step_3_title', 'Step 3 - How to Gift')}
+            body={t('ui_tutorial_step_3', 'Optionally, if you want to gift it to someone, press "Gift to Someone". They must be online to do this. Put their server ID and then paste the TBX ID and they will receive the coins.')}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
