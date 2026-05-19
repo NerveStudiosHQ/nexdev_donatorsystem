@@ -1,0 +1,131 @@
+// nex_donatorsystem :: src/state/AppContext.jsx — NEX Development | wreckzy
+//
+// App-wide state for the coin-shop NUI.  Pulls payloads off the
+// `window.postMessage` bridge and exposes a small API (state, update,
+// useT, useNotify) to the rest of the React tree.
+
+import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import { onMessage, sendToLua } from '../lib/nui';
+
+const AppContext = createContext(null);
+
+const initialState = {
+  open: false,
+  items: [],
+  categories: [],
+  deals: [],
+  coins: 0,
+  playerName: 'Player',
+  playerAvatar: '',
+  isAdmin: false,
+  dealResetHour: 0,
+  settings: {},
+  locale: {},
+  logo: '',
+
+  toasts: [],   // [{ id, message, type }]
+};
+
+let _toastId = 0;
+
+export function AppProvider({ children }) {
+  const [state, setState] = useState(initialState);
+  const updateRef = useRef();
+
+  const update = useCallback((patch) => {
+    setState((s) => ({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) }));
+  }, []);
+  updateRef.current = update;
+
+  const pushToast = useCallback((message, type = 'inform') => {
+    if (!message) return;
+    const id = ++_toastId;
+    setState((s) => ({ ...s, toasts: [...s.toasts, { id, message, type }] }));
+    setTimeout(() => {
+      setState((s) => ({ ...s, toasts: s.toasts.filter((t) => t.id !== id) }));
+    }, 3500);
+  }, []);
+
+  useEffect(() => {
+    const off = onMessage((data) => {
+      if (!data || !data.action) return;
+      switch (data.action) {
+        case 'open':
+          update({
+            open: true,
+            items: data.items || [],
+            categories: data.categories || [],
+            deals: data.deals || [],
+            coins: data.coins || 0,
+            playerName: data.playerName || 'Player',
+            playerAvatar: data.playerAvatar || '',
+            isAdmin: !!data.isAdmin,
+            dealResetHour: data.dealResetHour || 0,
+            settings: data.settings || {},
+            locale: data.locale || {},
+            logo: data.logo || '',
+          });
+          break;
+        case 'close':
+          update({ open: false });
+          break;
+        case 'updateCoins':
+          update({ coins: data.coins || 0 });
+          break;
+        case 'refreshItems':
+          update({ items: data.items || [] });
+          break;
+        case 'refreshCategories':
+          update({ categories: data.categories || [] });
+          break;
+        case 'refreshDeals':
+          update({ deals: data.deals || [] });
+          break;
+        case 'notify':
+          pushToast(data.message, data.type || 'inform');
+          break;
+        default:
+          break;
+      }
+    });
+
+    // ESC closes the shop
+    const onKey = (e) => {
+      if (e.key === 'Escape') sendToLua('close');
+    };
+    window.addEventListener('keydown', onKey);
+
+    // Tell Lua the UI is ready (idempotent on Lua side)
+    sendToLua('uiReady', {});
+
+    return () => {
+      off();
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [update, pushToast]);
+
+  const value = useMemo(() => ({ state, update, pushToast }), [state, update, pushToast]);
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used within AppProvider');
+  return ctx;
+}
+
+export function useT() {
+  const { state } = useApp();
+  return (key, fallback, ...args) => {
+    let s = (state.locale && state.locale[key]) || fallback || key;
+    if (args.length > 0) {
+      let i = 0;
+      s = String(s).replace(/%[sd]/g, () => args[i++] ?? '');
+    }
+    return s;
+  };
+}
+
+export function useNotify() {
+  return useApp().pushToast;
+}
