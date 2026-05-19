@@ -1,3 +1,10 @@
+--[[
+    ╔══════════════════════════════════════════════════════════╗
+    ║   nex_donatorsystem :: configs/config.lua (shared)       ║
+    ║   NEX Development | wreckzy                              ║
+    ╚══════════════════════════════════════════════════════════╝
+]]
+
 Config = {}
 
 Config.Locale = 'en' -- Supported: 'en', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'pt'
