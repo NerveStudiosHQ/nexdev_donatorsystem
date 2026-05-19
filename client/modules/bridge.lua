@@ -11,6 +11,12 @@
 local UI = Nex.UI
 local TD = Nex.TestDrive
 
+-- React side fires this once it's mounted.  No-op response so the
+-- console doesn't complain about an unregistered callback.
+RegisterNUICallback('uiReady', function(_, cb)
+    cb({ ok = true })
+end)
+
 RegisterNUICallback('close', function(_, cb)
     UI.close()
     cb({ ok = true })
