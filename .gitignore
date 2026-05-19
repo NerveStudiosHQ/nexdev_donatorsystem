@@ -1,0 +1,11 @@
+# node toolchain — don't track dependency trees
+web/node_modules/
+node_modules/
+
+# OS junk
+Thumbs.db
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
