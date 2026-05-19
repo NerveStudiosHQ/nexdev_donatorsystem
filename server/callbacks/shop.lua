@@ -1,0 +1,181 @@
+--[[
+    nex_donatorsystem :: server/callbacks/shop.lua
+    NEX Development | wreckzy
+
+    Player-facing callbacks: getShopData, getItem, purchaseItem,
+    purchaseDeal, redeemCode.  All requests pass through the
+    Security.checkRate or Security.protectedCallback wrapper.
+]]
+
+local FW    = Nex.Framework
+local SEC   = Nex.Security
+local CACHE = Nex.Cache
+local COINS = Nex.Coins
+local TBX   = Nex.Tebex
+local DEL   = Nex.Delivery
+local WH    = Nex.Webhook
+local DB    = Nex.DB
+
+local function tr(k, ...) return T and T(k, ...) or k end
+
+local function notify(src, msg, ntype)
+    TriggerClientEvent('nex_donatorsystem:client:notify', src, msg, ntype or 'inform')
+end
+
+local function logPurchase(identifier, itemId, price)
+    DB.insert('INSERT INTO nex_donatorsystem_purchases (identifier, item_id, price) VALUES (?, ?, ?)',
+        { identifier, itemId, price })
+end
+
+-- ============================================================
+-- Shop data fetch
+-- ============================================================
+lib.callback.register('nex_donatorsystem:server:getShopData', function(src)
+    if not SEC.checkRate(src, 'getShopData') then return {} end
+    local identifier = FW.getIdentifier(src)
+    return {
+        items        = CACHE.items,
+        categories   = CACHE.categories,
+        deals        = CACHE.deals,
+        settings     = CACHE.settings,
+        coins        = COINS.get(identifier),
+        playerName   = FW.getPlayerName(src),
+        playerAvatar = '',
+        isAdmin      = SEC.isAdmin(src),
+    }
+end)
+
+lib.callback.register('nex_donatorsystem:server:getItem', function(src, itemId)
+    if not SEC.checkRate(src, 'getItem') then return nil end
+    if not SEC.isString(itemId, 64) then return nil end
+    return CACHE.getItem(itemId)
+end)
+
+-- ============================================================
+-- Single-item purchase
+-- ============================================================
+SEC.protectedCallback('purchaseItem', {}, function(src, data)
+    if not SEC.isString(data.itemId, 64) then
+        return { success = false, message = tr('item_not_found') }
+    end
+    local item = CACHE.getItem(data.itemId)
+    if not item then return { success = false, message = tr('item_not_found') } end
+
+    local identifier = FW.getIdentifier(src)
+    if COINS.get(identifier) < item.price then
+        return { success = false, message = tr('not_enough_coins') }
+    end
+
+    local ok, err = DEL.deliver(src, item)
+    if not ok then return { success = false, message = err or 'Delivery failed' } end
+
+    local newBalance = COINS.add(identifier, -item.price)
+    logPurchase(identifier, item.id, item.price)
+    TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, newBalance)
+
+    WH.send('purchases', '🛒 Coin Shop Purchase',
+        ('**%s** purchased **%s** for **%d** coins.'):format(FW.getPlayerName(src), item.name, item.price), {
+            { name = 'Identifier', value = identifier, inline = true },
+            { name = 'Source ID',  value = tostring(src), inline = true },
+            { name = 'Balance',    value = tostring(newBalance), inline = true },
+        })
+
+    return { success = true, message = tr('purchase_successful') }
+end)
+
+-- ============================================================
+-- Deal bundle purchase
+-- ============================================================
+SEC.protectedCallback('purchaseDeal', {}, function(src, data)
+    if not SEC.isString(data.dealId, 64) then
+        return { success = false, message = tr('deal_not_found') }
+    end
+    local deal
+    for _, d in ipairs(CACHE.deals) do
+        if d.id == data.dealId then deal = d; break end
+    end
+    if not deal then return { success = false, message = tr('deal_not_found') } end
+    if not deal.items or #deal.items == 0 then
+        return { success = false, message = tr('deal_no_items') }
+    end
+
+    local identifier = FW.getIdentifier(src)
+    if COINS.get(identifier) < deal.price then
+        return { success = false, message = tr('not_enough_coins') }
+    end
+
+    for _, item in ipairs(deal.items) do
+        local ok, err = DEL.deliver(src, item)
+        if not ok then return { success = false, message = err or 'Delivery failed' } end
+    end
+
+    local newBalance = COINS.add(identifier, -deal.price)
+    logPurchase(identifier, 'deal:' .. deal.id, deal.price)
+    TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, newBalance)
+
+    local names = {}
+    for _, i in ipairs(deal.items) do names[#names + 1] = i.name end
+    WH.send('purchases', '🔥 Deal Purchased',
+        ('**%s** bought the **%s** deal for **%d** coins.'):format(FW.getPlayerName(src), deal.name, deal.price), {
+            { name = 'Items', value = table.concat(names, ', '), inline = false },
+        })
+
+    return { success = true, message = tr('deal_purchased') }
+end)
+
+-- ============================================================
+-- Tebex order redemption
+-- ============================================================
+SEC.protectedCallback('redeemCode', {}, function(src, data)
+    local redeemKey = SEC.sanitizeString(data.redeemKey, 100):gsub('^%s+', ''):gsub('%s+$', '')
+    local targetId  = SEC.sanitizeString(data.targetId, 16)
+
+    if redeemKey == '' or not redeemKey:match('^tbx%-') then
+        return { success = false, message = tr('invalid_order_detailed') }
+    end
+
+    local existing = DB.single('SELECT id FROM nex_donatorsystem_redeems WHERE redeem_key = ?', { redeemKey })
+    if existing then return { success = false, message = tr('order_already_redeemed') } end
+
+    local p = promise.new()
+    TBX.fetchPayment(redeemKey, function(payment, err)
+        p:resolve({ payment = payment, err = err })
+    end)
+    local res = Citizen.Await(p)
+    if not res.payment then return { success = false, message = tr('invalid_order_detailed') } end
+
+    local coins = TBX.calcCoins(res.payment)
+    if coins <= 0 then return { success = false, message = tr('invalid_order_detailed') } end
+
+    local receiverSrc = src
+    if targetId ~= '' then
+        local numeric = tonumber(targetId)
+        if numeric and GetPlayerName(numeric) then
+            receiverSrc = numeric
+        else
+            return { success = false, message = tr('target_not_found') }
+        end
+    end
+
+    local receiverIdentifier = FW.getIdentifier(receiverSrc)
+    local newBalance = COINS.add(receiverIdentifier, coins)
+
+    DB.insert(
+        'INSERT INTO nex_donatorsystem_redeems (identifier, redeem_key, coins_added) VALUES (?, ?, ?)',
+        { receiverIdentifier, redeemKey, coins }
+    )
+
+    TriggerClientEvent('nex_donatorsystem:client:updateCoins', receiverSrc, newBalance)
+    if receiverSrc ~= src then
+        notify(receiverSrc, tr('received_coins_gift', coins), 'success')
+    end
+
+    WH.send('redeems', '🎟️ Tebex Code Redeemed',
+        ('**%s** redeemed **%d** coins.'):format(FW.getPlayerName(src), coins), {
+            { name = 'Order',    value = redeemKey, inline = true },
+            { name = 'Receiver', value = ('%s (%d)'):format(FW.getPlayerName(receiverSrc), receiverSrc), inline = true },
+            { name = 'Balance',  value = tostring(newBalance), inline = true },
+        })
+
+    return { success = true, message = tr('successfully_redeemed', coins) }
+end)
