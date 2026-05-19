@@ -1,10 +1,15 @@
-CREATE TABLE IF NOT EXISTS `fearx_coinshop` (
+-- ============================================================
+--   nex_donatorsystem :: install.sql
+--   NEX Development | wreckzy
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS `nex_donatorsystem` (
     `identifier` VARCHAR(60) NOT NULL,
     `coins` INT NOT NULL DEFAULT 0,
     PRIMARY KEY (`identifier`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `fearx_coinshop_items` (
+CREATE TABLE IF NOT EXISTS `nex_donatorsystem_items` (
     `id` VARCHAR(50) NOT NULL,
     `name` VARCHAR(100) NOT NULL,
     `description` VARCHAR(255) DEFAULT '',
@@ -22,7 +27,7 @@ CREATE TABLE IF NOT EXISTS `fearx_coinshop_items` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `fearx_coinshop_categories` (
+CREATE TABLE IF NOT EXISTS `nex_donatorsystem_categories` (
     `id` VARCHAR(50) NOT NULL,
     `name` VARCHAR(100) NOT NULL,
     `icon` VARCHAR(500) DEFAULT '',
@@ -31,7 +36,7 @@ CREATE TABLE IF NOT EXISTS `fearx_coinshop_categories` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `fearx_coinshop_purchases` (
+CREATE TABLE IF NOT EXISTS `nex_donatorsystem_purchases` (
     `id` INT AUTO_INCREMENT,
     `identifier` VARCHAR(60) NOT NULL,
     `item_id` VARCHAR(50) NOT NULL,
@@ -40,7 +45,7 @@ CREATE TABLE IF NOT EXISTS `fearx_coinshop_purchases` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `fearx_coinshop_deals` (
+CREATE TABLE IF NOT EXISTS `nex_donatorsystem_deals` (
     `id` VARCHAR(50) NOT NULL,
     `name` VARCHAR(100) NOT NULL,
     `description` VARCHAR(255) DEFAULT '',
@@ -52,7 +57,7 @@ CREATE TABLE IF NOT EXISTS `fearx_coinshop_deals` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `fearx_coinshop_codes` (
+CREATE TABLE IF NOT EXISTS `nex_donatorsystem_codes` (
     `id` INT AUTO_INCREMENT,
     `tbx_id` VARCHAR(100) NOT NULL UNIQUE,
     `coins` INT NOT NULL DEFAULT 0,
@@ -63,7 +68,7 @@ CREATE TABLE IF NOT EXISTS `fearx_coinshop_codes` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `fearx_coinshop_redeems` (
+CREATE TABLE IF NOT EXISTS `nex_donatorsystem_redeems` (
     `id` INT AUTO_INCREMENT,
     `identifier` VARCHAR(60) NOT NULL,
     `redeem_key` VARCHAR(100) NOT NULL UNIQUE,
@@ -72,19 +77,19 @@ CREATE TABLE IF NOT EXISTS `fearx_coinshop_redeems` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `fearx_coinshop_settings` (
+CREATE TABLE IF NOT EXISTS `nex_donatorsystem_settings` (
     `key` VARCHAR(50) NOT NULL,
     `value` TEXT NOT NULL,
     PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT IGNORE INTO `fearx_coinshop_categories` (`id`, `name`, `icon`, `type`) VALUES
+INSERT IGNORE INTO `nex_donatorsystem_categories` (`id`, `name`, `icon`, `type`) VALUES
 ('vehicles', 'Vehicles', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J003IDExbDItNGg2bDIgNCcvPjxyZWN0IHg9JzQnIHk9JzExJyB3aWR0aD0nMTYnIGhlaWdodD0nNicgcng9JzEnLz48Y2lyY2xlIGN4PSc3LjUnIGN5PScxNycgcj0nMS41Jy8+PGNpcmNsZSBjeD0nMTYuNScgY3k9JzE3JyByPScxLjUnLz48L3N2Zz4=', 'vehicle'),
 ('items', 'Items', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00xMiAzbDkgNC41djlMMTIgMjFsLTktNC41di05TDEyIDN6Jy8+PHBhdGggZD0nTTEyIDEybDktNC41TTEyIDEydjlNMTIgMTJMMyA3LjUnLz48L3N2Zz4=', 'item'),
 ('weapons', 'Weapons', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzEyJyBjeT0nMTInIHI9JzgnLz48cGF0aCBkPSdNMTIgMnY0TTEyIDE4djRNMiAxMmg0TTE4IDEyaDQnLz48L3N2Zz4=', 'weapon'),
 ('tools', 'Tools', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00xNC43IDYuM2ExIDEgMCAwMDAgMS40bDEuNiAxLjZhMSAxIDAgMDAxLjQgMGwzLjc3LTMuNzdhNiA2IDAgMDEtNy45NCA3Ljk0bC02LjkxIDYuOTFhMi4xMiAyLjEyIDAgMDEtMy0zbDYuOTEtNi45MWE2IDYgMCAwMTcuOTQtNy45NGwtMy43NiAzLjc2eicvPjwvc3ZnPg==', 'tool');
 
-INSERT IGNORE INTO `fearx_coinshop_items` (`id`, `name`, `description`, `category`, `tags`, `price`, `images`, `spawn_name`, `trending`) VALUES
+INSERT IGNORE INTO `nex_donatorsystem_items` (`id`, `name`, `description`, `category`, `tags`, `price`, `images`, `spawn_name`, `trending`) VALUES
 ('veh_adder', 'Truffade Adder', 'The pinnacle of automotive engineering. A Bugatti Veyron-inspired hypercar with a top speed that will blow your mind.', 'vehicle', '["supercar","fast","luxury"]', 5000, '["https://raw.githubusercontent.com/MericcaN41/gta5carimages/main/images/adder.png"]', 'adder', 1),
 ('veh_zentorno', 'Pegassi Zentorno', 'Italian engineering at its finest. This Lamborghini-inspired beast dominates every race it enters.', 'vehicle', '["supercar","racing","fast"]', 4500, '["https://raw.githubusercontent.com/MericcaN41/gta5carimages/main/images/zentorno.png"]', 'zentorno', 0),
 ('veh_t20', 'Progen T20', 'A McLaren P1-inspired masterpiece. Lightweight, powerful, and absolutely gorgeous.', 'vehicle', '["supercar","racing","premium"]', 5500, '["https://raw.githubusercontent.com/MericcaN41/gta5carimages/main/images/t20.png"]', 't20', 1),
@@ -111,7 +116,7 @@ INSERT IGNORE INTO `fearx_coinshop_items` (`id`, `name`, `description`, `categor
 ('veh_vigilante', 'Vigilante', 'The Batmobile of GTA. Rocket boost, explosive resistance, and pure intimidation.', 'vehicle', '["special","military","rocket"]', 15000, '["https://raw.githubusercontent.com/MericcaN41/gta5carimages/main/images/vigilante.png"]', 'vigilante', 0),
 ('veh_scramjet', 'Declasse Scramjet', 'A rocket-powered sports car with a boost and jump ability. Maximum chaos guaranteed.', 'vehicle', '["special","rocket","fun"]', 11000, '["https://raw.githubusercontent.com/MericcaN41/gta5carimages/main/images/scramjet.png"]', 'scramjet', 0);
 
-INSERT IGNORE INTO `fearx_coinshop_items` (`id`, `name`, `description`, `category`, `tags`, `price`, `images`, `item_name`, `item_count`, `trending`) VALUES
+INSERT IGNORE INTO `nex_donatorsystem_items` (`id`, `name`, `description`, `category`, `tags`, `price`, `images`, `item_name`, `item_count`, `trending`) VALUES
 ('item_repairkit', 'Vehicle Repair Kit', 'Fix your ride on the spot. No mechanic needed. Contains everything for field repairs.', 'item', '["essential","vehicle","repair"]', 350, '["https://raw.githubusercontent.com/McKleans-Scripts/mk-items/main/mechanic/repairkit.png"]', 'repairkit', 3, 0),
 ('item_medkit', 'First Aid Kit', 'Military-grade first aid kit. Heals you up when the going gets tough.', 'item', '["essential","health","medical"]', 300, '["https://raw.githubusercontent.com/McKleans-Scripts/mk-items/main/medical/firstaid_bandage.png"]', 'medikit', 5, 0),
 ('item_bandage', 'Bandage Pack', 'A bulk pack of 10 bandages. Quick and easy wound treatment in the field.', 'item', '["essential","health","medical"]', 200, '["https://raw.githubusercontent.com/McKleans-Scripts/mk-items/main/medical/bandage.png"]', 'bandage', 10, 0),
@@ -128,7 +133,7 @@ INSERT IGNORE INTO `fearx_coinshop_items` (`id`, `name`, `description`, `categor
 ('item_tablet', 'Tablet', 'A high-end tablet device. Access the dark web and manage your operations.', 'item', '["tech","utility","premium"]', 1200, '["https://raw.githubusercontent.com/McKleans-Scripts/mk-items/main/tech/tablet.png"]', 'tablet', 1, 0),
 ('item_drone', 'Surveillance Drone', 'A compact drone with a camera for aerial reconnaissance.', 'item', '["tech","recon","premium"]', 2000, '["https://raw.githubusercontent.com/McKleans-Scripts/mk-items/main/tech/drone.png"]', 'drone', 1, 1);
 
-INSERT IGNORE INTO `fearx_coinshop_items` (`id`, `name`, `description`, `category`, `tags`, `price`, `images`, `weapon_name`, `trending`) VALUES
+INSERT IGNORE INTO `nex_donatorsystem_items` (`id`, `name`, `description`, `category`, `tags`, `price`, `images`, `weapon_name`, `trending`) VALUES
 ('wep_pistol', 'Combat Pistol', 'A reliable 9mm sidearm. Compact, accurate, and deadly at close range.', 'weapon', '["pistol","sidearm","basic"]', 500, '["https://raw.githubusercontent.com/aifazi/items-images/main/weapons/pistol/weapon_combatpistol.png"]', 'WEAPON_COMBATPISTOL', 0),
 ('wep_pistol50', 'Pistol .50', 'A hand cannon that packs a devastating punch. One shot is all it takes.', 'weapon', '["pistol","powerful","premium"]', 800, '["https://raw.githubusercontent.com/aifazi/items-images/main/weapons/pistol/weapon_pistol50.png"]', 'WEAPON_PISTOL50', 0),
 ('wep_heavypistol', 'Heavy Pistol', 'A tactical pistol with high stopping power. Favored by professionals.', 'weapon', '["pistol","tactical","heavy"]', 700, '["https://raw.githubusercontent.com/aifazi/items-images/main/weapons/pistol/weapon_heavypistol.png"]', 'WEAPON_HEAVYPISTOL', 0),
@@ -142,7 +147,7 @@ INSERT IGNORE INTO `fearx_coinshop_items` (`id`, `name`, `description`, `categor
 ('wep_sniper', 'Sniper Rifle', 'A bolt-action sniper rifle for long-range engagements. One shot, one kill.', 'weapon', '["sniper","longrange","precision"]', 3000, '["https://raw.githubusercontent.com/aifazi/items-images/main/weapons/sniper/weapon_sniperrifle.png"]', 'WEAPON_SNIPERRIFLE', 0),
 ('wep_heavysniper', 'Heavy Sniper', 'An anti-materiel rifle that can punch through armored vehicles. Devastating power.', 'weapon', '["sniper","heavy","premium"]', 5000, '["https://raw.githubusercontent.com/aifazi/items-images/main/weapons/sniper/weapon_heavysniper.png"]', 'WEAPON_HEAVYSNIPER', 0);
 
-INSERT IGNORE INTO `fearx_coinshop_items` (`id`, `name`, `description`, `category`, `tags`, `price`, `images`, `item_name`, `item_count`, `trending`) VALUES
+INSERT IGNORE INTO `nex_donatorsystem_items` (`id`, `name`, `description`, `category`, `tags`, `price`, `images`, `item_name`, `item_count`, `trending`) VALUES
 ('tool_binoculars', 'Binoculars', 'High-powered military binoculars. See your targets from a safe distance.', 'tool', '["recon","tactical","utility"]', 400, '["https://raw.githubusercontent.com/McKleans-Scripts/mk-items/main/tools/binoculars.png"]', 'binoculars', 1, 0),
 ('tool_metaldetector', 'Metal Detector', 'Find buried treasure and hidden valuables. A must-have for treasure hunters.', 'tool', '["treasure","hobby","outdoor"]', 600, '["https://raw.githubusercontent.com/McKleans-Scripts/mk-items/main/tools/metaldetector.png"]', 'metaldetector', 1, 0),
 ('tool_safecracker', 'Safe Cracker Kit', 'Professional safe cracking tools. For those high-risk high-reward operations.', 'tool', '["heist","utility","premium"]', 1500, '["https://raw.githubusercontent.com/McKleans-Scripts/mk-items/main/tools/safecracker.png"]', 'safecracker', 1, 1),
