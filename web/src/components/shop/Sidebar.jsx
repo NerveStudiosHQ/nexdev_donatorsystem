@@ -4,6 +4,7 @@ import { FiHome, FiBookOpen, FiGift, FiShield, FiLogOut } from 'react-icons/fi';
 import { useApp, useT } from '../../state/AppContext.jsx';
 import { sendToLua } from '../../lib/nui';
 import { Coin } from '../ui/Primitives.jsx';
+import Watermark from '../ui/Watermark.jsx';
 
 const LOGO_URL = 'https://r2.fivemanage.com/R7IAid9kRm2Lfcw4iVs2o/ZEX-dev-banner-1000x1000-removebg-preview.png';
 
@@ -89,6 +90,9 @@ export default function Sidebar({ current, onSwitch, onOpenAdmin }) {
           <FiLogOut className="w-4 h-4" />
           <span>{t('ui_close', 'Close')}</span>
         </button>
+
+        <div className="ox-divider mt-4 mb-3" />
+        <Watermark className="px-1" />
       </div>
     </aside>
   );
