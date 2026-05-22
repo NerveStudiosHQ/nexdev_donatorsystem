@@ -87,8 +87,10 @@ SEC.protectedCallback('purchaseItem', {}, function(src, data)
     logPurchase(identifier, item.id, item.price)
     TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, newBalance)
 
-    WH.send('purchases', '🛒 Coin Shop Purchase',
-        ('**%s** purchased **%s** for **%d** coins.'):format(FW.getPlayerName(src), item.name, item.price), {
+    local shopName    = (Config and Config.ShopName)     or 'Donator Shop'
+    local currencyTxt = (Config and Config.CurrencyName) or 'Coins'
+    WH.send('purchases', '🛒 ' .. shopName .. ' Purchase',
+        ('**%s** purchased **%s** for **%d** %s.'):format(FW.getPlayerName(src), item.name, item.price, currencyTxt), {
             { name = 'Identifier', value = identifier, inline = true },
             { name = 'Source ID',  value = tostring(src), inline = true },
             { name = 'Balance',    value = tostring(newBalance), inline = true },
@@ -141,8 +143,9 @@ SEC.protectedCallback('purchaseDeal', {}, function(src, data)
 
     local names = {}
     for _, i in ipairs(deal.items) do names[#names + 1] = i.name end
+    local dealCurrency = (Config and Config.CurrencyName) or 'Coins'
     WH.send('purchases', '🔥 Deal Purchased',
-        ('**%s** bought the **%s** deal for **%d** coins.'):format(FW.getPlayerName(src), deal.name, deal.price), {
+        ('**%s** bought the **%s** deal for **%d** %s.'):format(FW.getPlayerName(src), deal.name, deal.price, dealCurrency), {
             { name = 'Items', value = table.concat(names, ', '), inline = false },
         })
 
@@ -224,8 +227,9 @@ SEC.protectedCallback('redeemCode', {}, function(src, data)
         notify(receiverSrc, tr('received_coins_gift', coins), 'success')
     end
 
+    local redeemCurrency = (Config and Config.CurrencyName) or 'Coins'
     WH.send('redeems', '🎟️ Tebex Code Redeemed',
-        ('**%s** redeemed **%d** coins.'):format(FW.getPlayerName(src), coins), {
+        ('**%s** redeemed **%d** %s.'):format(FW.getPlayerName(src), coins, redeemCurrency), {
             { name = 'Order',    value = redeemKey, inline = true },
             { name = 'Receiver', value = ('%s (%d)'):format(FW.getPlayerName(receiverSrc), receiverSrc), inline = true },
             { name = 'Balance',  value = tostring(newBalance), inline = true },

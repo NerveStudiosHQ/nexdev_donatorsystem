@@ -64,6 +64,8 @@ function M.open()
             settings      = data.settings or {},
             locale        = M.buildLocale(),
             logo          = Config and Config.Logo or '',
+            shopName      = (Config and Config.ShopName)     or 'Donator Shop',
+            currencyName  = (Config and Config.CurrencyName) or 'Coins',
         })
     end)
 end

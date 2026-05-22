@@ -117,16 +117,18 @@ local function coinAction(src, data, mode)
         newBalance = COINS.add(tIdentifier, amount)
     end
 
+    local currencyTxt = (Config and Config.CurrencyName) or 'Coins'
+
     TriggerClientEvent('nex_donatorsystem:client:updateCoins', target, newBalance)
     if mode == 'set' then
         notify(target, tr('coins_set_to', newBalance), 'inform')
-        WH.send('admin', '⚙️ Coins Set',
-            ('**%s** set **%s** (%d) coins to **%d**.'):format(FW.getPlayerName(src), FW.getPlayerName(target), target, newBalance))
+        WH.send('admin', '⚙️ ' .. currencyTxt .. ' Set',
+            ('**%s** set **%s** (%d) %s to **%d**.'):format(FW.getPlayerName(src), FW.getPlayerName(target), target, currencyTxt, newBalance))
         return { success = true, message = tr('set_coins_msg', target, newBalance) }
     end
     notify(target, tr('received_coins', amount), 'success')
-    WH.send('admin', '💰 Coins Given',
-        ('**%s** gave **%d** coins to **%s** (%d).'):format(FW.getPlayerName(src), amount, FW.getPlayerName(target), target))
+    WH.send('admin', '💰 ' .. currencyTxt .. ' Given',
+        ('**%s** gave **%d** %s to **%s** (%d).'):format(FW.getPlayerName(src), amount, currencyTxt, FW.getPlayerName(target), target))
     return { success = true, message = tr('gave_coins', amount, target) }
 end
 
