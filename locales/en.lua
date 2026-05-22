@@ -1,8 +1,14 @@
+-- nex_donatorsystem :: locales/en.lua — NEX Development | wreckzy
+--
+-- The {currency} and {shop} placeholders are substituted at runtime
+-- by the T() helper, so strings stay brand-agnostic and admins can
+-- rename either via Config.
+
 Locales = Locales or {}
 
 Locales['en'] = {
     -- General
-    coin_shop = 'Coin Shop',
+    coin_shop = '{shop}',
 
     -- Client notifications
     test_drive_ended = 'Test drive ended.',
@@ -18,19 +24,19 @@ Locales['en'] = {
     no_permission = 'No permission',
     player_not_found = 'Player not found',
     item_not_found = 'Item not found',
-    not_enough_coins = 'Not enough coins',
+    not_enough_coins = 'Not enough {currency}',
     failed_register_vehicle = 'Failed to register vehicle',
     failed_give_item = 'Failed to give item. Contact an admin.',
     failed_give_weapon = 'Failed to give weapon. Contact an admin.',
     purchase_successful = 'Purchase successful',
     invalid_order_number = 'Invalid order number',
-    invalid_order_detailed = 'Invalid order number. Make sure you purchased a coin package and entered the correct order number (e.g. tbx-xxxxxxxxxxxxx-xxxxxx).',
+    invalid_order_detailed = 'Invalid order number. Make sure you purchased a {currency} package and entered the correct order number (e.g. tbx-xxxxxxxxxxxxx-xxxxxx).',
     order_already_redeemed = 'This order has already been redeemed',
-    successfully_redeemed = 'Successfully redeemed %d coins',
+    successfully_redeemed = 'Successfully redeemed %d {currency}',
     target_not_found = 'Target player not found or offline',
-    received_coins_gift = 'You received %d coins as a gift!',
-    received_coins = 'You received %d coins!',
-    coins_set_to = 'Your coins have been set to %d',
+    received_coins_gift = 'You received %d {currency} as a gift!',
+    received_coins = 'You received %d {currency}!',
+    coins_set_to = 'Your {currency} balance has been set to %d',
     invalid_data = 'Invalid data',
     invalid_target_amount = 'Invalid target or amount',
 
@@ -58,8 +64,8 @@ Locales['en'] = {
     deal_no_items = 'Deal has no items',
     deal_purchased = 'Deal purchased successfully!',
     all_cleared = 'All packages, categories, and deals have been cleared',
-    gave_coins = 'Gave %d coins to player %s',
-    set_coins_msg = 'Set player %s coins to %d',
+    gave_coins = 'Gave %d {currency} to player %s',
+    set_coins_msg = 'Set player %s {currency} to %d',
     settings_saved = 'Settings saved',
     settings_reset = 'Settings reset to defaults',
 
@@ -80,7 +86,7 @@ Locales['en'] = {
     ui_browse = 'Browse %s',
     ui_explore = 'Explore all available %s in the shop',
     ui_search = 'Search %s here ...',
-    ui_coins = 'Coins',
+    ui_coins = '{currency}',
 
     -- NUI - Tutorial
     ui_tutorial_desc = 'This section will show you all the required knowledge on how to use this system',
@@ -90,7 +96,7 @@ Locales['en'] = {
     ui_step_3_title = 'Step 3 - How to Gift',
     ui_tutorial_step_1 = 'First get the TBX ID from here:',
     ui_tutorial_step_2 = 'Once you have the TBX ID, go to redeem and paste the TBX ID in the redeem box',
-    ui_tutorial_step_3 = 'Optionally, if you want to gift it to someone, press "Gift to Someone". They must be online to do this. Put their server ID and then paste the TBX ID and they will receive the coins.',
+    ui_tutorial_step_3 = 'Optionally, if you want to gift it to someone, press "Gift to Someone". They must be online to do this. Put their server ID and then paste the TBX ID and they will receive the {currency}.',
 
     -- NUI - Payment overlay
     ui_confirm_payment = 'Confirm Payment',
@@ -101,7 +107,7 @@ Locales['en'] = {
 
     -- NUI - Redeem overlay
     ui_redeem_settings = 'Redeem Settings',
-    ui_redeem_desc = 'Enter your Tebex order number to redeem coins.',
+    ui_redeem_desc = 'Enter your Tebex order number to redeem {currency}.',
     ui_redeem_yourself = 'Redeem Yourself',
     ui_gift_someone = 'Gift Someone',
     ui_player_id = 'Player ID',
@@ -118,7 +124,7 @@ Locales['en'] = {
     ui_customize_ui = 'Customize UI',
     ui_total_packages = 'Total Packages',
     ui_total_sales = 'Total Sales',
-    ui_coins_spent_24h = 'Coins Spent (24h)',
+    ui_coins_spent_24h = '{currency} Spent (24h)',
     ui_active_players = 'Active Players',
     ui_recent_transactions = 'Recent Transactions',
     ui_top_selling = 'Top Selling Items',
@@ -134,8 +140,8 @@ Locales['en'] = {
 
     -- NUI - Player management
     ui_search_player = 'Search player by ID or name...',
-    ui_give_coins = 'Give Coins',
-    ui_set_coins = 'Set Coins',
+    ui_give_coins = 'Give {currency}',
+    ui_set_coins = 'Set {currency}',
     ui_online_players = 'Online Players',
     ui_refresh = 'Refresh',
     ui_id = 'ID',
@@ -159,7 +165,7 @@ Locales['en'] = {
     ui_cards = 'Cards',
     ui_bg_opacity = 'Background Opacity',
     ui_border_radius = 'Border Radius',
-    ui_coin_icon = 'Coin Icon',
+    ui_coin_icon = '{currency} Icon',
     ui_icon_url = 'Icon URL',
     ui_save_settings = 'Save Settings',
     ui_reset_defaults = 'Reset to Defaults',
@@ -168,7 +174,7 @@ Locales['en'] = {
     ui_create_package_title = 'Create Package',
     ui_edit_package_title = 'Edit Package',
     ui_description = 'Description',
-    ui_price_coins = 'Price (Coins)',
+    ui_price_coins = 'Price ({currency})',
     ui_type = 'Type',
     ui_vehicle = 'Vehicle',
     ui_item = 'Item',
