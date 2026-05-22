@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FiSearch, FiRefreshCw, FiGift, FiSliders, FiUsers, FiClock } from 'react-icons/fi';
 import { Modal, ModalFooter, Input, Button, SectionTitle, EmptyState, Coin } from '../../ui/Primitives.jsx';
-import { useApp, useNotify } from '../../../state/AppContext.jsx';
+import { useApp, useNotify, useT, useCurrency } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 
 function CoinPromptModal({ open, onClose, mode, target }) {
   const notify = useNotify();
+  const currency = useCurrency();
   const [amount, setAmount] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -32,7 +33,7 @@ function CoinPromptModal({ open, onClose, mode, target }) {
   return (
     <Modal open={open} onClose={() => onClose(false)} width={420}>
       <div className="px-5 pt-5 pb-3">
-        <h3 className="text-[16px] font-bold text-white">{mode === 'set' ? 'Set' : 'Give'} Coins</h3>
+        <h3 className="text-[16px] font-bold text-white">{mode === 'set' ? 'Set' : 'Give'} {currency}</h3>
         <p className="text-[12px] text-zinc-400 mt-1">Target: <span className="text-white font-semibold">{target.name}</span> <span className="text-zinc-500">(#{target.id})</span></p>
       </div>
       <div className="ox-divider" />
@@ -58,6 +59,8 @@ function timeAgo(date) {
 
 export default function PlayersTab() {
   const { state } = useApp();
+  const t = useT();
+  const currency = useCurrency();
   const coinIcon = state.settings?.coinIcon;
   const [players, setPlayers] = useState([]);
   const [history, setHistory] = useState([]);
@@ -105,7 +108,7 @@ export default function PlayersTab() {
         <div className="grid grid-cols-[60px_1fr_140px_180px] gap-4 px-4 py-3 bg-white/[0.04] border-b border-white/[0.06]">
           <div className="text-[11px] uppercase tracking-wider text-zinc-500 font-bold">ID</div>
           <div className="text-[11px] uppercase tracking-wider text-zinc-500 font-bold">Name</div>
-          <div className="text-[11px] uppercase tracking-wider text-zinc-500 font-bold text-right">Coins</div>
+          <div className="text-[11px] uppercase tracking-wider text-zinc-500 font-bold text-right">{currency}</div>
           <div className="text-[11px] uppercase tracking-wider text-zinc-500 font-bold text-right">Actions</div>
         </div>
         {filtered.length === 0 ? (

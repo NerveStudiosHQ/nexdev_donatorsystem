@@ -23,9 +23,9 @@ export default function Sidebar({ current, onSwitch, onOpenAdmin }) {
     <aside className="w-[240px] shrink-0 flex flex-col p-5 border-r border-white/10 bg-[#0a0a0c]">
       <div className="px-1 py-2 mb-4 flex items-center gap-3">
         <img src={state.logo || LOGO_URL} alt="" className="w-8 h-8 rounded-ox object-cover border border-white/10" draggable={false} />
-        <div className="leading-tight">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-500">Coin Shop</div>
-          <div className="text-[15px] font-bold text-white">nex_donator</div>
+        <div className="leading-tight min-w-0">
+          <div className="text-[10px] uppercase tracking-[0.18em] text-zinc-500 font-semibold">Store</div>
+          <div className="text-[15px] font-bold text-white truncate">{state.shopName || 'Donator Shop'}</div>
         </div>
       </div>
 

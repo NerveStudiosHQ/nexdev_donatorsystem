@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { FiGift, FiKey, FiUser, FiUsers } from 'react-icons/fi';
-import { useApp, useT, useNotify } from '../../../state/AppContext.jsx';
+import { useApp, useT, useNotify, useCurrency } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 import PageHeader from '../PageHeader.jsx';
 import { Input, Button } from '../../ui/Primitives.jsx';
@@ -11,6 +11,7 @@ export default function RedeemPage() {
   const { state } = useApp();
   const t = useT();
   const notify = useNotify();
+  const currency = useCurrency();
 
   const [mode, setMode] = useState('self'); // 'self' | 'gift'
   const [key, setKey] = useState('');
@@ -42,7 +43,7 @@ export default function RedeemPage() {
       <PageHeader
         icon={FiGift}
         title={t('ui_redeem_settings', 'Redeem Settings')}
-        subtitle={t('ui_redeem_desc', 'Enter your Tebex order number to redeem coins.')}
+        subtitle={t('ui_redeem_desc', 'Enter your Tebex order number to redeem {currency}.')}
       />
 
       <div className="flex-1 overflow-y-auto scrollbar-hide">
@@ -99,7 +100,7 @@ export default function RedeemPage() {
           <div className="ox-card p-5">
             <h3 className="text-[14px] font-bold text-white mb-2">Where do I find my TBX ID?</h3>
             <p className="text-[13px] text-zinc-400 leading-relaxed">
-              After a successful purchase on your server's Tebex store you'll receive a transaction id that starts with <span className="font-mono text-zinc-200">tbx-</span>. Paste it above to credit coins to your wallet, or use Gift mode to send them to another online player.
+              After a successful purchase on your server's Tebex store you'll receive a transaction id that starts with <span className="font-mono text-zinc-200">tbx-</span>. Paste it above to credit {currency.toLowerCase()} to your wallet, or use Gift mode to send them to another online player.
             </p>
           </div>
         </div>

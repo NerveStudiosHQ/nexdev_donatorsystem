@@ -39,20 +39,20 @@ export default function TutorialPage() {
           <Step
             index={1}
             icon={FiShoppingCart}
-            title={t('ui_step_1', 'Step 1') + ' — Purchase a coin package'}
-            body={t('ui_tutorial_step_1', 'First get the TBX ID from here:') + ' Open your server\'s Tebex store, choose a coin package, complete checkout. Tebex emails you a transaction id that starts with `tbx-`.'}
+            title={t('ui_step_1', 'Step 1') + ' — ' + t('ui_step_1_action', 'Purchase a {currency} package')}
+            body={t('ui_tutorial_step_1', 'First get the TBX ID from here:') + ' ' + t('ui_step_1_body', 'Open your server\'s Tebex store, choose a {currency} package, complete checkout. Tebex emails you a transaction id that starts with `tbx-`.')}
           />
           <Step
             index={2}
             icon={FiGift}
-            title={t('ui_step_2', 'Step 2') + ' — Redeem coins to your wallet'}
+            title={t('ui_step_2', 'Step 2') + ' — ' + t('ui_step_2_action', 'Redeem {currency} to your wallet')}
             body={t('ui_tutorial_step_2', 'Once you have the TBX ID, go to redeem and paste the TBX ID in the redeem box')}
           />
           <Step
             index={3}
             icon={FiUsers}
             title={t('ui_step_3_title', 'Step 3 - How to Gift')}
-            body={t('ui_tutorial_step_3', 'Optionally, if you want to gift it to someone, press "Gift to Someone". They must be online to do this. Put their server ID and then paste the TBX ID and they will receive the coins.')}
+            body={t('ui_tutorial_step_3', 'Optionally, if you want to gift it to someone, press "Gift to Someone". They must be online to do this. Put their server ID and then paste the TBX ID and they will receive the {currency}.')}
           />
         </div>
       </div>

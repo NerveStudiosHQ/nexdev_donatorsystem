@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { FiZap, FiShoppingBag } from 'react-icons/fi';
 import { Modal, Button, Coin } from '../../ui/Primitives.jsx';
-import { useApp, useNotify, useT } from '../../../state/AppContext.jsx';
+import { useApp, useNotify, useT, useCurrency } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 
 const PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='%2318181b'/></svg>";
@@ -12,6 +12,7 @@ export default function DealPurchaseModal({ open, deal, onClose }) {
   const { state } = useApp();
   const t = useT();
   const notify = useNotify();
+  const currency = useCurrency();
   const [submitting, setSubmitting] = useState(false);
 
   if (!deal) return null;
@@ -20,7 +21,7 @@ export default function DealPurchaseModal({ open, deal, onClose }) {
 
   async function buy() {
     if (submitting || !canAfford) {
-      if (!canAfford) notify('Not enough coins!', 'error');
+      if (!canAfford) notify(`Not enough ${currency}!`, 'error');
       return;
     }
     setSubmitting(true);
@@ -93,7 +94,7 @@ export default function DealPurchaseModal({ open, deal, onClose }) {
       <div className="px-5 py-4 flex justify-end gap-2.5">
         <Button onClick={onClose}>{t('ui_cancel', 'Cancel')}</Button>
         <Button variant="primary" icon={FiShoppingBag} onClick={buy} disabled={submitting || !canAfford}>
-          {submitting ? 'Processing…' : (canAfford ? t('ui_confirm', 'Confirm') : 'Not enough coins')}
+          {submitting ? 'Processing…' : (canAfford ? t('ui_confirm', 'Confirm') : `Not enough ${currency}`)}
         </Button>
       </div>
     </Modal>
