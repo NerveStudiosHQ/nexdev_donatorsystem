@@ -98,7 +98,7 @@ The script reads the standard `sv_tebexSecret` convar that Tebex's official Five
 3. **Server Keys** → click **Reveal** on the active key
 4. Add this line to your `server.cfg` (above the `ensure nex_donatorsystem` line):
    ```
-   set sv_tebexSecret "paste-your-long-secret-here"
+   sv_tebexSecret "paste-your-long-secret-here"
    ```
 
 Restart the server. That's it — the script picks it up automatically.
@@ -230,8 +230,8 @@ The order ID you pasted couldn't be found by Tebex. Double-check:
 - your `sv_tebexSecret` convar matches the store the player bought from
 - the order has finished processing (give it a minute after checkout)
 
-**"Tebex secret not configured (set sv_tebexSecret convar)"**
-You haven't set the secret yet. Add `set sv_tebexSecret "..."` to your `server.cfg` and restart.
+**"Tebex secret not configured (sv_tebexSecret convar)"**
+You haven't set the secret yet. Add `sv_tebexSecret "..."` to your `server.cfg` and restart.
 
 **"This order has been refunded or charged back"**
 Working as intended — the buyer reversed their payment. They keep nothing.

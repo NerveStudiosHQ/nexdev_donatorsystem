@@ -19,7 +19,7 @@ ServerConfig = {}
 -- NOT need to put anything here.
 --
 -- Recommended setup (in your server.cfg):
---     set sv_tebexSecret "your-long-server-secret"
+--     sv_tebexSecret "your-long-server-secret"
 --
 -- ...where the secret comes from creator.tebex.io  ->  Game Servers
 --    ->  your server  ->  Server Keys  ->  Reveal.

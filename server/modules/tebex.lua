@@ -10,7 +10,7 @@
 
     Secret resolution order:
       1. sv_tebexSecret  convar (set automatically by Tebex's official
-         FiveM integration, or manually via `set sv_tebexSecret "..."`
+         FiveM integration, or manually via `sv_tebexSecret "..."`
          in server.cfg)
       2. ServerConfig.TebexSecret  (explicit override in sv_config.lua)
 ]]
@@ -28,7 +28,7 @@ end
 function M.fetchPayment(txnId, cb)
     local secret = resolveSecret()
     if not secret or secret == '' then
-        cb(nil, 'Tebex secret not configured (set sv_tebexSecret convar)')
+        cb(nil, 'Tebex secret not configured (sv_tebexSecret convar)')
         return
     end
     PerformHttpRequest(('https://plugin.tebex.io/payments/%s'):format(txnId),
