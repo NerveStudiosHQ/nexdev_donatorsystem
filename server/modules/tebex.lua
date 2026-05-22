@@ -7,14 +7,28 @@
       * calcCoins(payment)       - convert a payment payload into coin
                                    amount using ServerConfig.CoinPackages
                                    (with CoinPerDollar as fallback).
+
+    Secret resolution order:
+      1. sv_tebexSecret  convar (set automatically by Tebex's official
+         FiveM integration, or manually via `set sv_tebexSecret "..."`
+         in server.cfg)
+      2. ServerConfig.TebexSecret  (explicit override in sv_config.lua)
 ]]
 
 local M = Nex.module('Tebex')
 
+local function resolveSecret()
+    local s = GetConvar('sv_tebexSecret', '')
+    if s == nil or s == '' then
+        s = (ServerConfig and ServerConfig.TebexSecret) or ''
+    end
+    return s
+end
+
 function M.fetchPayment(txnId, cb)
-    local secret = ServerConfig.TebexSecret
+    local secret = resolveSecret()
     if not secret or secret == '' then
-        cb(nil, 'Tebex secret not configured')
+        cb(nil, 'Tebex secret not configured (set sv_tebexSecret convar)')
         return
     end
     PerformHttpRequest(('https://plugin.tebex.io/payments/%s'):format(txnId),
