@@ -14,17 +14,19 @@ ServerConfig = {}
 -- ============================================================
 -- Tebex Plugin API
 -- ============================================================
--- Your Tebex **server secret** (NOT your store URL or webstore token).
+-- The script reads the standard `sv_tebexSecret` convar that Tebex's
+-- official FiveM integration sets for you, so 99% of the time you do
+-- NOT need to put anything here.
 --
--- How to get it:
---   1. Log in to https://creator.tebex.io
---   2. Game Servers  ->  pick your server
---   3. Server Keys   ->  click "Reveal" on the active key
---   4. Paste the long alphanumeric string below
+-- Recommended setup (in your server.cfg):
+--     set sv_tebexSecret "your-long-server-secret"
 --
--- Without this every redeem attempt will fail with "Tebex secret
--- not configured".  Treat it like a password — never commit a real
--- secret to a public repo.
+-- ...where the secret comes from creator.tebex.io  ->  Game Servers
+--    ->  your server  ->  Server Keys  ->  Reveal.
+--
+-- Leave the field below empty unless you want to override the convar
+-- with an explicit value (e.g. for a staging server with a different
+-- secret).  If the convar is set, this is ignored.
 ServerConfig.TebexSecret = ''
 
 -- ============================================================
