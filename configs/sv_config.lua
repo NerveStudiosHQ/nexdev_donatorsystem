@@ -2,45 +2,104 @@
     ╔══════════════════════════════════════════════════════════╗
     ║   nex_donatorsystem :: configs/sv_config.lua             ║
     ║   NEX Development | wreckzy                              ║
+    ║                                                          ║
+    ║   SERVER-ONLY config.  This file is never sent to        ║
+    ║   players, so secrets (Tebex / Discord tokens) belong    ║
+    ║   here, not in config.lua.                               ║
     ╚══════════════════════════════════════════════════════════╝
 ]]
 
 ServerConfig = {}
 
 -- ============================================================
--- Tebex
+-- Tebex Plugin API
 -- ============================================================
--- Your Tebex server secret (Server keys -> Server keys -> "Reveal").
-ServerConfig.TebexSecret = 'ff57f6bd0ccf25a8cecb0ae9bfccb4417d80fec7'
+-- The script reads the standard `sv_tebexSecret` convar that Tebex's
+-- official FiveM integration sets for you, so 99% of the time you do
+-- NOT need to put anything here.
+--
+-- Recommended setup (in your server.cfg):
+--     sv_tebexSecret "your-long-server-secret"
+--
+-- ...where the secret comes from creator.tebex.io  ->  Game Servers
+--    ->  your server  ->  Server Keys  ->  Reveal.
+--
+-- Leave the field below empty unless you want to override the convar
+-- with an explicit value (e.g. for a staging server with a different
+-- secret).  If the convar is set, this is ignored.
+ServerConfig.TebexSecret = ''
 
--- Map each Tebex package ID to a coin amount.  Find the package ID in the
--- Tebex admin (Packages -> click a package -> the ID in the URL/section).
--- Anything not listed here falls back to CoinPerDollar * package_price.
+-- ============================================================
+-- Tebex package -> currency mapping
+-- ============================================================
+-- Maps a Tebex package ID to how much in-shop currency the player
+-- gets when they redeem that order.  Use this for *explicit* control
+-- over each package's reward.
+--
+-- How to find a package ID:
+--   1. Tebex panel  ->  Packages
+--   2. Click the package you want to wire up
+--   3. The ID is shown on the package page (and in the URL).
+--      It's a numeric value like 6543210.
+--
+-- Anything you don't list here falls back to CoinPerDollar * price
+-- (see below).
 ServerConfig.CoinPackages = {
-    -- [123456] = 100,    -- example: package id 123456 grants 100 coins
-    -- [123457] = 500,
-    -- [123458] = 1200,
+    -- [6543210] = 100,    -- $1   package  -> 100  currency
+    -- [6543211] = 550,    -- $5   package  -> 550  currency  (bonus 10%)
+    -- [6543212] = 1200,   -- $10  package  -> 1200 currency  (bonus 20%)
+    -- [6543213] = 3500,   -- $25  package  -> 3500 currency  (bonus 40%)
 }
 
--- Fallback: coins granted per 1 unit of the transaction currency when a
--- package isn't mapped above.  Set to 0 to require explicit mapping.
+-- Fallback conversion rate: how much currency is granted per 1 unit
+-- of the payment's price when a package isn't listed above.  Useful
+-- if you want a flat "every $1 = 100 coins" rule without listing
+-- every package.
+--
+-- Set to 0 to require every package to be explicitly mapped (any
+-- unmapped package will grant zero currency and the redeem will
+-- error out cleanly).
 ServerConfig.CoinPerDollar = 100
 
 -- ============================================================
--- Discord
+-- Discord (optional)
 -- ============================================================
-ServerConfig.DiscordBotToken = 'MTQ3ODA3MzkwNTMzMDY1NTM2Mw.GYrYPo.1St5zEWQ_kaBK1ps3_N9X-v3UF255QGWAvSek8'
-ServerConfig.DiscordGuildId  = '1467607601196830885'
+-- A bot token + guild id can later be used for role-gated bonus
+-- packages (booster perks, etc).  Leave blank if you don't use the
+-- bot integration — the resource works fine without it.
+ServerConfig.DiscordBotToken = ''
+ServerConfig.DiscordGuildId  = ''
 
+-- ============================================================
+-- Discord webhooks (optional but recommended)
+-- ============================================================
+-- Three channels:
+--   purchases - logs every in-shop purchase and deal redemption
+--   redeems   - logs every Tebex order redemption (real money)
+--   admin     - logs admin actions: creates, edits, deletes, give/set
+--
+-- How to create a webhook:
+--   1. In Discord, right-click a channel  ->  Edit Channel
+--   2. Integrations  ->  Webhooks  ->  New Webhook
+--   3. Copy the URL and paste it below
+--
+-- Leave a URL empty to disable that channel.  All three can point
+-- at the same Discord channel if you don't want to split them.
 ServerConfig.Webhooks = {
-    purchases = 'https://discord.com/api/webhooks/1481021450998775930/ZB7dUlTNkBr2Z0HKqYXfxXCLpvVeKBueynXFYSJ4N5eJta40waR5keSM0xkdNtxf4fdB',
-    redeems   = 'https://discord.com/api/webhooks/1481021450998775930/ZB7dUlTNkBr2Z0HKqYXfxXCLpvVeKBueynXFYSJ4N5eJta40waR5keSM0xkdNtxf4fdB',
-    admin     = 'https://discord.com/api/webhooks/1481021450998775930/ZB7dUlTNkBr2Z0HKqYXfxXCLpvVeKBueynXFYSJ4N5eJta40waR5keSM0xkdNtxf4fdB',
+    purchases = '',
+    redeems   = '',
+    admin     = '',
 }
 
-ServerConfig.WebhookName   = 'C2C SHOP'
-ServerConfig.WebhookAvatar = 'https://r2.fivemanage.com/Zfk5jea5asgrPrcpdcxJR/logo.png'
+-- Shown as the bot username + avatar on every embed.  Pick whatever
+-- represents your server.
+ServerConfig.WebhookName   = 'Donator Shop'
+ServerConfig.WebhookAvatar = ''
 
+-- Embed colour (decimal int) per channel.  Defaults:
+--   purchases = 11206152  (dim red)
+--   redeems   = 3066993   (emerald)
+--   admin     = 15548997  (orange)
 ServerConfig.WebhookColors = {
     purchases = 11206152,
     redeems   = 3066993,

@@ -31,3 +31,20 @@ function M.add(identifier, delta)
     M.set(identifier, newBalance)
     return newBalance
 end
+
+-- Atomic deduction.  Returns the new balance on success, nil on failure
+-- (insufficient funds or DB error).  Uses a single conditional UPDATE so
+-- two near-simultaneous purchases can never both pass the affordability
+-- check and double-spend the wallet.
+function M.tryDeduct(identifier, amount)
+    if type(amount) ~= 'number' or amount <= 0 then return nil end
+    if amount ~= math.floor(amount) then return nil end
+    ensureRow(identifier)
+    local affected = DB.update(
+        'UPDATE nex_donatorsystem SET coins = coins - ? WHERE identifier = ? AND coins >= ?',
+        { amount, identifier, amount }
+    )
+    if not affected or affected < 1 then return nil end
+    local row = DB.single('SELECT coins FROM nex_donatorsystem WHERE identifier = ?', { identifier })
+    return (row and row.coins) or 0
+end

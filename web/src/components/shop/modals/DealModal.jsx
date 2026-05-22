@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FiZap, FiSearch, FiCheck } from 'react-icons/fi';
 import { Modal, ModalFooter, Input, Textarea, Button } from '../../ui/Primitives.jsx';
-import { useApp, useNotify } from '../../../state/AppContext.jsx';
+import { useApp, useNotify, useT } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 
 function parseExpiry(str) {
@@ -17,6 +17,7 @@ function parseExpiry(str) {
 export default function DealModal({ open, onClose }) {
   const { state } = useApp();
   const notify = useNotify();
+  const t = useT();
 
   const [form, setForm] = useState({ name: '', description: '', price: '', expires: '12H 00M 00S', image: '' });
   const [selectedIds, setSelectedIds] = useState([]);
@@ -85,7 +86,7 @@ export default function DealModal({ open, onClose }) {
           <Input label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <Textarea label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <div className="grid grid-cols-2 gap-4">
-            <Input label="Price (Coins)" type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="2500" />
+            <Input label={t('ui_price_coins', 'Price (Coins)')} type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="2500" />
             <Input label="Expires In" value={form.expires} onChange={(e) => setForm({ ...form, expires: e.target.value })} placeholder="12H 30M 00S" />
           </div>
           <Input label="Banner Image URL" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} />

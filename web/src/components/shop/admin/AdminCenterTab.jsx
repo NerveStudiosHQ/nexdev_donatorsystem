@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { FiPackage, FiShoppingCart, FiTrendingUp, FiUsers, FiRefreshCw } from 'react-icons/fi';
 import { StatCard, SectionTitle, EmptyState, Coin } from '../../ui/Primitives.jsx';
-import { useApp } from '../../../state/AppContext.jsx';
+import { useApp, useT } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 
 function timeAgo(date) {
@@ -17,6 +17,7 @@ function timeAgo(date) {
 
 export default function AdminCenterTab() {
   const { state } = useApp();
+  const t = useT();
   const coinIcon = state.settings?.coinIcon;
   const [stats, setStats] = useState({ totalPackages: 0, totalSales: 0, coinsSpent24h: 0, activePlayers: 0 });
   const [recent, setRecent] = useState([]);
@@ -39,7 +40,7 @@ export default function AdminCenterTab() {
       <div className="grid grid-cols-4 gap-4">
         <StatCard icon={FiPackage}      title="Total Packages"  value={stats.totalPackages.toLocaleString()}  hint="Registered" />
         <StatCard icon={FiShoppingCart} title="Total Sales"     value={stats.totalSales.toLocaleString()}     hint="All time" />
-        <StatCard icon={FiTrendingUp}   title="Coins Spent 24h" value={stats.coinsSpent24h.toLocaleString()}  hint="Last day" />
+        <StatCard icon={FiTrendingUp}   title={t('ui_coins_spent_24h', '{currency} Spent (24h)')} value={stats.coinsSpent24h.toLocaleString()}  hint="Last day" />
         <StatCard icon={FiUsers}        title="Active Players"  value={stats.activePlayers.toLocaleString()}  hint="Online now" />
       </div>
 

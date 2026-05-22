@@ -61,20 +61,36 @@ SEC.protectedCallback('purchaseItem', {}, function(src, data)
     local item = CACHE.getItem(data.itemId)
     if not item then return { success = false, message = tr('item_not_found') } end
 
+    -- Defensive: price comes from the server-side cache so a tampered
+    -- NUI payload can't change it, but guard against bad DB rows too.
+    if type(item.price) ~= 'number' or item.price <= 0 then
+        return { success = false, message = tr('item_not_found') }
+    end
+
     local identifier = FW.getIdentifier(src)
-    if COINS.get(identifier) < item.price then
+
+    -- Atomic deduct: prevents simultaneous purchases from both passing the
+    -- affordability check and double-spending the wallet.
+    local newBalance = COINS.tryDeduct(identifier, item.price)
+    if not newBalance then
         return { success = false, message = tr('not_enough_coins') }
     end
 
+    -- Deliver after deducting; refund automatically if delivery fails.
     local ok, err = DEL.deliver(src, item)
-    if not ok then return { success = false, message = err or 'Delivery failed' } end
+    if not ok then
+        COINS.add(identifier, item.price)
+        TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, COINS.get(identifier))
+        return { success = false, message = err or 'Delivery failed' }
+    end
 
-    local newBalance = COINS.add(identifier, -item.price)
     logPurchase(identifier, item.id, item.price)
     TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, newBalance)
 
-    WH.send('purchases', '🛒 Coin Shop Purchase',
-        ('**%s** purchased **%s** for **%d** coins.'):format(FW.getPlayerName(src), item.name, item.price), {
+    local shopName    = (Config and Config.ShopName)     or 'Donator Shop'
+    local currencyTxt = (Config and Config.CurrencyName) or 'Coins'
+    WH.send('purchases', '🛒 ' .. shopName .. ' Purchase',
+        ('**%s** purchased **%s** for **%d** %s.'):format(FW.getPlayerName(src), item.name, item.price, currencyTxt), {
             { name = 'Identifier', value = identifier, inline = true },
             { name = 'Source ID',  value = tostring(src), inline = true },
             { name = 'Balance',    value = tostring(newBalance), inline = true },
@@ -99,24 +115,37 @@ SEC.protectedCallback('purchaseDeal', {}, function(src, data)
         return { success = false, message = tr('deal_no_items') }
     end
 
+    if type(deal.price) ~= 'number' or deal.price <= 0 then
+        return { success = false, message = tr('deal_not_found') }
+    end
+
     local identifier = FW.getIdentifier(src)
-    if COINS.get(identifier) < deal.price then
+
+    -- Deduct atomically before delivering the bundle.
+    local newBalance = COINS.tryDeduct(identifier, deal.price)
+    if not newBalance then
         return { success = false, message = tr('not_enough_coins') }
     end
 
+    -- Deliver every bundled item; on the first failure refund the
+    -- player and abort so they aren't charged for a partial bundle.
     for _, item in ipairs(deal.items) do
         local ok, err = DEL.deliver(src, item)
-        if not ok then return { success = false, message = err or 'Delivery failed' } end
+        if not ok then
+            COINS.add(identifier, deal.price)
+            TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, COINS.get(identifier))
+            return { success = false, message = err or 'Delivery failed' }
+        end
     end
 
-    local newBalance = COINS.add(identifier, -deal.price)
     logPurchase(identifier, 'deal:' .. deal.id, deal.price)
     TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, newBalance)
 
     local names = {}
     for _, i in ipairs(deal.items) do names[#names + 1] = i.name end
+    local dealCurrency = (Config and Config.CurrencyName) or 'Coins'
     WH.send('purchases', '🔥 Deal Purchased',
-        ('**%s** bought the **%s** deal for **%d** coins.'):format(FW.getPlayerName(src), deal.name, deal.price), {
+        ('**%s** bought the **%s** deal for **%d** %s.'):format(FW.getPlayerName(src), deal.name, deal.price, dealCurrency), {
             { name = 'Items', value = table.concat(names, ', '), inline = false },
         })
 
@@ -134,6 +163,9 @@ SEC.protectedCallback('redeemCode', {}, function(src, data)
         return { success = false, message = tr('invalid_order_detailed') }
     end
 
+    -- Cheap pre-check so we don't waste a Tebex HTTP round-trip on an
+    -- obviously already-redeemed key.  The actual race-safe claim happens
+    -- after the Tebex fetch via the UNIQUE constraint.
     local existing = DB.single('SELECT id FROM nex_donatorsystem_redeems WHERE redeem_key = ?', { redeemKey })
     if existing then return { success = false, message = tr('order_already_redeemed') } end
 
@@ -143,6 +175,21 @@ SEC.protectedCallback('redeemCode', {}, function(src, data)
     end)
     local res = Citizen.Await(p)
     if not res.payment then return { success = false, message = tr('invalid_order_detailed') } end
+
+    -- Reject refunded / charged-back orders so a buyer who reverses
+    -- their payment can't keep the coins.  Tebex exposes payment status
+    -- under different shapes depending on account age; cover both.
+    do
+        local pay = res.payment
+        local statusRaw = pay.status or pay.payment_status
+        if type(statusRaw) == 'table' then statusRaw = statusRaw.description or statusRaw.name end
+        if type(statusRaw) == 'string' then
+            local s = statusRaw:lower()
+            if s:find('refund') or s:find('chargeback') or s:find('reversed') or s:find('dispute') then
+                return { success = false, message = 'This order has been refunded or charged back.' }
+            end
+        end
+    end
 
     local coins = TBX.calcCoins(res.payment)
     if coins <= 0 then return { success = false, message = tr('invalid_order_detailed') } end
@@ -158,20 +205,31 @@ SEC.protectedCallback('redeemCode', {}, function(src, data)
     end
 
     local receiverIdentifier = FW.getIdentifier(receiverSrc)
-    local newBalance = COINS.add(receiverIdentifier, coins)
 
-    DB.insert(
-        'INSERT INTO nex_donatorsystem_redeems (identifier, redeem_key, coins_added) VALUES (?, ?, ?)',
-        { receiverIdentifier, redeemKey, coins }
-    )
+    -- Race-safe claim: try to insert the redeems row first.  The UNIQUE
+    -- constraint on redeem_key makes a duplicate insert fail atomically,
+    -- so two simultaneous requests for the same key can't both pass.
+    -- Only credit coins after a successful claim.
+    local claimOk = pcall(function()
+        DB.insert(
+            'INSERT INTO nex_donatorsystem_redeems (identifier, redeem_key, coins_added) VALUES (?, ?, ?)',
+            { receiverIdentifier, redeemKey, coins }
+        )
+    end)
+    if not claimOk then
+        return { success = false, message = tr('order_already_redeemed') }
+    end
+
+    local newBalance = COINS.add(receiverIdentifier, coins)
 
     TriggerClientEvent('nex_donatorsystem:client:updateCoins', receiverSrc, newBalance)
     if receiverSrc ~= src then
         notify(receiverSrc, tr('received_coins_gift', coins), 'success')
     end
 
+    local redeemCurrency = (Config and Config.CurrencyName) or 'Coins'
     WH.send('redeems', '🎟️ Tebex Code Redeemed',
-        ('**%s** redeemed **%d** coins.'):format(FW.getPlayerName(src), coins), {
+        ('**%s** redeemed **%d** %s.'):format(FW.getPlayerName(src), coins, redeemCurrency), {
             { name = 'Order',    value = redeemKey, inline = true },
             { name = 'Receiver', value = ('%s (%d)'):format(FW.getPlayerName(receiverSrc), receiverSrc), inline = true },
             { name = 'Balance',  value = tostring(newBalance), inline = true },

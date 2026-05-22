@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FiPackage, FiTruck, FiCrosshair, FiTool } from 'react-icons/fi';
 import { Modal, ModalFooter, Input, Textarea, Button, Dropdown, Toggle } from '../../ui/Primitives.jsx';
-import { useApp, useNotify } from '../../../state/AppContext.jsx';
+import { useApp, useNotify, useT } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 
 const CATEGORY_OPTIONS = [
@@ -16,6 +16,7 @@ const CATEGORY_OPTIONS = [
 export default function PackageModal({ open, onClose, item }) {
   const { state } = useApp();
   const notify = useNotify();
+  const t = useT();
   const editing = !!item;
 
   const customCategoryOptions = useMemo(() => {
@@ -110,7 +111,7 @@ export default function PackageModal({ open, onClose, item }) {
       <div className="px-5 py-4 max-h-[60vh] overflow-y-auto scrollbar-hide flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
           <Input label="Name" value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Truffade Adder" />
-          <Input label="Price (Coins)" type="number" value={form.price} onChange={(e) => set({ price: e.target.value })} placeholder="5000" />
+          <Input label={t('ui_price_coins', 'Price (Coins)')} type="number" value={form.price} onChange={(e) => set({ price: e.target.value })} placeholder="5000" />
         </div>
 
         <Textarea label="Description" value={form.description} onChange={(e) => set({ description: e.target.value })} placeholder="Short description shown on the card" />

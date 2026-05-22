@@ -10,7 +10,6 @@ import RedeemPage       from './pages/RedeemPage.jsx';
 import PaymentModal     from './modals/PaymentModal.jsx';
 import DealPurchaseModal from './modals/DealPurchaseModal.jsx';
 import AdminPanel       from './admin/AdminPanel.jsx';
-import Watermark        from '../ui/Watermark.jsx';
 import Toasts           from '../ui/Toasts.jsx';
 
 export default function ShopShell() {
@@ -66,8 +65,6 @@ export default function ShopShell() {
             </AnimatePresence>
           </div>
         </div>
-
-        <Watermark />
 
         <PaymentModal
           open={!!selectedItem}

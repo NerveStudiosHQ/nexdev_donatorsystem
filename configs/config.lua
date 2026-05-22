@@ -2,30 +2,97 @@
     ╔══════════════════════════════════════════════════════════╗
     ║   nex_donatorsystem :: configs/config.lua (shared)       ║
     ║   NEX Development | wreckzy                              ║
+    ║                                                          ║
+    ║   This file is loaded on BOTH client and server.  Don't  ║
+    ║   put secrets here — those belong in sv_config.lua.      ║
     ╚══════════════════════════════════════════════════════════╝
 ]]
 
 Config = {}
 
-Config.Locale = 'en' -- Supported: 'en', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'pt'
+-- ============================================================
+-- Locale
+-- ============================================================
+-- Active locale for every visible label and notification.  Falls
+-- back to English if a string isn't translated.
+--   Supported: 'en' 'de' 'es' 'fr' 'it' 'nl' 'pl' 'pt'
+Config.Locale = 'en'
 
+-- When true, the server prints extra diagnostic info to the console
+-- (cache load counts, Tebex API failures, etc).  Turn off in prod
+-- if you find the chatter annoying.
 Config.Debug = true
 
+-- ============================================================
+-- Branding
+-- ============================================================
+-- Display name of the shop.  Surfaces in the sidebar header, page
+-- titles, webhook embeds, and anywhere a locale string contains
+-- the {shop} placeholder.
+--   Examples: 'Donator Shop', 'Premium Store', 'VIP Shop'
+Config.ShopName = 'Donator Shop'
 
-Config.Command = 'prettyshop'
+-- Display name of the in-shop currency.  Replaces the literal word
+-- "Coins" everywhere the UI mentions currency and substitutes the
+-- {currency} placeholder in locale strings.
+--   Examples: 'Coins', 'Credits', 'Donator Points', 'Gems', 'Tokens'
+Config.CurrencyName = 'Coins'
+
+-- ============================================================
+-- Open command + keybind
+-- ============================================================
+-- Chat command that opens the shop.  Players type /donatorshop
+-- (or whatever you change it to) to open the NUI.
+Config.Command = 'donatorshop'
+
+-- Default keyboard shortcut.  Each player can rebind it through
+-- FiveM's Settings -> Key Bindings -> FiveM menu.
 Config.Key = 'F5'
-Config.KeyDescription = 'Open Coin Shop'
 
+-- Label that appears in the FiveM keybind list for the player.
+Config.KeyDescription = 'Open Donator Shop'
+
+-- ============================================================
+-- Test drive (vehicles)
+-- ============================================================
+-- How long (in seconds) a player can drive a vehicle before the
+-- test-drive spawn is removed.
 Config.TestDriveDuration = 10
+
+-- How far in front of the player a purchased vehicle spawns when
+-- delivered (in metres).
 Config.TestDriveSpawnDistance = 5.0
+
+-- World coordinates where the test-drive vehicle is spawned.
+-- vector4(x, y, z, heading).  Change this to a dealership or open
+-- area on your map.
 Config.TestDriveLocation = vector4(-1639.68, -2647.89, 13.82, 330.0)
 
+-- ============================================================
+-- Admin access
+-- ============================================================
+-- License identifiers (FiveM 'license:' format) that get the Admin
+-- tab inside the shop and can run the /givecoins + /setcoins
+-- commands.  Get a player's license by typing in the server console:
+--   tx admin lookup <player name>
+-- ...or by running getplayerlist while they're online.
 Config.Admins = {
-'license:de50076c54f5ccad1557381a2f1f3a8e70d24761',
-'license:5fe02bda516951068c810a819d758b5bfd0b8f32', -- allow ## UNC
-'license:b279d658dd6acdb8daa64289fe1b718012370021', -- allow ##uniuq
+    'license:00b20024bf205fcf575f56d61c1a2999c12821af',
+    -- 'license:abcdef0123456789...',
 }
 
+-- ============================================================
+-- Daily reset
+-- ============================================================
+-- Hour of the day (server time, 0-23) at which every active deal is
+-- wiped.  Default 0 = midnight.  Set this so it matches when you
+-- typically rotate promotions.
 Config.DealResetHour = 0
 
-Config.Logo = 'https://r2.fivemanage.com/Zfk5jea5asgrPrcpdcxJR/logo.png'
+-- ============================================================
+-- Branding image
+-- ============================================================
+-- Optional logo URL shown in the sidebar header.  Leave empty to
+-- fall back to the bundled NEX Development banner.  Use any direct
+-- image URL (PNG / JPG / SVG).
+Config.Logo = ''

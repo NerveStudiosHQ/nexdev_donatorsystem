@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { FiSave, FiRotateCcw } from 'react-icons/fi';
 import { Button, Input, SectionTitle } from '../../ui/Primitives.jsx';
-import { useApp, useNotify } from '../../../state/AppContext.jsx';
+import { useApp, useNotify, useT } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 
 const DEFAULTS = {
@@ -47,6 +47,7 @@ function RangeField({ label, value, onChange, min = 0, max = 1, step = 0.01, suf
 export default function CustomizeTab() {
   const { state, update } = useApp();
   const notify = useNotify();
+  const t = useT();
   const [form, setForm] = useState({ ...DEFAULTS, ...(state.settings || {}) });
   const [saving, setSaving] = useState(false);
 
@@ -108,7 +109,7 @@ export default function CustomizeTab() {
       </div>
 
       <div className="ox-card p-5">
-        <SectionTitle>Coin Icon</SectionTitle>
+        <SectionTitle>{t('ui_coin_icon', 'Coin Icon')}</SectionTitle>
         <div className="flex items-center gap-3">
           {form.coinIcon && <img src={form.coinIcon} alt="" className="w-7 h-7" />}
           <Input value={form.coinIcon || ''} onChange={(e) => set({ coinIcon: e.target.value })} placeholder="https://…" />

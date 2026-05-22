@@ -52,7 +52,7 @@ SEC.protectedCallback('adminCreateDeal', { admin = true }, function(src, data)
     CACHE.loadDeals()
     CACHE.broadcastDeals()
     WH.send('admin', '➕ Deal Created',
-        ('**%s** created deal **%s** (%d coins).'):format(FW.getPlayerName(src), data.name, priceNum))
+        ('**%s** created deal **%s** (%d %s).'):format(FW.getPlayerName(src), data.name, priceNum, (Config and Config.CurrencyName) or 'Coins'))
     return { success = true, message = tr('deal_created', data.name) }
 end)
 

@@ -89,7 +89,7 @@ SEC.protectedCallback('adminCreateItem', { admin = true }, function(src, data)
     CACHE.loadItems()
     CACHE.broadcastItems()
     WH.send('admin', '➕ Item Created',
-        ('**%s** created package **%s** (%d coins).'):format(FW.getPlayerName(src), data.name, priceNum))
+        ('**%s** created package **%s** (%d %s).'):format(FW.getPlayerName(src), data.name, priceNum, (Config and Config.CurrencyName) or 'Coins'))
     return { success = true, message = tr('item_created', data.name) }
 end)
 
