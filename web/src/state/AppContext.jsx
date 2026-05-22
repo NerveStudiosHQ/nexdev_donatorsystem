@@ -23,6 +23,10 @@ const initialState = {
   locale: {},
   logo: '',
 
+  // Admin-configurable branding (resolved from Config.ShopName / Config.CurrencyName)
+  shopName: 'Donator Shop',
+  currencyName: 'Coins',
+
   toasts: [],   // [{ id, message, type }]
 };
 
@@ -64,6 +68,8 @@ export function AppProvider({ children }) {
             settings: data.settings || {},
             locale: data.locale || {},
             logo: data.logo || '',
+            shopName: data.shopName || 'Donator Shop',
+            currencyName: data.currencyName || 'Coins',
           });
           break;
         case 'close':
@@ -118,12 +124,30 @@ export function useT() {
   const { state } = useApp();
   return (key, fallback, ...args) => {
     let s = (state.locale && state.locale[key]) || fallback || key;
+    if (typeof s === 'string') {
+      if (s.indexOf('{currency}') !== -1) {
+        s = s.replace(/\{currency\}/g, state.currencyName || 'Coins');
+      }
+      if (s.indexOf('{shop}') !== -1) {
+        s = s.replace(/\{shop\}/g, state.shopName || 'Donator Shop');
+      }
+    }
     if (args.length > 0) {
       let i = 0;
       s = String(s).replace(/%[sd]/g, () => args[i++] ?? '');
     }
     return s;
   };
+}
+
+export function useCurrency() {
+  const { state } = useApp();
+  return state.currencyName || 'Coins';
+}
+
+export function useShopName() {
+  const { state } = useApp();
+  return state.shopName || 'Donator Shop';
 }
 
 export function useNotify() {
