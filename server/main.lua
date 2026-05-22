@@ -108,6 +108,10 @@ end)
 CreateThread(function()
     while GetResourceState('oxmysql') ~= 'started' do Wait(100) end
     Wait(250)
+
+    -- Auto-deploy DB schema (idempotent) so the resource is drag-and-drop.
+    Nex.Schema.ensureTables()
+
     CACHE.loadItems()
     CACHE.loadCategories()
     CACHE.loadDeals()

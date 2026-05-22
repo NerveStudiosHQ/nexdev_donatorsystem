@@ -37,6 +37,7 @@ server_scripts {
     'server/modules/framework.lua',
     'server/modules/security.lua',
     'server/modules/db.lua',
+    'server/modules/schema.lua',
     'server/modules/cache.lua',
     'server/modules/coins.lua',
     'server/modules/tebex.lua',
