@@ -78,7 +78,7 @@ This is server-only — your secrets live here.
 
 | Option | What it does |
 |---|---|
-| `ServerConfig.TebexSecret` | Your Tebex **server key**. See below for how to find it. |
+| `ServerConfig.TebexSecret` | Optional explicit override. By default the script reads the standard `sv_tebexSecret` convar — leave this blank unless you need to override. |
 | `ServerConfig.CoinPackages` | Map of Tebex package IDs → how much currency each one grants. |
 | `ServerConfig.CoinPerDollar` | Fallback rate for any package not listed above. Set to `0` to require every package to be explicitly mapped. |
 | `ServerConfig.Webhooks` | Three Discord webhook URLs (`purchases`, `redeems`, `admin`). All optional. |
@@ -89,15 +89,21 @@ This is server-only — your secrets live here.
 
 This is the part that actually wires up real money to in-game currency. Take a minute and do it carefully.
 
-### Step 1 — Get your Tebex server secret
+### Step 1 — Set your Tebex server secret as a convar
+
+The script reads the standard `sv_tebexSecret` convar that Tebex's official FiveM integration uses, so you set it once in `server.cfg` and never touch the config file:
 
 1. Sign in to **https://creator.tebex.io**
 2. **Game Servers** → click your server
 3. **Server Keys** → click **Reveal** on the active key
-4. Copy the long alphanumeric string and paste it into `sv_config.lua`:
-   ```lua
-   ServerConfig.TebexSecret = 'paste-your-long-secret-here'
+4. Add this line to your `server.cfg` (above the `ensure nex_donatorsystem` line):
    ```
+   set sv_tebexSecret "paste-your-long-secret-here"
+   ```
+
+Restart the server. That's it — the script picks it up automatically.
+
+> ℹ️ If you'd rather hard-code it (e.g. for a staging server with a different secret), put it in `ServerConfig.TebexSecret` in `sv_config.lua` and it'll override the convar.
 
 ### Step 2 — Find each package's ID
 
@@ -221,8 +227,11 @@ All three slots can point at the same channel if you don't want to split them.
 **"Tebex API returned status 404"**
 The order ID you pasted couldn't be found by Tebex. Double-check:
 - the order ID is the full `tbx-xxxxxx-xxxxxx` string from the email
-- your `ServerConfig.TebexSecret` matches the store the player bought from
+- your `sv_tebexSecret` convar matches the store the player bought from
 - the order has finished processing (give it a minute after checkout)
+
+**"Tebex secret not configured (set sv_tebexSecret convar)"**
+You haven't set the secret yet. Add `set sv_tebexSecret "..."` to your `server.cfg` and restart.
 
 **"This order has been refunded or charged back"**
 Working as intended — the buyer reversed their payment. They keep nothing.
