@@ -344,11 +344,11 @@ const DEFAULT_COIN_SVG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/
 
 export function Coin({ value, size = 'md', tone = 'accent', icon }) {
   const sizes = {
-    sm: { icon: 'w-3.5 h-3.5', text: 'text-[12px]' },
-    md: { icon: 'w-4 h-4',    text: 'text-[14px]' },
-    lg: { icon: 'w-5 h-5',    text: 'text-[18px]' },
-    xl: { icon: 'w-6 h-6',    text: 'text-[24px]' },
-  }[size] || { icon: 'w-4 h-4', text: 'text-[14px]' };
+    sm: { icon: 'w-5 h-5',  text: 'text-[14px]', gap: 'gap-1.5' },
+    md: { icon: 'w-6 h-6',  text: 'text-[17px]', gap: 'gap-2' },
+    lg: { icon: 'w-7 h-7',  text: 'text-[22px]', gap: 'gap-2' },
+    xl: { icon: 'w-10 h-10', text: 'text-[32px]', gap: 'gap-2.5' },
+  }[size] || { icon: 'w-6 h-6', text: 'text-[17px]', gap: 'gap-2' };
 
   const tones = {
     accent: 'text-white',
@@ -360,8 +360,8 @@ export function Coin({ value, size = 'md', tone = 'accent', icon }) {
   const iconUrl = icon || configuredIcon || DEFAULT_COIN_SVG;
 
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono font-semibold tabular-nums">
-      <img src={iconUrl} className={`${sizes.icon} object-contain`} alt="" onError={(e) => { e.target.src = DEFAULT_COIN_SVG; }} />
+    <span className={`inline-flex items-center ${sizes.gap} font-mono font-bold tabular-nums`}>
+      <img src={iconUrl} className={`${sizes.icon} object-contain shrink-0`} alt="" onError={(e) => { e.target.src = DEFAULT_COIN_SVG; }} />
       <span className={`${sizes.text} ${tones[tone] || tones.accent}`}>{formatted}</span>
     </span>
   );

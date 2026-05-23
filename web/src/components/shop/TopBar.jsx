@@ -68,9 +68,9 @@ export default function TopBar({ current, onSwitch, onOpenRedeem, onOpenAdmin })
           </Pill>
         )}
 
-        <div className="flex flex-col items-end gap-1 leading-none">
-          <div className="text-[14px] font-semibold text-white truncate max-w-[200px]">{state.playerName || 'Player'}</div>
-          <Coin value={state.coins} size="sm" />
+        <div className="flex flex-col items-end gap-1.5 leading-none">
+          <div className="text-[13px] font-semibold text-zinc-400 truncate max-w-[200px]">{state.playerName || 'Player'}</div>
+          <Coin value={state.coins} size="md" />
         </div>
 
         <div className="relative">

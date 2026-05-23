@@ -70,10 +70,10 @@ export default function ItemCard({ item, onClick }) {
         )}
       </div>
 
-      <div className="px-4 py-3 border-t border-white/[0.06] bg-black/20 flex items-center justify-between gap-3">
-        <div className="min-w-0 truncate"><Coin value={item.price} size="md" icon={coinIcon} /></div>
-        <div className="w-7 h-7 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:border-white transition-colors">
-          <FiArrowRight className="w-3.5 h-3.5 text-zinc-300 group-hover:text-black transition-colors" />
+      <div className="px-4 py-3.5 border-t border-white/[0.06] bg-black/30 flex items-center justify-between gap-3">
+        <div className="min-w-0 truncate"><Coin value={item.price} size="lg" /></div>
+        <div className="w-9 h-9 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:border-white transition-colors">
+          <FiArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-black transition-colors" />
         </div>
       </div>
     </motion.button>
