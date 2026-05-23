@@ -160,7 +160,7 @@ export default function PlayersTab() {
                 <div key={i} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-ox-sm bg-white/[0.02] border border-white/[0.04]">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-[9px] uppercase tracking-[0.12em] font-bold px-1.5 py-0.5 rounded-ox-sm ${h.kind === 'redeem' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/[0.08] text-white'}`}>{h.kind}</span>
+                      <span className={`text-[9px] uppercase tracking-[0.12em] font-bold px-1.5 py-0.5 rounded-ox-sm ${h.kind === 'redeem' ? 'bg-white text-black' : 'bg-white/[0.08] text-white'}`}>{h.kind}</span>
                       <span className="text-[12px] text-white font-semibold truncate">{h.detail}</span>
                     </div>
                     <div className="text-[11px] text-zinc-500 truncate">{(h.identifier || '').substring(0, 24)}… · {timeAgo(h.date)}</div>

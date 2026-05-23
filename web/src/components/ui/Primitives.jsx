@@ -267,7 +267,7 @@ export function Tag({ children, onRemove, tone = 'default' }) {
     default: 'bg-white/[0.08] border-white/10 text-white',
     accent:  'bg-white/15 border-white/25 text-white',
     danger:  'bg-red-500/15 border-red-500/35 text-red-200',
-    warn:    'bg-amber-500/15 border-amber-500/35 text-amber-200',
+    warn:    'bg-white/15 border-white/30 text-white',
   };
   return (
     <span className={`inline-flex items-center gap-1.5 border rounded-ox-sm px-2.5 py-1 text-[12px] font-semibold ${tones[tone] || tones.default}`}>

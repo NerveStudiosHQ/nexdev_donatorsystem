@@ -40,8 +40,8 @@ export default function DealPurchaseModal({ open, deal, onClose }) {
     <Modal open={open} onClose={onClose} width={620}>
       <div className="px-6 pt-6 pb-5 flex items-start justify-between gap-4">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-ox bg-amber-500/15 border border-amber-500/35 flex items-center justify-center shrink-0">
-            <FiZap className="w-5 h-5 text-amber-300" />
+          <div className="w-11 h-11 rounded-ox bg-white/[0.08] border border-white/20 flex items-center justify-center shrink-0">
+            <FiZap className="w-5 h-5 text-white" />
           </div>
           <div className="min-w-0">
             <h3 className="text-[18px] font-bold text-white leading-tight">{t('ui_confirm_deal', 'Confirm Deal Purchase')}</h3>

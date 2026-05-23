@@ -68,13 +68,13 @@ export default function DealBanner({ onBuy }) {
       <div className="relative z-10 p-6 flex flex-col lg:flex-row gap-6">
         <div className="flex-1 min-w-0">
           <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-ox bg-amber-500/15 border border-amber-500/35 flex items-center justify-center shrink-0">
-              <FiZap className="w-5 h-5 text-amber-300" />
+            <div className="w-11 h-11 rounded-ox bg-white/[0.08] border border-white/20 flex items-center justify-center shrink-0">
+              <FiZap className="w-5 h-5 text-white" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-0.5">
                 <h3 className="text-[18px] font-bold text-white truncate">{deal.name}</h3>
-                <span className="px-2 py-0.5 rounded-ox-sm bg-amber-500/15 border border-amber-500/35 text-[10px] font-bold uppercase tracking-wider text-amber-200">Deal</span>
+                <span className="px-2 py-0.5 rounded-ox-sm bg-white/15 border border-white/30 text-[10px] font-bold uppercase tracking-wider text-white">Deal</span>
               </div>
               {deal.description && <p className="text-[13px] text-zinc-300 line-clamp-2">{deal.description}</p>}
 

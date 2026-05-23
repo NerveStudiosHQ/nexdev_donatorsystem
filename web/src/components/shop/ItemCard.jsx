@@ -30,9 +30,9 @@ export default function ItemCard({ item, onClick }) {
       className="ox-card group relative flex flex-col text-left overflow-hidden cursor-pointer hover:border-white/20 transition-colors"
     >
       {item.trending && (
-        <div className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-ox-sm bg-amber-500/15 border border-amber-500/35">
-          <FiZap className="w-3 h-3 text-amber-300" />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200">Trending</span>
+        <div className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-ox-sm bg-white/15 border border-white/30">
+          <FiZap className="w-3 h-3 text-white" />
+          <span className="text-[10px] font-bold uppercase tracking-wider text-white">Trending</span>
         </div>
       )}
 

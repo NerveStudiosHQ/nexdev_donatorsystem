@@ -71,8 +71,8 @@ export default function DealModal({ open, onClose }) {
   return (
     <Modal open={open} onClose={onClose} width={920}>
       <div className="px-5 pt-5 pb-3 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-ox bg-amber-500/15 border border-amber-500/35 flex items-center justify-center">
-          <FiZap className="w-5 h-5 text-amber-300" />
+        <div className="w-10 h-10 rounded-ox bg-white/[0.08] border border-white/20 flex items-center justify-center">
+          <FiZap className="w-5 h-5 text-white" />
         </div>
         <div>
           <h3 className="text-[16px] font-bold text-white">Create Special Deal</h3>
