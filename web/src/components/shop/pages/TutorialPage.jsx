@@ -1,10 +1,11 @@
 // nex_donatorsystem :: src/components/shop/pages/TutorialPage.jsx — NEX Development | wreckzy
 
-import { FiBookOpen, FiShoppingCart, FiGift, FiUsers } from 'react-icons/fi';
-import { useT } from '../../../state/AppContext.jsx';
+import { FiBookOpen, FiShoppingCart, FiGift, FiUsers, FiExternalLink } from 'react-icons/fi';
+import { useT, useStoreUrl } from '../../../state/AppContext.jsx';
+import { sendToLua } from '../../../lib/nui';
 import PageHeader from '../PageHeader.jsx';
 
-function Step({ index, icon: Icon, title, body }) {
+function Step({ index, icon: Icon, title, body, action }) {
   return (
     <div className="ox-card p-5 flex gap-4">
       <div className="shrink-0 flex flex-col items-center">
@@ -19,6 +20,7 @@ function Step({ index, icon: Icon, title, body }) {
           <h3 className="text-[15px] font-bold text-white">{title}</h3>
         </div>
         <p className="text-[13px] text-zinc-400 leading-relaxed">{body}</p>
+        {action && <div className="mt-3">{action}</div>}
       </div>
     </div>
   );
@@ -26,6 +28,10 @@ function Step({ index, icon: Icon, title, body }) {
 
 export default function TutorialPage() {
   const t = useT();
+  const storeUrl = useStoreUrl();
+
+  const openStore = () => sendToLua('openStore');
+
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <PageHeader
@@ -41,6 +47,15 @@ export default function TutorialPage() {
             icon={FiShoppingCart}
             title={t('ui_step_1', 'Step 1') + ' — ' + t('ui_step_1_action', 'Purchase a {currency} package')}
             body={t('ui_tutorial_step_1', 'First get the TBX ID from here:') + ' ' + t('ui_step_1_body', 'Open your server\'s Tebex store, choose a {currency} package, complete checkout. Tebex emails you a transaction id that starts with `tbx-`.')}
+            action={storeUrl && (
+              <button
+                onClick={openStore}
+                className="ox-btn-primary inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold"
+              >
+                <FiExternalLink className="w-3.5 h-3.5" />
+                Open Tebex Store
+              </button>
+            )}
           />
           <Step
             index={2}

@@ -1,8 +1,8 @@
 // nex_donatorsystem :: src/components/shop/pages/RedeemPage.jsx — NEX Development | wreckzy
 
 import { useState } from 'react';
-import { FiGift, FiKey, FiUser, FiUsers } from 'react-icons/fi';
-import { useApp, useT, useNotify, useCurrency } from '../../../state/AppContext.jsx';
+import { FiGift, FiKey, FiUser, FiUsers, FiExternalLink, FiShoppingBag } from 'react-icons/fi';
+import { useApp, useT, useNotify, useCurrency, useStoreUrl } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 import PageHeader from '../PageHeader.jsx';
 import { Input, Button } from '../../ui/Primitives.jsx';
@@ -12,6 +12,7 @@ export default function RedeemPage() {
   const t = useT();
   const notify = useNotify();
   const currency = useCurrency();
+  const storeUrl = useStoreUrl();
 
   const [mode, setMode] = useState('self'); // 'self' | 'gift'
   const [key, setKey] = useState('');
@@ -103,6 +104,25 @@ export default function RedeemPage() {
               After a successful purchase on your server's Tebex store you'll receive a transaction id that starts with <span className="font-mono text-zinc-200">tbx-</span>. Paste it above to credit {currency.toLowerCase()} to your wallet, or use Gift mode to send them to another online player.
             </p>
           </div>
+
+          {storeUrl && (
+            <div className="ox-card p-5 flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <FiShoppingBag className="w-4 h-4 text-zinc-300" />
+                  <h3 className="text-[14px] font-bold text-white">Need more {currency}?</h3>
+                </div>
+                <p className="text-[12px] text-zinc-400">Grab a {currency.toLowerCase()} package on the store, then come back to redeem.</p>
+              </div>
+              <button
+                onClick={() => sendToLua('openStore')}
+                className="ox-btn-primary inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold whitespace-nowrap shrink-0"
+              >
+                <FiExternalLink className="w-3.5 h-3.5" />
+                Open Store
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
