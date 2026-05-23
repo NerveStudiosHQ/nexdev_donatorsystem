@@ -13,7 +13,6 @@ import PaymentModal       from './modals/PaymentModal.jsx';
 import DealPurchaseModal  from './modals/DealPurchaseModal.jsx';
 import RedeemModal        from './modals/RedeemModal.jsx';
 import AdminPanel         from './admin/AdminPanel.jsx';
-import Watermark          from '../ui/Watermark.jsx';
 import Toasts             from '../ui/Toasts.jsx';
 
 export default function ShopShell() {
@@ -54,8 +53,6 @@ export default function ShopShell() {
             </motion.div>
           </AnimatePresence>
         </div>
-
-        <Watermark className="absolute bottom-3 right-5 opacity-70 pointer-events-none" />
 
         <PaymentModal       open={!!selectedItem} item={selectedItem} onClose={() => setSelItem(null)} />
         <DealPurchaseModal  open={!!selectedDeal} deal={selectedDeal} onClose={() => setSelDeal(null)} />
