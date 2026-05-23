@@ -28,19 +28,6 @@ export default function ShopShell() {
         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
         className="ox-panel relative w-[1280px] h-[820px] flex overflow-hidden shadow-2xl"
       >
-        {state.settings?.bgImage && (
-          <div
-            className="absolute inset-0 z-0 pointer-events-none"
-            style={{
-              backgroundImage: `url('${state.settings.bgImage}')`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              opacity: parseFloat(state.settings.bgOpacity || '0.15'),
-              filter: `blur(${parseInt(state.settings.bgBlur || '0', 10)}px)`,
-            }}
-          />
-        )}
-
         <div className="relative z-10 flex w-full h-full">
           <Sidebar
             current={page}
