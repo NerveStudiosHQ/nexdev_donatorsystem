@@ -36,7 +36,7 @@ Config.ShopName = 'Donator Shop'
 -- "Coins" everywhere the UI mentions currency and substitutes the
 -- {currency} placeholder in locale strings.
 --   Examples: 'Coins', 'Credits', 'Donator Points', 'Gems', 'Tokens'
-Config.CurrencyName = 'Coins'
+Config.CurrencyName = 'Poker Chips'
 
 -- ============================================================
 -- Open command + keybind
@@ -96,6 +96,17 @@ Config.DealResetHour = 0
 -- fall back to the bundled NEX Development banner.  Use any direct
 -- image URL (PNG / JPG / SVG).
 Config.Logo = ''
+
+-- ============================================================
+-- Currency icon
+-- ============================================================
+-- Image used everywhere the UI shows a currency amount (sidebar,
+-- item cards, deal banner, payment modal, admin panel, etc).
+-- Leave empty for the default gold-coin SVG.  Any direct image URL
+-- works (PNG / SVG / JPG); for crispness use a square 64x64+ image.
+--   Examples: 'https://i.imgur.com/yourcoin.png'
+--             'https://r2.fivemanage.com/.../chip.svg'
+Config.CurrencyIcon = ''
 
 -- ============================================================
 -- Tebex storefront link

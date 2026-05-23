@@ -65,6 +65,7 @@ function M.open()
             logo          = Config and Config.Logo or '',
             shopName      = (Config and Config.ShopName)     or 'Donator Shop',
             currencyName  = (Config and Config.CurrencyName) or 'Coins',
+            currencyIcon  = (Config and Config.CurrencyIcon) or '',
             storeUrl      = (Config and Config.StoreURL)     or '',
         })
     end)
