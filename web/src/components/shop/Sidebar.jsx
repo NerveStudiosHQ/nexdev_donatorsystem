@@ -63,36 +63,34 @@ export default function Sidebar({ current, onSwitch, onOpenAdmin }) {
         )}
       </nav>
 
-      <div className="mt-auto">
-        <div className="ox-divider mb-4" />
+      <div className="mt-auto pt-5">
+        <div className="ox-divider mb-5" />
 
-        <div className="flex items-center gap-3 px-1 mb-4">
-          <div className="w-10 h-10 rounded-ox bg-white/[0.06] border border-white/10 flex items-center justify-center text-white font-bold uppercase">
-            {(state.playerName || 'P').slice(0, 1)}
+        <div className="px-4 py-3.5 rounded-ox bg-white/[0.04] border border-white/10">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 rounded-ox bg-white/[0.08] border border-white/10 flex items-center justify-center text-white font-bold uppercase shrink-0">
+              {(state.playerName || 'P').slice(0, 1)}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] uppercase tracking-[0.15em] text-zinc-500 font-semibold">Signed in</div>
+              <div className="text-[13px] font-semibold text-white truncate">{state.playerName || 'Player'}</div>
+            </div>
           </div>
-          <div className="min-w-0">
-            <div className="text-[12px] text-zinc-500">Signed in</div>
-            <div className="text-[13px] font-semibold text-white truncate">{state.playerName || 'Player'}</div>
-          </div>
-        </div>
-
-        <div className="px-3.5 py-3 rounded-ox bg-white/[0.04] border border-white/10 flex items-center justify-between">
-          <div>
-            <div className="text-[11px] uppercase tracking-wider text-zinc-500">{t('ui_coins', 'Coins')}</div>
-            <Coin value={state.coins} size="lg" icon={coinIcon} />
+          <div className="flex items-center justify-between border-t border-white/[0.06] pt-3">
+            <div className="text-[10px] uppercase tracking-[0.15em] text-zinc-500 font-semibold">{t('ui_coins', 'Coins')}</div>
+            <Coin value={state.coins} size="md" icon={coinIcon} />
           </div>
         </div>
 
         <button
           onClick={() => sendToLua('close')}
-          className="mt-4 w-full flex items-center justify-center gap-2 px-3.5 py-2.5 text-[13px] font-semibold rounded-ox-sm text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors"
+          className="mt-3 w-full flex items-center justify-center gap-2 px-3.5 py-2.5 text-[13px] font-semibold rounded-ox-sm text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors"
         >
           <FiLogOut className="w-4 h-4" />
           <span>{t('ui_close', 'Close')}</span>
         </button>
 
-        <div className="ox-divider mt-4 mb-3" />
-        <Watermark className="px-1" />
+        <Watermark className="mt-5 px-1" />
       </div>
     </aside>
   );
