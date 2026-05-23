@@ -27,6 +27,21 @@ RegisterNUICallback('notify', function(data, cb)
     cb({ ok = true })
 end)
 
+-- Player clicked the Tebex storefront button: copy the configured URL
+-- to their clipboard so they can paste it into a browser (FiveM CEF
+-- can't open external URLs directly).
+RegisterNUICallback('openStore', function(_, cb)
+    local url = (Config and Config.StoreURL) or ''
+    if url == '' then
+        UI.notify('No store URL is configured.', 'error')
+        cb({ ok = false })
+        return
+    end
+    SetClipboard(url)
+    UI.notify('Store link copied! Paste it in your browser.', 'success')
+    cb({ ok = true })
+end)
+
 RegisterNUICallback('testDrive', function(data, cb)
     lib.callback('nex_donatorsystem:server:getItem', false, function(item)
         if not item then
