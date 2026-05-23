@@ -1,10 +1,11 @@
 // nex_donatorsystem :: src/components/shop/admin/CustomizeTab.jsx — NEX Development | wreckzy
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FiSave, FiRotateCcw } from 'react-icons/fi';
 import { Button, Input, SectionTitle } from '../../ui/Primitives.jsx';
 import { useApp, useNotify, useT } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
+import { applyTheme } from '../../../lib/theme';
 
 const DEFAULTS = {
   accentColor: '#abfe08',
@@ -48,12 +49,39 @@ export default function CustomizeTab() {
   const { state, update } = useApp();
   const notify = useNotify();
   const t = useT();
+
+  // Snapshot of what's currently saved on the server, used to revert if
+  // the admin closes the tab without hitting Save.
+  const savedRef = useRef(state.settings || {});
+
   const [form, setForm] = useState({ ...DEFAULTS, ...(state.settings || {}) });
   const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
 
-  useEffect(() => { setForm({ ...DEFAULTS, ...(state.settings || {}) }); }, [state.settings]);
+  useEffect(() => {
+    savedRef.current = state.settings || {};
+    setForm({ ...DEFAULTS, ...(state.settings || {}) });
+    setDirty(false);
+  }, [state.settings]);
 
-  const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+  // Live preview: paint the theme as the admin drags sliders / picks colours.
+  useEffect(() => {
+    applyTheme(form);
+  }, [form]);
+
+  // If the admin walks away without saving, revert to the persisted theme so
+  // their tweaks don't bleed into the live shop.
+  useEffect(() => {
+    return () => {
+      if (dirty) applyTheme(savedRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dirty]);
+
+  const set = (patch) => {
+    setForm((f) => ({ ...f, ...patch }));
+    setDirty(true);
+  };
 
   async function save() {
     setSaving(true);
@@ -62,6 +90,8 @@ export default function CustomizeTab() {
       if (res && res.success) {
         notify(res.message || 'Settings saved!', 'success');
         update({ settings: form });
+        savedRef.current = form;
+        setDirty(false);
       } else {
         notify((res && res.message) || 'Save failed.', 'error');
       }
@@ -74,6 +104,8 @@ export default function CustomizeTab() {
       notify(res.message || 'Theme reset!', 'success');
       setForm({ ...DEFAULTS });
       update({ settings: {} });
+      savedRef.current = {};
+      setDirty(false);
     } else {
       notify((res && res.message) || 'Reset failed.', 'error');
     }
