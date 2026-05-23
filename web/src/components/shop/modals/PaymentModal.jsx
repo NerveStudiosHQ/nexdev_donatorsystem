@@ -54,41 +54,39 @@ export default function PaymentModal({ open, item, onClose }) {
 
   return (
     <Modal open={open} onClose={onClose} width={620}>
-      <div className="px-5 pt-5 pb-4 flex items-start justify-between gap-3">
+      <div className="px-6 pt-6 pb-5 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-[18px] font-bold text-white leading-tight">{t('ui_confirm_payment', 'Confirm Payment')}</h3>
-          <p className="text-[12px] text-zinc-400 mt-1">{t('ui_confirm_question', 'Are you sure you want to confirm it?')}</p>
+          <p className="text-[12px] text-zinc-400 mt-1.5">{t('ui_confirm_question', 'Are you sure you want to confirm it?')}</p>
         </div>
-        <div className="px-3 py-1.5 rounded-ox-sm bg-white/[0.06] border border-white/10">
-          <div className="text-[10px] uppercase tracking-wider text-zinc-500">Balance</div>
+        <div className="px-3 py-2 rounded-ox-sm bg-white/[0.06] border border-white/10 shrink-0">
+          <div className="text-[9px] uppercase tracking-[0.15em] text-zinc-500 font-semibold mb-0.5">Balance</div>
           <Coin value={state.coins} size="sm" icon={coinIcon} />
         </div>
       </div>
 
-      <div className="ox-divider" />
-
-      <div className="relative bg-black/40 h-[260px] flex items-center justify-center overflow-hidden">
+      <div className="relative bg-black/40 h-[280px] flex items-center justify-center overflow-hidden border-y border-white/[0.06]">
         <img
           src={images[imgIdx]}
           alt={item.name}
-          className="max-h-full max-w-full object-contain"
+          className="max-h-full max-w-full object-contain px-12"
           onError={(e) => { e.target.src = PLACEHOLDER; }}
         />
         {images.length > 1 && (
           <>
             <button
               onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 border border-white/10 hover:bg-black/80 hover:border-white/20 flex items-center justify-center text-white transition-colors"
+              className="absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 border border-white/10 hover:bg-black/80 hover:border-white/20 flex items-center justify-center text-white transition-colors"
             >
               <FiChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => setImgIdx((i) => (i + 1) % images.length)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 border border-white/10 hover:bg-black/80 hover:border-white/20 flex items-center justify-center text-white transition-colors"
+              className="absolute right-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 border border-white/10 hover:bg-black/80 hover:border-white/20 flex items-center justify-center text-white transition-colors"
             >
               <FiChevronRight className="w-4 h-4" />
             </button>
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
               {images.map((_, i) => (
                 <button
                   key={i}
@@ -101,28 +99,25 @@ export default function PaymentModal({ open, item, onClose }) {
         )}
       </div>
 
-      <div className="px-5 py-4 flex flex-col gap-2">
-        <h4 className="text-[18px] font-bold text-white">{item.name}</h4>
-        {item.description && <p className="text-[13px] text-zinc-400">{item.description}</p>}
+      <div className="px-6 py-5 flex flex-col gap-3">
+        <div className="flex items-start justify-between gap-4">
+          <h4 className="text-[18px] font-bold text-white leading-tight">{item.name}</h4>
+          <Coin value={item.price} size="lg" icon={coinIcon} />
+        </div>
+        {item.description && <p className="text-[13px] text-zinc-400 leading-relaxed">{item.description}</p>}
         {item.tags && item.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-1">
+          <div className="flex flex-wrap gap-1.5">
             {item.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}
           </div>
         )}
-      </div>
-
-      <div className="ox-divider" />
-
-      <div className="px-5 py-3 flex items-center justify-between">
-        <Coin value={item.price} size="lg" icon={coinIcon} />
         {isVehicle && (
-          <Button icon={FiPlay} onClick={testDrive}>{t('ui_test_drive', 'Test Drive')}</Button>
+          <Button icon={FiPlay} onClick={testDrive} className="self-start mt-1">{t('ui_test_drive', 'Test Drive')}</Button>
         )}
       </div>
 
       <div className="ox-divider" />
 
-      <div className="px-5 py-4 flex justify-end gap-2.5">
+      <div className="px-6 py-4 flex justify-end gap-2.5">
         <Button onClick={onClose}>{t('ui_cancel', 'Cancel')}</Button>
         <Button variant="primary" icon={FiShoppingBag} onClick={buy} disabled={submitting || !canAfford}>
           {submitting ? 'Processing…' : (canAfford ? t('ui_confirm', 'Confirm') : `Not enough ${currency}`)}
