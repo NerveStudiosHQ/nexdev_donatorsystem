@@ -335,7 +335,13 @@ export function EmptyState({ icon: Icon, title, hint }) {
 
 // ───────────────────────────────────────────────────────────
 // Coin pill (value + icon)
+// Falls back to Config.CurrencyIcon (via context) when no `icon` prop
+// is passed, then to the bundled default gold-coin SVG.
 // ───────────────────────────────────────────────────────────
+import { useCurrencyIcon } from '../../state/AppContext.jsx';
+
+const DEFAULT_COIN_SVG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="%23FFD700" stroke="%23DAA520" stroke-width="1"/><circle cx="12" cy="12" r="6" fill="none" stroke="%23DAA520" stroke-width="1.5"/></svg>';
+
 export function Coin({ value, size = 'md', tone = 'accent', icon }) {
   const sizes = {
     sm: { icon: 'w-3.5 h-3.5', text: 'text-[12px]' },
@@ -349,12 +355,13 @@ export function Coin({ value, size = 'md', tone = 'accent', icon }) {
     muted:  'text-zinc-400',
   };
 
+  const configuredIcon = useCurrencyIcon();
   const formatted = typeof value === 'number' ? value.toLocaleString() : value;
-  const iconUrl = icon || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="%23FFD700" stroke="%23DAA520" stroke-width="1"/><circle cx="12" cy="12" r="6" fill="none" stroke="%23DAA520" stroke-width="1.5"/></svg>';
+  const iconUrl = icon || configuredIcon || DEFAULT_COIN_SVG;
 
   return (
     <span className="inline-flex items-center gap-1.5 font-mono font-semibold tabular-nums">
-      <img src={iconUrl} className={`${sizes.icon} object-contain`} alt="" />
+      <img src={iconUrl} className={`${sizes.icon} object-contain`} alt="" onError={(e) => { e.target.src = DEFAULT_COIN_SVG; }} />
       <span className={`${sizes.text} ${tones[tone] || tones.accent}`}>{formatted}</span>
     </span>
   );

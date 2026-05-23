@@ -25,6 +25,7 @@ const initialState = {
   // Admin-configurable branding (resolved from Config.ShopName / Config.CurrencyName)
   shopName: 'Donator Shop',
   currencyName: 'Coins',
+  currencyIcon: '',
   storeUrl: '',
 
   toasts: [],   // [{ id, message, type }]
@@ -69,6 +70,7 @@ export function AppProvider({ children }) {
             logo: data.logo || '',
             shopName: data.shopName || 'Donator Shop',
             currencyName: data.currencyName || 'Coins',
+            currencyIcon: data.currencyIcon || '',
             storeUrl: data.storeUrl || '',
           });
           break;
@@ -153,6 +155,11 @@ export function useShopName() {
 export function useStoreUrl() {
   const { state } = useApp();
   return state.storeUrl || '';
+}
+
+export function useCurrencyIcon() {
+  const { state } = useApp();
+  return state.currencyIcon || '';
 }
 
 export function useNotify() {
