@@ -96,3 +96,17 @@ Config.DealResetHour = 0
 -- fall back to the bundled NEX Development banner.  Use any direct
 -- image URL (PNG / JPG / SVG).
 Config.Logo = ''
+
+-- ============================================================
+-- Tebex storefront link
+-- ============================================================
+-- The URL of your Tebex store where players go to buy currency
+-- packages.  When set, the UI shows a "Open Store" button on the
+-- Tutorial and Redeem pages — clicking it copies the URL to the
+-- player's clipboard so they can paste it in their browser
+-- (FiveM's in-game UI can't open external browsers directly).
+--
+-- Point this at the deep link to your currency category if you
+-- have one, e.g. 'https://store.example.com/category/coins'.
+-- Leave empty to hide the button entirely.
+Config.StoreURL = ''
