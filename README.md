@@ -29,8 +29,26 @@ Made by **NEX Development | wreckzy**.
 | **ox_lib** | Notifications, callbacks. |
 | **oxmysql** | Database driver. |
 | **ox_inventory** | Recommended for item / weapon delivery. |
+| Any vehicle-keys script *(optional)* | Auto-detected — see below. |
 
 A Tebex store with at least one currency package set up.
+
+### Vehicle keys (auto-detected, optional)
+
+Whenever a player buys a vehicle or starts a test drive, the script
+automatically hands them keys via whichever keys script is running
+on your server. No config needed — turn it off with
+`Config.GiveVehicleKeys = false` if you handle ownership another
+way. Supported out of the box:
+
+- `qbx_vehiclekeys` (Qbox default)
+- `qb-vehiclekeys` (QBCore default)
+- `wasabi_carlock` / `MrNewbVehicleKeys`
+- `qs-vehiclekeys`
+- `Renewed-Vehiclekeys`
+- `t1ger_keys`
+- `mono_carkeys`
+- `jaksam_vehicles_keys` / `vehicles_keys`
 
 ---
 
