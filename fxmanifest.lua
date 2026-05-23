@@ -47,7 +47,6 @@ server_scripts {
     'server/callbacks/admin_items.lua',
     'server/callbacks/admin_deals.lua',
     'server/callbacks/admin_players.lua',
-    'server/callbacks/admin_theme.lua',
     'server/main.lua',
 }
 

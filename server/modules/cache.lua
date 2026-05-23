@@ -14,7 +14,6 @@ local DB = Nex.DB
 M.items      = {}
 M.categories = {}
 M.deals      = {}
-M.settings   = {}
 
 local function rowToItem(row)
     return {
@@ -95,12 +94,6 @@ function M.loadDeals()
     M.deals = list
 end
 
-function M.loadSettings()
-    local rows = DB.query('SELECT `key`, `value` FROM nex_donatorsystem_settings')
-    local map = {}
-    for _, r in ipairs(rows or {}) do map[r.key] = r.value end
-    M.settings = map
-end
 
 function M.broadcastItems()
     TriggerClientEvent('nex_donatorsystem:client:refreshItems', -1, M.items)

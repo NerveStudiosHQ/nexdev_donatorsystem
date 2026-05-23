@@ -61,7 +61,6 @@ function M.open()
             playerAvatar  = data.playerAvatar or '',
             isAdmin       = data.isAdmin and true or false,
             dealResetHour = Config and Config.DealResetHour or 0,
-            settings      = data.settings or {},
             locale        = M.buildLocale(),
             logo          = Config and Config.Logo or '',
             shopName      = (Config and Config.ShopName)     or 'Donator Shop',

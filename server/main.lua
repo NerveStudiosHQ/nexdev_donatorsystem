@@ -115,7 +115,6 @@ CreateThread(function()
     CACHE.loadItems()
     CACHE.loadCategories()
     CACHE.loadDeals()
-    CACHE.loadSettings()
     print(('^2[nex_donatorsystem]^7 Loaded %d items, %d categories, %d deals.'):format(
         #CACHE.items, #CACHE.categories, #CACHE.deals))
 end)

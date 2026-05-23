@@ -37,7 +37,6 @@ lib.callback.register('nex_donatorsystem:server:getShopData', function(src)
         items        = CACHE.items,
         categories   = CACHE.categories,
         deals        = CACHE.deals,
-        settings     = CACHE.settings,
         coins        = COINS.get(identifier),
         playerName   = FW.getPlayerName(src),
         playerAvatar = '',

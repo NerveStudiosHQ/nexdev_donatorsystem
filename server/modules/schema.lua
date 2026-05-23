@@ -91,13 +91,6 @@ local TABLES = {
             KEY `idx_identifier` (`identifier`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ]],
-    [[
-        CREATE TABLE IF NOT EXISTS `nex_donatorsystem_settings` (
-            `key` VARCHAR(50) NOT NULL,
-            `value` TEXT NOT NULL,
-            PRIMARY KEY (`key`)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    ]],
 }
 
 -- ============================================================
