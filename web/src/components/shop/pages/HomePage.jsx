@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { FiSearch, FiHome, FiGrid, FiTruck, FiPackage, FiCrosshair, FiTool } from 'react-icons/fi';
+import { FiSearch, FiGrid, FiTruck, FiPackage, FiCrosshair, FiTool } from 'react-icons/fi';
 import { useApp, useT } from '../../../state/AppContext.jsx';
-import PageHeader from '../PageHeader.jsx';
 import ItemCard from '../ItemCard.jsx';
 import DealBanner from '../DealBanner.jsx';
 import { EmptyState } from '../../ui/Primitives.jsx';
@@ -25,22 +24,17 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
 
   const customCats = useMemo(() => (state.categories || []).filter((c) => !c.type), [state.categories]);
 
-  const allTabs = useMemo(() => {
-    return [
-      ...BUILTIN_CATEGORIES,
-      ...customCats.map((c) => ({ id: 'custom_' + c.id, icon: FiGrid, label: c.name, customId: c.id })),
-    ];
-  }, [customCats]);
+  const allTabs = useMemo(() => [
+    ...BUILTIN_CATEGORIES,
+    ...customCats.map((c) => ({ id: 'custom_' + c.id, icon: FiGrid, label: c.name, customId: c.id })),
+  ], [customCats]);
 
   const filteredItems = useMemo(() => {
     let list = state.items || [];
-    const tab = allTabs.find((t) => t.id === activeCat);
+    const tab = allTabs.find((x) => x.id === activeCat);
     if (tab && !tab.isAll) {
-      if (tab.customId) {
-        list = list.filter((i) => i.customCategory === tab.customId);
-      } else if (tab.type) {
-        list = list.filter((i) => i.category === tab.type && !i.customCategory);
-      }
+      if (tab.customId)  list = list.filter((i) => i.customCategory === tab.customId);
+      else if (tab.type) list = list.filter((i) => i.category === tab.type && !i.customCategory);
     }
     const q = search.trim().toLowerCase();
     if (q) {
@@ -54,63 +48,65 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
   }, [state.items, allTabs, activeCat, search]);
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <PageHeader
-        icon={FiHome}
-        title={t('ui_browse_items', 'Browse Items')}
-        subtitle={t('ui_explore_items', 'Explore all available items.')}
-        right={
-          <div className="flex items-center gap-2.5 h-9 px-3 rounded-ox bg-white/[0.04] border border-white/10 w-[300px]">
-            <FiSearch className="w-4 h-4 text-zinc-400 shrink-0" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t('ui_search_placeholder', 'Search item here ...')}
-              className="bg-transparent outline-none text-[13px] text-white placeholder-zinc-500 w-full"
-            />
-          </div>
-        }
-      />
+    <div className="flex flex-col gap-6 h-full overflow-hidden">
+      <DealBanner onBuy={() => onSelectDeal(state.deals && state.deals[0])} />
 
-      <div className="flex-1 overflow-y-auto scrollbar-hide">
-        <div className="px-7 py-6 flex flex-col gap-6">
-          <DealBanner onBuy={() => onSelectDeal(state.deals && state.deals[0])} />
-
-          <div className="flex flex-wrap items-center gap-2">
-            {allTabs.map((tab) => {
-              const Icon = tab.icon;
-              const active = activeCat === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveCat(tab.id)}
-                  className={`inline-flex items-center gap-2 h-9 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
-                    active
-                      ? 'bg-white text-black border border-white'
-                      : 'bg-white/[0.04] text-zinc-300 border border-white/10 hover:bg-white/[0.08] hover:text-white'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {filteredItems.length === 0 ? (
-            <EmptyState icon={FiPackage} title="No items found" hint={search ? 'Try a different search term.' : 'This category is empty.'} />
-          ) : (
-            <motion.div
-              layout
-              className="grid gap-4"
-              style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}
-            >
-              {filteredItems.map((item) => (
-                <ItemCard key={item.id} item={item} onClick={() => onSelectItem(item)} />
-              ))}
-            </motion.div>
-          )}
+      <div className="flex items-end justify-between gap-4 shrink-0">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <h2 className="text-[20px] font-semibold text-white leading-tight tracking-[0.4px]">
+            {t('ui_browse_items', 'Browse Items')}
+          </h2>
+          <p className="text-[13px] text-zinc-400">
+            {t('ui_explore_items', 'Explore all available items.')}
+          </p>
         </div>
+
+        <div className="flex items-center gap-2.5 h-11 px-4 w-[400px] rounded-full bg-white/[0.04] border border-white/15 shrink-0">
+          <FiSearch className="w-4 h-4 text-zinc-400 shrink-0" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('ui_search_placeholder', 'Search item here ...')}
+            className="bg-transparent outline-none text-[14px] text-white placeholder-zinc-500 w-full"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        {allTabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeCat === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveCat(tab.id)}
+              className={`inline-flex items-center gap-2 h-9 px-4 rounded-full text-[13px] font-semibold border transition-colors ${
+                active
+                  ? 'bg-white text-black border-white'
+                  : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/[0.10] hover:text-white hover:border-white/20'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0">
+        {filteredItems.length === 0 ? (
+          <EmptyState icon={FiPackage} title="No items found" hint={search ? 'Try a different search term.' : 'This category is empty.'} />
+        ) : (
+          <motion.div
+            layout
+            className="grid gap-4 pb-1"
+            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}
+          >
+            {filteredItems.map((item) => (
+              <ItemCard key={item.id} item={item} onClick={() => onSelectItem(item)} />
+            ))}
+          </motion.div>
+        )}
       </div>
     </div>
   );
