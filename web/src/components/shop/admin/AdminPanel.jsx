@@ -62,10 +62,10 @@ export default function AdminPanel({ open, onClose }) {
                   <button
                     key={T.id}
                     onClick={() => setTab(T.id)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-ox-sm text-[13px] font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-2 h-9 px-4 rounded-ox-sm text-[13px] font-semibold border transition-colors ${
                       active
-                        ? 'bg-white text-black'
-                        : 'bg-white/[0.04] text-zinc-300 border border-white/10 hover:bg-white/[0.08] hover:text-white'
+                        ? 'bg-white text-black border-white'
+                        : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/[0.08] hover:text-white'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />

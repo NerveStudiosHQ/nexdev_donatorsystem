@@ -50,16 +50,16 @@ export default function CreatorCenterTab() {
   const customCats = (state.categories || []).filter((c) => !c.type);
 
   return (
-    <div className="flex flex-col gap-5 px-7 py-6">
+    <div className="flex flex-col gap-6 px-7 py-6">
       <div className="grid grid-cols-3 gap-3">
-        <Button variant="primary" icon={FiPlus} onClick={() => openPackage(null)}>Create Package</Button>
-        <Button icon={FiPlus} onClick={() => openCategory(null)}>Create Category</Button>
-        <Button icon={FiPlus} onClick={() => setDealOpen(true)}>Create Special Deal</Button>
+        <Button variant="primary" icon={FiPlus} onClick={() => openPackage(null)} className="h-10">Create Package</Button>
+        <Button icon={FiPlus} onClick={() => openCategory(null)} className="h-10">Create Category</Button>
+        <Button icon={FiPlus} onClick={() => setDealOpen(true)} className="h-10">Create Special Deal</Button>
       </div>
 
       <button
         onClick={() => setConfirmClearAll(true)}
-        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-ox-sm bg-red-500/[0.06] border border-red-500/20 text-red-300 text-[13px] font-semibold hover:bg-red-500/[0.12] hover:border-red-500/35 transition-colors"
+        className="w-full inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm bg-red-500/[0.06] border border-red-500/20 text-red-300 text-[13px] font-semibold hover:bg-red-500/[0.12] hover:border-red-500/35 transition-colors"
       >
         <FiAlertTriangle className="w-4 h-4" />
         Clear All Packages, Categories & Deals
@@ -72,11 +72,13 @@ export default function CreatorCenterTab() {
         ) : (
           <div className="flex flex-wrap gap-2">
             {customCats.map((c) => (
-              <div key={c.id} className="ox-card px-3 py-2 flex items-center gap-2.5">
+              <div key={c.id} className="ox-card pl-3 pr-2 py-2 flex items-center gap-2.5">
                 {c.icon && <img src={c.icon} alt="" className="w-5 h-5 object-contain" />}
                 <span className="text-[13px] font-semibold text-white">{c.name}</span>
-                <button onClick={() => openCategory(c)} className="ml-1 text-zinc-400 hover:text-white"><FiEdit3 className="w-3.5 h-3.5" /></button>
-                <button onClick={() => setConfirm({ type: 'category', id: c.id, label: c.name })} className="text-zinc-400 hover:text-red-300"><FiTrash2 className="w-3.5 h-3.5" /></button>
+                <div className="flex items-center gap-0.5 ml-1">
+                  <button onClick={() => openCategory(c)} className="w-7 h-7 rounded-ox-sm flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"><FiEdit3 className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => setConfirm({ type: 'category', id: c.id, label: c.name })} className="w-7 h-7 rounded-ox-sm flex items-center justify-center text-zinc-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"><FiTrash2 className="w-3.5 h-3.5" /></button>
+                </div>
               </div>
             ))}
           </div>
@@ -88,21 +90,21 @@ export default function CreatorCenterTab() {
         {(state.deals || []).length === 0 ? (
           <EmptyState icon={FiZap} title="No active deals" />
         ) : (
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-4">
             {state.deals.map((d) => (
-              <div key={d.id} className="ox-card overflow-hidden">
-                {d.image && <div className="h-[80px] bg-cover bg-center" style={{ backgroundImage: `url('${d.image}')` }} />}
-                <div className="p-3 flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
+              <div key={d.id} className="ox-card overflow-hidden flex flex-col">
+                {d.image && <div className="h-[88px] bg-cover bg-center" style={{ backgroundImage: `url('${d.image}')` }} />}
+                <div className="p-4 flex flex-col gap-2.5 flex-1">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-bold text-white truncate">{d.name}</span>
                     <Coin value={d.price} size="sm" icon={coinIcon} />
                   </div>
-                  <div className="text-[11px] text-zinc-500 truncate">
+                  <div className="text-[11px] text-zinc-500 line-clamp-2 leading-snug flex-1">
                     {(d.items || []).map((i) => i.name).join(', ') || 'No items'}
                   </div>
                   <button
                     onClick={() => setConfirm({ type: 'deal', id: d.id, label: d.name })}
-                    className="self-end text-[11px] font-semibold text-red-300 hover:text-red-200 inline-flex items-center gap-1"
+                    className="self-end inline-flex items-center gap-1.5 h-7 px-2.5 rounded-ox-sm text-[11px] font-semibold text-red-300 hover:text-red-200 hover:bg-red-500/10 transition-colors"
                   >
                     <FiTrash2 className="w-3 h-3" /> Delete
                   </button>
@@ -118,10 +120,10 @@ export default function CreatorCenterTab() {
         {(state.items || []).length === 0 ? (
           <EmptyState icon={FiPackage} title="No packages yet" hint="Create one above to populate the shop." />
         ) : (
-          <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
             {state.items.map((it) => (
               <div key={it.id} className="ox-card overflow-hidden flex flex-col">
-                <div className="aspect-[5/3] bg-black/30 border-b border-white/[0.06] flex items-center justify-center p-3">
+                <div className="aspect-[5/3] bg-black/30 border-b border-white/[0.06] flex items-center justify-center p-4">
                   <img
                     src={(it.images && it.images[0]) || PLACEHOLDER}
                     alt=""
@@ -129,20 +131,20 @@ export default function CreatorCenterTab() {
                     onError={(e) => { e.target.src = PLACEHOLDER; }}
                   />
                 </div>
-                <div className="p-3 flex-1 flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13px] font-bold text-white truncate">{it.name}</span>
+                <div className="p-4 flex-1 flex flex-col gap-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[13px] font-bold text-white truncate flex-1">{it.name}</span>
                     {it.trending && <Tag tone="warn">Trending</Tag>}
                   </div>
-                  <div className="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">{it.category}</div>
-                  <div className="flex items-center justify-between mt-1">
+                  <div className="text-[10px] uppercase tracking-[0.12em] text-zinc-500 font-semibold">{it.category}</div>
+                  <div className="flex items-center justify-between mt-auto pt-2">
                     <Coin value={it.price} size="sm" icon={coinIcon} />
-                    <div className="flex items-center gap-1">
-                      <button onClick={() => openPackage(it)} className="px-2 py-1 rounded-ox-sm bg-white/[0.04] border border-white/10 text-zinc-300 hover:text-white hover:bg-white/[0.08]">
-                        <FiEdit3 className="w-3 h-3" />
+                    <div className="flex items-center gap-1.5">
+                      <button onClick={() => openPackage(it)} className="w-8 h-8 inline-flex items-center justify-center rounded-ox-sm bg-white/[0.04] border border-white/10 text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors">
+                        <FiEdit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button onClick={() => setConfirm({ type: 'item', id: it.id, label: it.name })} className="px-2 py-1 rounded-ox-sm bg-red-500/[0.06] border border-red-500/20 text-red-300 hover:bg-red-500/[0.12]">
-                        <FiTrash2 className="w-3 h-3" />
+                      <button onClick={() => setConfirm({ type: 'item', id: it.id, label: it.name })} className="w-8 h-8 inline-flex items-center justify-center rounded-ox-sm bg-red-500/[0.06] border border-red-500/20 text-red-300 hover:bg-red-500/[0.12] transition-colors">
+                        <FiTrash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
