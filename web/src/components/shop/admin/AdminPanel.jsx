@@ -2,17 +2,15 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
-import { FiGrid, FiTool, FiUsers, FiSliders, FiX, FiShield } from 'react-icons/fi';
+import { FiGrid, FiTool, FiUsers, FiX, FiShield } from 'react-icons/fi';
 import AdminCenterTab   from './AdminCenterTab.jsx';
 import CreatorCenterTab from './CreatorCenterTab.jsx';
 import PlayersTab       from './PlayersTab.jsx';
-import CustomizeTab     from './CustomizeTab.jsx';
 
 const TABS = [
-  { id: 'admin',     icon: FiGrid,    label: 'Admin Center' },
-  { id: 'creator',   icon: FiTool,    label: 'Creator Center' },
-  { id: 'players',   icon: FiUsers,   label: 'Player Management' },
-  { id: 'customize', icon: FiSliders, label: 'Customize UI' },
+  { id: 'admin',   icon: FiGrid,  label: 'Admin Center' },
+  { id: 'creator', icon: FiTool,  label: 'Creator Center' },
+  { id: 'players', icon: FiUsers, label: 'Player Management' },
 ];
 
 export default function AdminPanel({ open, onClose }) {
@@ -84,10 +82,9 @@ export default function AdminPanel({ open, onClose }) {
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  {tab === 'admin' && <AdminCenterTab />}
+                  {tab === 'admin'   && <AdminCenterTab />}
                   {tab === 'creator' && <CreatorCenterTab />}
                   {tab === 'players' && <PlayersTab />}
-                  {tab === 'customize' && <CustomizeTab />}
                 </motion.div>
               </AnimatePresence>
             </div>

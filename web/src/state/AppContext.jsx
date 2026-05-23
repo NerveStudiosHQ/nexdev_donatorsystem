@@ -6,7 +6,6 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { onMessage, sendToLua } from '../lib/nui';
-import { applyTheme } from '../lib/theme';
 
 const AppContext = createContext(null);
 
@@ -20,7 +19,6 @@ const initialState = {
   playerAvatar: '',
   isAdmin: false,
   dealResetHour: 0,
-  settings: {},
   locale: {},
   logo: '',
 
@@ -67,7 +65,6 @@ export function AppProvider({ children }) {
             playerAvatar: data.playerAvatar || '',
             isAdmin: !!data.isAdmin,
             dealResetHour: data.dealResetHour || 0,
-            settings: data.settings || {},
             locale: data.locale || {},
             logo: data.logo || '',
             shopName: data.shopName || 'Donator Shop',
@@ -112,12 +109,6 @@ export function AppProvider({ children }) {
       window.removeEventListener('keydown', onKey);
     };
   }, [update, pushToast]);
-
-  // Repaint the whole UI whenever theme settings change (admin save, reset,
-  // or a fresh `open` payload).  applyTheme is idempotent and cheap.
-  useEffect(() => {
-    applyTheme(state.settings);
-  }, [state.settings]);
 
   const value = useMemo(() => ({ state, update, pushToast }), [state, update, pushToast]);
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
