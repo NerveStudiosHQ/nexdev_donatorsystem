@@ -65,7 +65,7 @@ p { margin: 0; }
   }
 
   .ox-btn {
-    @apply px-4 py-2 text-[13px] font-semibold rounded-ox transition-all duration-150 inline-flex items-center justify-center gap-2;
+    @apply h-9 px-4 text-[13px] font-semibold rounded-ox transition-all duration-150 inline-flex items-center justify-center gap-2 whitespace-nowrap;
     background: rgba(255,255,255,0.06);
     border: 1px solid rgba(255,255,255,0.10);
     color: #fafafa;
@@ -92,11 +92,12 @@ p { margin: 0; }
   .ox-btn-danger:hover { background: rgba(239,68,68,0.22); border-color: rgba(239,68,68,0.45); color: #fecaca; }
 
   .ox-input {
-    @apply w-full px-3.5 py-2.5 text-[14px] font-sans font-medium rounded-ox-sm transition-all duration-150 outline-none;
+    @apply w-full h-10 px-3.5 text-[14px] font-sans font-medium rounded-ox-sm transition-all duration-150 outline-none;
     background: #09090b;
     border: 1px solid rgba(255,255,255,0.10);
     color: #fafafa;
   }
+  textarea.ox-input { @apply h-auto py-2.5; }
   .ox-input::placeholder { color: #71717a; font-weight: 400; }
   .ox-input:focus { border-color: rgba(255,255,255,0.3); background: #0c0c0f; }
   .ox-input:disabled { opacity: 0.5; cursor: not-allowed; }
