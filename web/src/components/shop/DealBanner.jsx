@@ -1,6 +1,11 @@
 // nex_donatorsystem :: src/components/shop/DealBanner.jsx — NEX Development | wreckzy
+//
+// Header banner shown at the top of HomePage.  Priority order:
+//   1. Active deal (full banner with countdown + Buy Bundle button)
+//   2. Trending items (horizontal rail of cards, each opens payment modal)
+//   3. Empty state (nothing trending / no deals)
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FiZap, FiClock } from 'react-icons/fi';
 import { useApp, useT } from '../../state/AppContext.jsx';
@@ -15,11 +20,44 @@ function formatRemaining(seconds) {
   return `${pad(h)}H ${pad(m)}M ${pad(s)}S`;
 }
 
-export default function DealBanner({ onBuy }) {
+const PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='%2318181b'/></svg>";
+
+function TrendingItemCard({ item, onSelect }) {
+  const img = (item.images && item.images[0]) || PLACEHOLDER;
+  return (
+    <motion.button
+      type="button"
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.97 }}
+      onClick={() => onSelect && onSelect(item)}
+      className="shrink-0 w-[160px] bg-white/[0.06] border border-white/15 rounded-ox overflow-hidden text-left hover:border-white/30 transition-colors cursor-pointer"
+    >
+      <div className="h-[88px] bg-black/30 flex items-center justify-center p-2">
+        <img
+          src={img}
+          alt={item.name}
+          className="max-h-full max-w-full object-contain"
+          onError={(e) => { e.target.src = PLACEHOLDER; }}
+          draggable={false}
+        />
+      </div>
+      <div className="px-3 py-2 border-t border-white/[0.06] bg-black/30">
+        <div className="text-[12px] font-bold text-white truncate mb-1">{item.name}</div>
+        <Coin value={item.price} size="sm" />
+      </div>
+    </motion.button>
+  );
+}
+
+export default function DealBanner({ onBuy, onSelectItem }) {
   const { state } = useApp();
   const t = useT();
-  const coinIcon = state.settings?.coinIcon;
   const deal = state.deals && state.deals[0];
+
+  const trendingItems = useMemo(
+    () => (state.items || []).filter((i) => i.trending),
+    [state.items]
+  );
 
   const [remaining, setRemaining] = useState(deal?.remainingSeconds || 0);
 
@@ -29,13 +67,14 @@ export default function DealBanner({ onBuy }) {
 
   useEffect(() => {
     if (!deal) return;
-    const t = setInterval(() => {
-      setRemaining((r) => Math.max(0, r - 1));
-    }, 1000);
-    return () => clearInterval(t);
+    const tick = setInterval(() => setRemaining((r) => Math.max(0, r - 1)), 1000);
+    return () => clearInterval(tick);
   }, [deal?.id]);
 
-  if (!deal) {
+  // ──────────────────────────────────────────────────────────
+  // Empty state — no deal AND no trending items
+  // ──────────────────────────────────────────────────────────
+  if (!deal && trendingItems.length === 0) {
     return (
       <div className="ox-card relative overflow-hidden">
         <div className="px-6 py-5 flex items-center gap-4">
@@ -44,13 +83,46 @@ export default function DealBanner({ onBuy }) {
           </div>
           <div>
             <div className="text-[16px] font-bold text-white">Trending Deals</div>
-            <div className="text-[13px] text-zinc-400 mt-0.5">No active deals right now — check back later.</div>
+            <div className="text-[13px] text-zinc-400 mt-0.5">No active deals or trending items right now — check back later.</div>
           </div>
         </div>
       </div>
     );
   }
 
+  // ──────────────────────────────────────────────────────────
+  // Fallback — no deal, but admin has flagged items as trending
+  // ──────────────────────────────────────────────────────────
+  if (!deal) {
+    return (
+      <div className="ox-card relative overflow-hidden">
+        <div className="p-5 flex flex-col gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-ox bg-white/[0.08] border border-white/20 flex items-center justify-center shrink-0">
+              <FiZap className="w-5 h-5 text-white" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="text-[18px] font-bold text-white">Trending Items</h3>
+                <span className="px-2 py-0.5 rounded-ox-sm bg-white/15 border border-white/30 text-[10px] font-bold uppercase tracking-wider text-white">Hot</span>
+              </div>
+              <p className="text-[13px] text-zinc-400 mt-0.5">Most popular packages on the shop right now.</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 overflow-x-auto pb-1 scrollbar-hide">
+            {trendingItems.map((item) => (
+              <TrendingItemCard key={item.id} item={item} onSelect={onSelectItem} />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ──────────────────────────────────────────────────────────
+  // Active deal — full banner with countdown + Buy Bundle
+  // ──────────────────────────────────────────────────────────
   const bgImage = deal.image || (deal.items && deal.items[0] && deal.items[0].images && deal.items[0].images[0]);
 
   return (
@@ -110,7 +182,7 @@ export default function DealBanner({ onBuy }) {
         </div>
 
         <div className="flex flex-col items-end justify-between gap-3 shrink-0 lg:min-w-[180px]">
-          <Coin value={deal.price} size="xl" icon={coinIcon} />
+          <Coin value={deal.price} size="xl" />
           <button
             onClick={onBuy}
             className="ox-btn-primary px-5 py-2.5 text-[14px] font-bold whitespace-nowrap"

@@ -49,7 +49,10 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
 
   return (
     <div className="flex flex-col gap-6 h-full overflow-hidden">
-      <DealBanner onBuy={() => onSelectDeal(state.deals && state.deals[0])} />
+      <DealBanner
+        onBuy={() => onSelectDeal(state.deals && state.deals[0])}
+        onSelectItem={onSelectItem}
+      />
 
       <div className="flex items-end justify-between gap-4 shrink-0">
         <div className="flex flex-col gap-1.5 min-w-0">
