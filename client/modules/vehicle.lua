@@ -7,7 +7,8 @@
     world so any external key/fuel/garage systems can hook in.
 ]]
 
-local M = Nex.module('Vehicle')
+local M     = Nex.module('Vehicle')
+local VKEYS = Nex.VKeys
 
 function M.spawnPurchased(spawnName, plate)
     if not spawnName or spawnName == '' then return false end
@@ -40,6 +41,10 @@ function M.spawnPurchased(spawnName, plate)
     SetNetworkIdCanMigrate(netId, true)
     SetVehicleHasBeenOwnedByPlayer(veh, true)
     SetEntityAsMissionEntity(veh, true, true)
+
+    -- Hand keys via every supported keys script so the player can drive
+    -- immediately after delivery.  No-op if Config.GiveVehicleKeys = false.
+    if VKEYS and VKEYS.give then VKEYS.give(plate, spawnName) end
 
     TriggerServerEvent('nex_donatorsystem:server:vehicleSpawned', netId, plate)
     return true
