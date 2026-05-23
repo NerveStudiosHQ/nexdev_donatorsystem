@@ -37,18 +37,22 @@ ServerConfig.TebexSecret = ''
 -- over each package's reward.
 --
 -- How to find a package ID:
---   1. Tebex panel  ->  Packages
---   2. Click the package you want to wire up
---   3. The ID is shown on the package page (and in the URL).
---      It's a numeric value like 6543210.
+--   1. Sign in at https://creator.tebex.io
+--   2. Left sidebar  ->  Packages
+--   3. Click the package you want to wire up
+--   4. The ID is the numeric value at the end of the URL:
+--        https://creator.tebex.io/packages/PACKAGE_ID
+--      e.g. https://creator.tebex.io/packages/6543210  ->  ID is 6543210
+--   It's also shown in the Package Information section on the edit page.
 --
 -- Anything you don't list here falls back to CoinPerDollar * price
 -- (see below).
 ServerConfig.CoinPackages = {
-    -- [6543210] = 100,    -- $1   package  -> 100  currency
-    -- [6543211] = 550,    -- $5   package  -> 550  currency  (bonus 10%)
-    -- [6543212] = 1200,   -- $10  package  -> 1200 currency  (bonus 20%)
-    -- [6543213] = 3500,   -- $25  package  -> 3500 currency  (bonus 40%)
+    [7352503] = 250,    -- $1   package  -> 100  currency
+    [7352504] = 500,    -- $1   package  -> 100  currency
+    [7352505] = 1000,    -- $5   package  -> 550  currency  (bonus 10%)
+    [7352506] = 1500,   -- $10  package  -> 1200 currency  (bonus 20%)
+    [7352508] = 3000,   -- $25  package  -> 3500 currency  (bonus 40%)
 }
 
 -- Fallback conversion rate: how much currency is granted per 1 unit

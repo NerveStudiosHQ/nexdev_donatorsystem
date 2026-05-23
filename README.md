@@ -107,9 +107,16 @@ Restart the server. That's it — the script picks it up automatically.
 
 ### Step 2 — Find each package's ID
 
-1. In the Tebex panel, go to **Packages**
-2. Click the package you want to expose (e.g. "100 Coins")
-3. The numeric package ID is shown on the package page and in the URL
+1. Sign in at **https://creator.tebex.io**
+2. Left sidebar → **Packages**
+3. Click the package you want to expose (e.g. "100 Coins")
+4. Look at the **browser URL bar** — it'll be:
+   ```
+   https://creator.tebex.io/packages/PACKAGE_ID
+   ```
+   That numeric chunk on the end is the ID. Example: `https://creator.tebex.io/packages/6543210` → package ID is `6543210`.
+
+The ID is also shown inside the **Package Information** section at the top of the edit page.
 
 ### Step 3 — Map packages to currency
 
