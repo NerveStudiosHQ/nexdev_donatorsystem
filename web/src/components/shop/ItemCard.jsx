@@ -1,7 +1,7 @@
 // nex_donatorsystem :: src/components/shop/ItemCard.jsx — NEX Development | wreckzy
 
 import { motion } from 'framer-motion';
-import { FiTruck, FiPackage, FiCrosshair, FiTool, FiZap } from 'react-icons/fi';
+import { FiTruck, FiPackage, FiCrosshair, FiTool, FiZap, FiArrowRight } from 'react-icons/fi';
 import { Coin, Tag } from '../ui/Primitives.jsx';
 import { useApp } from '../../state/AppContext.jsx';
 
@@ -70,11 +70,11 @@ export default function ItemCard({ item, onClick }) {
         )}
       </div>
 
-      <div className="px-4 py-3 border-t border-white/[0.06] bg-black/20 flex items-center justify-between">
-        <Coin value={item.price} size="md" icon={coinIcon} />
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 group-hover:text-white transition-colors">
-          Buy →
-        </span>
+      <div className="px-4 py-3 border-t border-white/[0.06] bg-black/20 flex items-center justify-between gap-3">
+        <div className="min-w-0 truncate"><Coin value={item.price} size="md" icon={coinIcon} /></div>
+        <div className="w-7 h-7 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:border-white transition-colors">
+          <FiArrowRight className="w-3.5 h-3.5 text-zinc-300 group-hover:text-black transition-colors" />
+        </div>
       </div>
     </motion.button>
   );
