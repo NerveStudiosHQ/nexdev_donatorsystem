@@ -24,10 +24,10 @@ export default function ItemCard({ item, onClick }) {
     <motion.button
       type="button"
       onClick={onClick}
-      whileHover={{ y: -4 }}
+      whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
-      transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-      className="ox-card group relative flex flex-col text-left overflow-hidden cursor-pointer hover:border-white/20 transition-colors"
+      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+      className="ox-card group relative flex flex-col text-left overflow-hidden cursor-pointer hover:border-white/25 hover:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.65)] transition-[border-color,box-shadow]"
     >
       {item.trending && (
         <div className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-ox-sm bg-white/15 border border-white/30">

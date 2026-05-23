@@ -102,7 +102,7 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
         ) : (
           <motion.div
             layout
-            className="grid gap-4 pb-1"
+            className="grid gap-4 pt-1 pb-1"
             style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}
           >
             {filteredItems.map((item) => (

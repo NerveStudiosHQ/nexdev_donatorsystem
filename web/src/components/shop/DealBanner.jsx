@@ -27,10 +27,10 @@ function TrendingItemCard({ item, onSelect }) {
   return (
     <motion.button
       type="button"
-      whileHover={{ y: -3 }}
+      whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.97 }}
       onClick={() => onSelect && onSelect(item)}
-      className="shrink-0 w-[160px] bg-white/[0.06] border border-white/15 rounded-ox overflow-hidden text-left hover:border-white/30 transition-colors cursor-pointer"
+      className="shrink-0 w-[160px] bg-white/[0.06] border border-white/15 rounded-ox overflow-hidden text-left hover:border-white/30 hover:shadow-[0_8px_20px_-8px_rgba(0,0,0,0.7)] transition-[border-color,box-shadow] cursor-pointer"
     >
       <div className="h-[88px] bg-black/30 flex items-center justify-center p-2">
         <img
@@ -110,7 +110,7 @@ export default function DealBanner({ onBuy, onSelectItem }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 overflow-x-auto pb-1 scrollbar-hide">
+          <div className="flex items-center gap-3 overflow-x-auto overflow-y-hidden pt-1 pb-1 scrollbar-hide">
             {trendingItems.map((item) => (
               <TrendingItemCard key={item.id} item={item} onSelect={onSelectItem} />
             ))}
