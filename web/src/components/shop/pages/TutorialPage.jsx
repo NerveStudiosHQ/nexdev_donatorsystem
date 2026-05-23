@@ -5,22 +5,22 @@ import { useT, useStoreUrl } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 import PageHeader from '../PageHeader.jsx';
 
-function Step({ index, icon: Icon, title, body, action }) {
+function Step({ index, icon: Icon, title, body, action, last }) {
   return (
-    <div className="ox-card p-5 flex gap-4">
+    <div className="ox-card p-6 flex gap-5">
       <div className="shrink-0 flex flex-col items-center">
         <div className="w-11 h-11 rounded-ox bg-white text-black flex items-center justify-center font-bold text-[16px]">
           {index}
         </div>
-        <div className="w-px flex-1 bg-white/10 mt-2 mb-1" />
+        {!last && <div className="w-px flex-1 bg-white/10 mt-3" />}
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 mb-1.5">
+      <div className="min-w-0 flex-1 py-1">
+        <div className="flex items-center gap-2 mb-2">
           <Icon className="w-4 h-4 text-zinc-300" />
-          <h3 className="text-[15px] font-bold text-white">{title}</h3>
+          <h3 className="text-[15px] font-bold text-white leading-tight">{title}</h3>
         </div>
         <p className="text-[13px] text-zinc-400 leading-relaxed">{body}</p>
-        {action && <div className="mt-3">{action}</div>}
+        {action && <div className="mt-4">{action}</div>}
       </div>
     </div>
   );
@@ -41,7 +41,7 @@ export default function TutorialPage() {
       />
 
       <div className="flex-1 overflow-y-auto scrollbar-hide">
-        <div className="px-7 py-6 max-w-[840px] flex flex-col gap-3">
+        <div className="px-7 py-6 max-w-[840px] flex flex-col gap-4">
           <Step
             index={1}
             icon={FiShoppingCart}
@@ -50,7 +50,7 @@ export default function TutorialPage() {
             action={storeUrl && (
               <button
                 onClick={openStore}
-                className="ox-btn-primary inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold"
+                className="ox-btn-primary inline-flex items-center gap-2 h-10 px-5 text-[13px] font-semibold"
               >
                 <FiExternalLink className="w-3.5 h-3.5" />
                 Open Tebex Store
@@ -66,6 +66,7 @@ export default function TutorialPage() {
           <Step
             index={3}
             icon={FiUsers}
+            last
             title={t('ui_step_3_title', 'Step 3 - How to Gift')}
             body={t('ui_tutorial_step_3', 'Optionally, if you want to gift it to someone, press "Gift to Someone". They must be online to do this. Put their server ID and then paste the TBX ID and they will receive the {currency}.')}
           />

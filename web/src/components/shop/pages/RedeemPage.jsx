@@ -49,11 +49,11 @@ export default function RedeemPage() {
 
       <div className="flex-1 overflow-y-auto scrollbar-hide">
         <div className="px-7 py-6 max-w-[640px] flex flex-col gap-5">
-          <div className="ox-card p-5">
-            <div className="grid grid-cols-2 gap-2 p-1 bg-black/30 border border-white/[0.06] rounded-ox">
+          <div className="ox-card p-6">
+            <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-black/30 border border-white/[0.06] rounded-ox">
               <button
                 onClick={() => setMode('self')}
-                className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-ox-sm text-[13px] font-semibold transition-colors ${
+                className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
                   mode === 'self' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
                 }`}
               >
@@ -62,7 +62,7 @@ export default function RedeemPage() {
               </button>
               <button
                 onClick={() => setMode('gift')}
-                className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-ox-sm text-[13px] font-semibold transition-colors ${
+                className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
                   mode === 'gift' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
                 }`}
               >
@@ -71,7 +71,7 @@ export default function RedeemPage() {
               </button>
             </div>
 
-            <div className="mt-5 flex flex-col gap-4">
+            <div className="mt-6 flex flex-col gap-4">
               {mode === 'gift' && (
                 <Input
                   label={t('ui_player_id', 'Player ID')}
@@ -89,7 +89,7 @@ export default function RedeemPage() {
                 autoFocus
               />
 
-              <div className="flex justify-end gap-2.5">
+              <div className="flex justify-end gap-2.5 pt-1">
                 <Button onClick={() => { setKey(''); setTargetId(''); }}>{t('ui_cancel', 'Cancel')}</Button>
                 <Button variant="primary" icon={FiKey} onClick={submit} disabled={submitting}>
                   {submitting ? 'Redeeming…' : t('ui_confirm', 'Confirm')}
@@ -98,25 +98,28 @@ export default function RedeemPage() {
             </div>
           </div>
 
-          <div className="ox-card p-5">
-            <h3 className="text-[14px] font-bold text-white mb-2">Where do I find my TBX ID?</h3>
+          <div className="ox-card p-6">
+            <div className="flex items-center gap-2 mb-2">
+              <FiKey className="w-4 h-4 text-zinc-300" />
+              <h3 className="text-[14px] font-bold text-white">Where do I find my TBX ID?</h3>
+            </div>
             <p className="text-[13px] text-zinc-400 leading-relaxed">
               After a successful purchase on your server's Tebex store you'll receive a transaction id that starts with <span className="font-mono text-zinc-200">tbx-</span>. Paste it above to credit {currency.toLowerCase()} to your wallet, or use Gift mode to send them to another online player.
             </p>
           </div>
 
           {storeUrl && (
-            <div className="ox-card p-5 flex items-center justify-between gap-4">
+            <div className="ox-card p-6 flex items-center justify-between gap-5">
               <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-1.5">
                   <FiShoppingBag className="w-4 h-4 text-zinc-300" />
                   <h3 className="text-[14px] font-bold text-white">Need more {currency}?</h3>
                 </div>
-                <p className="text-[12px] text-zinc-400">Grab a {currency.toLowerCase()} package on the store, then come back to redeem.</p>
+                <p className="text-[12px] text-zinc-400 leading-relaxed">Grab a {currency.toLowerCase()} package on the store, then come back to redeem.</p>
               </div>
               <button
                 onClick={() => sendToLua('openStore')}
-                className="ox-btn-primary inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold whitespace-nowrap shrink-0"
+                className="ox-btn-primary inline-flex items-center gap-2 h-10 px-5 text-[13px] font-semibold whitespace-nowrap shrink-0"
               >
                 <FiExternalLink className="w-3.5 h-3.5" />
                 Open Store

@@ -60,8 +60,8 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
         title={t('ui_browse_items', 'Browse Items')}
         subtitle={t('ui_explore_items', 'Explore all available items.')}
         right={
-          <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-ox bg-white/[0.04] border border-white/10 w-[280px]">
-            <FiSearch className="w-4 h-4 text-zinc-400" />
+          <div className="flex items-center gap-2.5 h-9 px-3 rounded-ox bg-white/[0.04] border border-white/10 w-[300px]">
+            <FiSearch className="w-4 h-4 text-zinc-400 shrink-0" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -84,7 +84,7 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
                 <button
                   key={tab.id}
                   onClick={() => setActiveCat(tab.id)}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-ox-sm text-[13px] font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-2 h-9 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
                     active
                       ? 'bg-white text-black border border-white'
                       : 'bg-white/[0.04] text-zinc-300 border border-white/10 hover:bg-white/[0.08] hover:text-white'
