@@ -65,8 +65,22 @@ Config.TestDriveSpawnDistance = 5.0
 
 -- World coordinates where the test-drive vehicle is spawned.
 -- vector4(x, y, z, heading).  Change this to a dealership or open
--- area on your map.
+-- area on your map.  Players are automatically teleported back to
+-- where they were standing when the test drive ends.
 Config.TestDriveLocation = vector4(-1639.68, -2647.89, 13.82, 330.0)
+
+-- ============================================================
+-- Vehicle keys
+-- ============================================================
+-- When true, every purchased / test-drive vehicle is automatically
+-- registered with whatever keys script the server is running so the
+-- player can drive away immediately.  Auto-detects:
+--   qbx_vehiclekeys, qb-vehiclekeys, wasabi_carlock, MrNewbVehicleKeys,
+--   qs-vehiclekeys, Renewed-Vehiclekeys, t1ger_keys, mono_carkeys,
+--   jaksam_vehicles_keys / vehicles_keys
+-- Set to false if you use a different ownership system and want to
+-- handle key issuance yourself.
+Config.GiveVehicleKeys = true
 
 -- ============================================================
 -- Admin access

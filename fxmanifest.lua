@@ -2,10 +2,10 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
-name        'nex_donatorsystem'
-author      'NEX Development | wreckzy'
-description 'nex_donatorsystem - Tebex-integrated coin shop / donator system for FiveM (Qbox / qb-core).'
-version     '1.2.0'
+name 'nex_donatorsystem'
+author 'NEX Development | Donk & Wreckzy'
+description 'Tebex-integrated coin shop / donator system for FiveM (Qbox / qb-core).'
+version '1.0.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -24,6 +24,7 @@ shared_scripts {
 client_scripts {
     'client/init.lua',
     'client/modules/ui.lua',
+    'client/modules/vkeys.lua',
     'client/modules/testdrive.lua',
     'client/modules/vehicle.lua',
     'client/modules/bridge.lua',
