@@ -1,0 +1,129 @@
+// nex_donatorsystem :: src/components/shop/modals/RedeemModal.jsx — NEX Development | wreckzy
+
+import { useEffect, useState } from 'react';
+import { FiGift, FiKey, FiUser, FiUsers, FiExternalLink, FiShoppingBag } from 'react-icons/fi';
+import { Modal, ModalFooter, Input, Button, Coin } from '../../ui/Primitives.jsx';
+import { useApp, useT, useNotify, useCurrency, useStoreUrl } from '../../../state/AppContext.jsx';
+import { sendToLua } from '../../../lib/nui';
+
+export default function RedeemModal({ open, onClose }) {
+  const { state } = useApp();
+  const t = useT();
+  const notify = useNotify();
+  const currency = useCurrency();
+  const storeUrl = useStoreUrl();
+
+  const [mode, setMode] = useState('self');
+  const [key, setKey] = useState('');
+  const [targetId, setTargetId] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setMode('self');
+      setKey('');
+      setTargetId('');
+      setSubmitting(false);
+    }
+  }, [open]);
+
+  async function submit() {
+    if (submitting) return;
+    const k = key.trim();
+    if (!k) { notify('Enter a redeem key!', 'error'); return; }
+    if (mode === 'gift' && !targetId.trim()) { notify('Enter a target player ID!', 'error'); return; }
+
+    setSubmitting(true);
+    try {
+      const res = await sendToLua('redeemCode', { redeemKey: k, targetId: mode === 'gift' ? targetId.trim() : '' });
+      if (res && res.success) {
+        notify(res.message || 'Redeemed!', 'success');
+        onClose();
+      } else {
+        notify((res && res.message) || 'Redeem failed.', 'error');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Modal open={open} onClose={onClose} width={560}>
+      <div className="px-6 pt-6 pb-5 flex items-start justify-between gap-4">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-ox bg-white/[0.06] border border-white/15 flex items-center justify-center shrink-0">
+            <FiGift className="w-5 h-5 text-white" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-[18px] font-bold text-white leading-tight">{t('ui_redeem_settings', 'Redeem Settings')}</h3>
+            <p className="text-[12px] text-zinc-400 mt-1.5">{t('ui_redeem_desc', 'Enter your Tebex order number to redeem {currency}.')}</p>
+          </div>
+        </div>
+        <div className="px-3 py-2 rounded-ox-sm bg-white/[0.06] border border-white/10 shrink-0">
+          <div className="text-[9px] uppercase tracking-[0.15em] text-zinc-500 font-semibold mb-0.5">Balance</div>
+          <Coin value={state.coins} size="sm" />
+        </div>
+      </div>
+
+      <div className="ox-divider" />
+
+      <div className="px-6 py-5 flex flex-col gap-5">
+        <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-black/30 border border-white/[0.06] rounded-ox">
+          <button
+            onClick={() => setMode('self')}
+            className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
+              mode === 'self' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+            }`}
+          >
+            <FiUser className="w-4 h-4" />
+            {t('ui_redeem_yourself', 'Redeem Yourself')}
+          </button>
+          <button
+            onClick={() => setMode('gift')}
+            className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
+              mode === 'gift' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+            }`}
+          >
+            <FiUsers className="w-4 h-4" />
+            {t('ui_gift_someone', 'Gift Someone')}
+          </button>
+        </div>
+
+        {mode === 'gift' && (
+          <Input
+            label={t('ui_player_id', 'Player ID')}
+            placeholder={t('ui_enter_player_id', 'Enter player id ...')}
+            value={targetId}
+            onChange={(e) => setTargetId(e.target.value.replace(/[^0-9]/g, ''))}
+            inputMode="numeric"
+          />
+        )}
+        <Input
+          label={t('ui_enter_redeem_key', 'Enter Redeem Key')}
+          placeholder={t('ui_redeem_placeholder', 'tbx-xxxxxxxxxxxxx-xxxxxx')}
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+          autoFocus
+        />
+
+        {storeUrl && (
+          <button
+            onClick={() => sendToLua('openStore')}
+            className="self-start inline-flex items-center gap-2 text-[12px] text-zinc-400 hover:text-white transition-colors"
+          >
+            <FiShoppingBag className="w-3.5 h-3.5" />
+            <span>Need more {currency}?</span>
+            <FiExternalLink className="w-3 h-3" />
+          </button>
+        )}
+      </div>
+
+      <ModalFooter>
+        <Button onClick={onClose}>{t('ui_cancel', 'Cancel')}</Button>
+        <Button variant="primary" icon={FiKey} onClick={submit} disabled={submitting}>
+          {submitting ? 'Redeeming…' : t('ui_confirm', 'Confirm')}
+        </Button>
+      </ModalFooter>
+    </Modal>
+  );
+}
