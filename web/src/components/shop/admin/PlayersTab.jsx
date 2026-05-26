@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/admin/PlayersTab.jsx — NEX Development | wreckzy
 
 import { useEffect, useMemo, useState } from 'react';
 import { FiSearch, FiRefreshCw, FiGift, FiSliders, FiUsers, FiClock } from 'react-icons/fi';

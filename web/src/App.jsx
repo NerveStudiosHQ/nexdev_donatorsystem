@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/App.jsx — NEX Development | wreckzy
 
 import { AnimatePresence } from 'framer-motion';
 import { AppProvider, useApp } from './state/AppContext.jsx';

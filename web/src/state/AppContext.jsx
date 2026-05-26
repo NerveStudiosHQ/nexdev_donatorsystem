@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/state/AppContext.jsx — NEX Development | wreckzy
 //
 // App-wide state for the coin-shop NUI.  Pulls payloads off the
 // `window.postMessage` bridge and exposes a small API (state, update,

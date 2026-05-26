@@ -1,13 +1,3 @@
---[[
-    ╔══════════════════════════════════════════════════════════╗
-    ║   nex_donatorsystem :: client/main.lua                   ║
-    ║   NEX Development | wreckzy                              ║
-    ║                                                          ║
-    ║   Boot entry point.  All client business logic lives in  ║
-    ║   the Nex.* modules; this file just wires net events,    ║
-    ║   the open command and keybind, and resource teardown.   ║
-    ╚══════════════════════════════════════════════════════════╝
-]]
 
 local UI  = Nex.UI
 local TD  = Nex.TestDrive

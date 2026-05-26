@@ -1,13 +1,3 @@
---[[
-    nex_donatorsystem :: server/modules/framework.lua
-    NEX Development | wreckzy
-
-    Framework bridge.  Detects qbx_core / qb-core / es_extended and
-    exposes a small uniform API so the rest of the resource never
-    branches on framework type.
-
-    Detection order: qbx -> qb -> esx -> none.
-]]
 
 local M = Nex.module('Framework')
 

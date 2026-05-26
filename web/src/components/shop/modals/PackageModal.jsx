@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/modals/PackageModal.jsx — NEX Development | wreckzy
 
 import { useEffect, useMemo, useState } from 'react';
 import { FiPackage, FiTruck, FiCrosshair, FiTool } from 'react-icons/fi';

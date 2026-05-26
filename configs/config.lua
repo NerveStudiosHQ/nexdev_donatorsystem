@@ -1,12 +1,3 @@
---[[
-    ╔══════════════════════════════════════════════════════════╗
-    ║   nex_donatorsystem :: configs/config.lua (shared)       ║
-    ║   NEX Development | wreckzy                              ║
-    ║                                                          ║
-    ║   This file is loaded on BOTH client and server.  Don't  ║
-    ║   put secrets here — those belong in sv_config.lua.      ║
-    ╚══════════════════════════════════════════════════════════╝
-]]
 
 Config = {}
 
@@ -107,8 +98,8 @@ Config.DealResetHour = 0
 -- Branding image
 -- ============================================================
 -- Optional logo URL shown in the sidebar header.  Leave empty to
--- fall back to the bundled NEX Development banner.  Use any direct
--- image URL (PNG / JPG / SVG).
+-- fall back to the bundled default banner.  Use any direct image
+-- URL (PNG / JPG / SVG).
 Config.Logo = ''
 
 -- ============================================================

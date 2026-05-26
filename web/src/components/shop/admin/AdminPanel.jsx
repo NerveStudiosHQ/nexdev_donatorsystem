@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/admin/AdminPanel.jsx — NEX Development | wreckzy
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';

@@ -1,20 +1,3 @@
---[[
-    nex_donatorsystem :: server/modules/delivery.lua
-    NEX Development | wreckzy
-
-    Item delivery layer.  Dispatches on item category to give the
-    player a vehicle, an inventory item, or a weapon.  Works across:
-
-      * Qbox  (qbx_core   + ox_inventory + player_vehicles)
-      * QBCore (qb-core   + ox_inventory + player_vehicles)
-      * ESX    (es_extended + ox_inventory or xPlayer.addInventoryItem
-                + owned_vehicles + xPlayer.addWeapon)
-
-    Order of preference for items / weapons:
-      1. ox_inventory (works on every framework)
-      2. ESX xPlayer.addInventoryItem / addWeapon
-      3. QBCore xPlayer.Functions.AddItem
-]]
 
 local M  = Nex.module('Delivery')
 local FW = Nex.Framework

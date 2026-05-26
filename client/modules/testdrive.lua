@@ -1,13 +1,3 @@
---[[
-    nex_donatorsystem :: client/modules/testdrive.lua
-    NEX Development | wreckzy
-
-    Temporary test-drive vehicle.  Snapshots the player's position
-    before teleporting, spawns the vehicle at Config.TestDriveLocation,
-    hands them keys so they can actually drive it, then on timer
-    expiry (or resource stop) deletes the vehicle and teleports the
-    player back to exactly where they came from.
-]]
 
 local M     = Nex.module('TestDrive')
 local UI    = Nex.UI

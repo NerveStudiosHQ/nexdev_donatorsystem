@@ -1,6 +1,6 @@
 -- ============================================================
 --   nex_donatorsystem :: install.sql
---   NEX Development | wreckzy
+-
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS `nex_donatorsystem` (

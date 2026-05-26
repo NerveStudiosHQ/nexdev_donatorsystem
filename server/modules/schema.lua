@@ -1,15 +1,3 @@
---[[
-    nex_donatorsystem :: server/modules/schema.lua
-    NEX Development | wreckzy
-
-    Schema bootstrap.  Owns the canonical DDL for every table this
-    resource touches and applies it via `CREATE TABLE IF NOT EXISTS`
-    on boot so the script is genuinely drag-and-drop.  The install/sql
-    file is kept around as reference but no longer required.
-
-    All statements are idempotent.  Re-running on an existing database
-    is a no-op (or seeds rows the admin hasn't already created).
-]]
 
 local M  = Nex.module('Schema')
 local DB = Nex.DB

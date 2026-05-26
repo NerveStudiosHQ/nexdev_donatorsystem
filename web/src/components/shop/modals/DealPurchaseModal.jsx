@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/modals/DealPurchaseModal.jsx — NEX Development | wreckzy
 
 import { useState } from 'react';
 import { FiZap, FiShoppingBag } from 'react-icons/fi';

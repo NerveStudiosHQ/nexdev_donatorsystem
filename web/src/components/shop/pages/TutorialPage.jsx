@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/pages/TutorialPage.jsx — NEX Development | wreckzy
 //
 // Step rail (left) + active step content (right), mirroring the
 // reference layout.

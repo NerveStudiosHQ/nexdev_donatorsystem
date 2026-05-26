@@ -1,14 +1,3 @@
---[[
-    ╔══════════════════════════════════════════════════════════╗
-    ║   nex_donatorsystem :: server/main.lua                   ║
-    ║   NEX Development | wreckzy                              ║
-    ║                                                          ║
-    ║   Boot entry point.  All business logic lives in the     ║
-    ║   Nex.* modules; this file just wires console commands,  ║
-    ║   net events, periodic threads, and the initial cache    ║
-    ║   load.                                                  ║
-    ╚══════════════════════════════════════════════════════════╝
-]]
 
 local FW    = Nex.Framework
 local SEC   = Nex.Security

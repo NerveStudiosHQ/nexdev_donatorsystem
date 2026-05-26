@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/modals/ConfirmModal.jsx — NEX Development | wreckzy
 
 import { FiAlertTriangle } from 'react-icons/fi';
 import { Modal, Button } from '../../ui/Primitives.jsx';

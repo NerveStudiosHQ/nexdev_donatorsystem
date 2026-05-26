@@ -1,12 +1,3 @@
---[[
-    nex_donatorsystem :: server/callbacks/admin_items.lua
-    NEX Development | wreckzy
-
-    Admin CRUD for items and categories, plus the global "clear all"
-    operation.  Every callback is gated via Security.protectedCallback
-    with admin = true so unauthorised players accumulate strikes and
-    eventually get dropped.
-]]
 
 local FW    = Nex.Framework
 local SEC   = Nex.Security

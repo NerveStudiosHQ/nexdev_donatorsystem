@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/ItemCard.jsx — NEX Development | wreckzy
 
 import { motion } from 'framer-motion';
 import { FiTruck, FiPackage, FiCrosshair, FiTool, FiZap, FiArrowRight } from 'react-icons/fi';

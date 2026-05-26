@@ -1,18 +1,3 @@
---[[
-    nex_donatorsystem :: locales/_init.lua
-    NEX Development | wreckzy
-
-    `T(key, ...)` is the shared translation helper.  It:
-      1. looks up the active locale (Config.Locale, fallback en)
-      2. substitutes {shop} -> Config.ShopName
-      3. substitutes {currency} -> Config.CurrencyName
-      4. applies any string.format args (%s, %d)
-
-    Locale files are free to use literal text OR placeholders.  Strings
-    that contain {currency} or {shop} get the brand name swapped in at
-    runtime so admins can rename the shop / currency in config without
-    touching translations.
-]]
 
 Locales = Locales or {}
 

@@ -1,4 +1,4 @@
--- nex_donatorsystem :: locales/en.lua — NEX Development | wreckzy
+-- nex_donatorsystem :: locales/en.lua
 --
 -- The {currency} and {shop} placeholders are substituted at runtime
 -- by the T() helper, so strings stay brand-agnostic and admins can

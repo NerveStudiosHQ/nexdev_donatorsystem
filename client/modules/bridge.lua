@@ -1,12 +1,3 @@
---[[
-    nex_donatorsystem :: client/modules/bridge.lua
-    NEX Development | wreckzy
-
-    NUI -> server callback bridge.  Most NUI callbacks just forward
-    the payload to a matching server callback; this file exposes a
-    tiny `bridge(name, eventName)` factory so each forward is one
-    line of code instead of a 7-line repeat.
-]]
 
 local UI = Nex.UI
 local TD = Nex.TestDrive

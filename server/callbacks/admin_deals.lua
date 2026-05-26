@@ -1,11 +1,3 @@
---[[
-    nex_donatorsystem :: server/callbacks/admin_deals.lua
-    NEX Development | wreckzy
-
-    Admin CRUD for limited-time deals.  Expiry is bounded to 7 days
-    so an admin (or a hijacked admin callback) cannot create a deal
-    that effectively never expires.
-]]
 
 local FW    = Nex.Framework
 local SEC   = Nex.Security

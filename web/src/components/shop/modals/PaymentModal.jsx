@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/modals/PaymentModal.jsx — NEX Development | wreckzy
 
 import { useEffect, useState } from 'react';
 import { FiChevronLeft, FiChevronRight, FiShoppingBag, FiPlay } from 'react-icons/fi';

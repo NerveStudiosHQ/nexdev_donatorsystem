@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/TopBar.jsx — NEX Development | wreckzy
 //
 // Horizontal nav strip mirroring the reference HTML layout:
 //   [Logo] [Home] [Tutorial] [Redeem]      [Admin] PlayerName/Coins [Avatar●]
@@ -7,8 +6,6 @@ import { FiHome, FiBookOpen, FiGift, FiShield, FiLogOut } from 'react-icons/fi';
 import { useApp, useT } from '../../state/AppContext.jsx';
 import { sendToLua } from '../../lib/nui';
 import { Coin } from '../ui/Primitives.jsx';
-
-const LOGO_URL = 'https://r2.fivemanage.com/R7IAid9kRm2Lfcw4iVs2o/ZEX-dev-banner-1000x1000-removebg-preview.png';
 
 const PAGES = [
   { id: 'home',     icon: FiHome,     labelKey: 'ui_home',     fallback: 'Home' },
@@ -38,12 +35,14 @@ export default function TopBar({ current, onSwitch, onOpenRedeem, onOpenAdmin })
   return (
     <header className="flex items-center justify-between w-full shrink-0">
       <div className="flex items-center gap-2.5">
-        <img
-          src={state.logo || LOGO_URL}
-          alt=""
-          className="w-[50px] h-[50px] rounded-full object-cover -my-1.5 -ml-1.5 border border-white/10"
-          draggable={false}
-        />
+        {state.logo && (
+          <img
+            src={state.logo}
+            alt=""
+            className="w-[50px] h-[50px] rounded-full object-cover -my-1.5 -ml-1.5 border border-white/10"
+            draggable={false}
+          />
+        )}
 
         {PAGES.map((p) => (
           <Pill

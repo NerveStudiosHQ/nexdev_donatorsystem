@@ -1,11 +1,3 @@
---[[
-    nex_donatorsystem :: client/modules/ui.lua
-    NEX Development | wreckzy
-
-    NUI shell.  Owns focus state, the open/close transitions, the
-    `notify` helper, and the locale table that gets passed to the
-    web view.
-]]
 
 local M = Nex.module('UI')
 

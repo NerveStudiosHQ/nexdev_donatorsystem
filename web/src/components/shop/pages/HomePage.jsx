@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/pages/HomePage.jsx — NEX Development | wreckzy
 
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';

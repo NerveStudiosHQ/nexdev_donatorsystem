@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/admin/AdminCenterTab.jsx — NEX Development | wreckzy
 
 import { useEffect, useState } from 'react';
 import { FiPackage, FiShoppingCart, FiTrendingUp, FiUsers, FiRefreshCw } from 'react-icons/fi';

@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/DealBanner.jsx — NEX Development | wreckzy
 //
 // Header banner shown at the top of HomePage.  Priority order:
 //   1. Active deal (full banner with countdown + Buy Bundle button)

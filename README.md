@@ -1,9 +1,6 @@
 # nex_donatorsystem
 
 A Tebex-integrated **donator shop** for FiveM (Qbox / qb-core / ESX). Your players buy currency packages from your Tebex store, redeem the order number in-game, and spend the currency on vehicles, items, weapons, and limited-time deal bundles. You manage the catalogue from a polished in-game admin panel — no SQL editing, no script changes.
-
-Made by **NEX Development | wreckzy**.
-
 ---
 
 ## Features

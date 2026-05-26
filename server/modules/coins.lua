@@ -1,10 +1,3 @@
---[[
-    nex_donatorsystem :: server/modules/coins.lua
-    NEX Development | wreckzy
-
-    Coin wallet operations.  Every coin balance lives in the
-    `nex_donatorsystem` table keyed by player license.
-]]
 
 local M  = Nex.module('Coins')
 local DB = Nex.DB

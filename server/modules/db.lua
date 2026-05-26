@@ -1,11 +1,3 @@
---[[
-    nex_donatorsystem :: server/modules/db.lua
-    NEX Development | wreckzy
-
-    Thin oxmysql wrappers.  Centralising DB calls makes it easy to
-    audit that every query uses parameter binding (never string
-    concatenation with user input).
-]]
 
 local M = Nex.module('DB')
 

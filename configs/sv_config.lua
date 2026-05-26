@@ -1,13 +1,3 @@
---[[
-    ╔══════════════════════════════════════════════════════════╗
-    ║   nex_donatorsystem :: configs/sv_config.lua             ║
-    ║   NEX Development | wreckzy                              ║
-    ║                                                          ║
-    ║   SERVER-ONLY config.  This file is never sent to        ║
-    ║   players, so secrets (Tebex / Discord tokens) belong    ║
-    ║   here, not in config.lua.                               ║
-    ╚══════════════════════════════════════════════════════════╝
-]]
 
 ServerConfig = {}
 

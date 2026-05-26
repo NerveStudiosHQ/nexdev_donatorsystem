@@ -1,19 +1,3 @@
---[[
-    nex_donatorsystem :: server/modules/tebex.lua
-    NEX Development | wreckzy
-
-    Tebex Plugin API wrapper:
-      * fetchPayment(txnId, cb)  - GET /payments/<id> with X-Tebex-Secret
-      * calcCoins(payment)       - convert a payment payload into coin
-                                   amount using ServerConfig.CoinPackages
-                                   (with CoinPerDollar as fallback).
-
-    Secret resolution order:
-      1. sv_tebexSecret  convar (set automatically by Tebex's official
-         FiveM integration, or manually via `sv_tebexSecret "..."`
-         in server.cfg)
-      2. ServerConfig.TebexSecret  (explicit override in sv_config.lua)
-]]
 
 local M = Nex.module('Tebex')
 

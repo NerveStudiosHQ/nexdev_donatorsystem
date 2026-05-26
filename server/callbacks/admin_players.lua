@@ -1,10 +1,3 @@
---[[
-    nex_donatorsystem :: server/callbacks/admin_players.lua
-    NEX Development | wreckzy
-
-    Admin endpoints for stats, transaction history, top-selling items,
-    online player listing, and direct coin manipulation.
-]]
 
 local FW    = Nex.Framework
 local SEC   = Nex.Security

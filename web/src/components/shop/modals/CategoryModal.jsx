@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/modals/CategoryModal.jsx — NEX Development | wreckzy
 
 import { useEffect, useState } from 'react';
 import { FiFolder } from 'react-icons/fi';

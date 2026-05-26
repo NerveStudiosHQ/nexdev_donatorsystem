@@ -1,12 +1,3 @@
---[[
-    nex_donatorsystem :: server/modules/webhook.lua
-    NEX Development | wreckzy
-
-    Tiny Discord webhook helper.  Channels are configured in
-    ServerConfig.Webhooks.  Calling send() with a missing channel
-    URL is a silent no-op so the resource keeps running even if
-    webhooks are intentionally disabled.
-]]
 
 local M = Nex.module('Webhook')
 

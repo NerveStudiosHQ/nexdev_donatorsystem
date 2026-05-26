@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/admin/CreatorCenterTab.jsx — NEX Development | wreckzy
 
 import { useState } from 'react';
 import { FiPlus, FiTrash2, FiEdit3, FiPackage, FiFolder, FiZap, FiAlertTriangle } from 'react-icons/fi';

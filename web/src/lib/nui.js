@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/lib/nui.js — NEX Development | wreckzy
 // NUI bridge — fetch() out to Lua, window.message listener for incoming events.
 
 export function getResourceName() {

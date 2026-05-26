@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/modals/DealModal.jsx — NEX Development | wreckzy
 
 import { useEffect, useMemo, useState } from 'react';
 import { FiZap, FiSearch, FiCheck } from 'react-icons/fi';

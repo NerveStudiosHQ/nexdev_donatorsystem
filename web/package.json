@@ -3,8 +3,7 @@
   "private": true,
   "version": "1.2.0",
   "description": "nex_donatorsystem :: Tebex-integrated coin shop / donator system UI",
-  "author": "NEX Development | wreckzy",
-  "type": "module",
+"type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/ui/Primitives.jsx — NEX Development | wreckzy
 //
 // Shared visual primitives following the OX design language: modal,
 // button, input, toggle, dropdown, tag, stat card, section title.

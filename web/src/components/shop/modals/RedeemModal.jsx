@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/modals/RedeemModal.jsx — NEX Development | wreckzy
 
 import { useEffect, useState } from 'react';
 import { FiGift, FiKey, FiUser, FiUsers, FiExternalLink, FiShoppingBag } from 'react-icons/fi';

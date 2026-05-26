@@ -1,12 +1,3 @@
---[[
-    nex_donatorsystem :: server/modules/cache.lua
-    NEX Development | wreckzy
-
-    In-memory cache of items, categories, deals, and theme settings.
-    Loaded once at boot and refreshed whenever an admin mutates DB
-    state.  All read-paths (purchases, NUI fetches) hit this cache
-    instead of the DB so client interactions stay snappy.
-]]
 
 local M  = Nex.module('Cache')
 local DB = Nex.DB
@@ -93,7 +84,6 @@ function M.loadDeals()
     end
     M.deals = list
 end
-
 
 function M.broadcastItems()
     TriggerClientEvent('nex_donatorsystem:client:refreshItems', -1, M.items)

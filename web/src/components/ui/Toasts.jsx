@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/ui/Toasts.jsx — NEX Development | wreckzy
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { FiCheckCircle, FiAlertTriangle, FiInfo, FiXCircle } from 'react-icons/fi';

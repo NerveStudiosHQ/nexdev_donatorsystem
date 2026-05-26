@@ -1,11 +1,3 @@
---[[
-    nex_donatorsystem :: server/callbacks/shop.lua
-    NEX Development | wreckzy
-
-    Player-facing callbacks: getShopData, getItem, purchaseItem,
-    purchaseDeal, redeemCode.  All requests pass through the
-    Security.checkRate or Security.protectedCallback wrapper.
-]]
 
 local FW    = Nex.Framework
 local SEC   = Nex.Security

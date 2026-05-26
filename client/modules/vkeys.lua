@@ -1,24 +1,3 @@
---[[
-    nex_donatorsystem :: client/modules/vkeys.lua
-    NEX Development | wreckzy
-
-    Vehicle-keys bridge.  After we spawn a purchased / test-drive
-    vehicle, this helper hands the player keys via whichever keys
-    script the server is running.  Every common FiveM keys script is
-    covered; missing ones are silently skipped via GetResourceState
-    + pcall so a typo or stopped resource never blows up delivery.
-
-    Supported (auto-detected):
-      * qbx_vehiclekeys        - Qbox default
-      * qb-vehiclekeys         - QBCore default
-      * wasabi_carlock         - Wasabi / MrNewb fork
-      * MrNewbVehicleKeys      - original
-      * qs-vehiclekeys         - Quasar
-      * Renewed-Vehiclekeys    - Renewed Scripts
-      * t1ger_keys             - T1GER
-      * mono_carkeys           - mono
-      * jaksam_vehicles_keys   - jaksam / vehicles_keys
-]]
 
 local M = Nex.module('VKeys')
 

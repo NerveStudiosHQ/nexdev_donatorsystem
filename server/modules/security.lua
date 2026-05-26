@@ -1,15 +1,3 @@
---[[
-    nex_donatorsystem :: server/modules/security.lua
-    NEX Development | wreckzy
-
-    Security layer:
-      * isAdmin(src)            - license whitelist check
-      * checkRate(src, name)    - per-source / per-callback sliding window
-      * requireAdmin(src, name) - admin gate + anti-cheat strike system
-      * input validators        - type/range/whitelist helpers
-      * protectedCallback(...)  - wraps lib.callback.register with rate
-                                  limit and optional admin enforcement
-]]
 
 local M  = Nex.module('Security')
 local FW = Nex.Framework

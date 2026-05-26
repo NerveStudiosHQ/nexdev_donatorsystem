@@ -1,6 +1,5 @@
 ============================================================
   nex_donatorsystem - Installation Guide
-  Made by NEX Development | wreckzy
 ============================================================
 
 1. Drop the `nex_donatorsystem` folder into your resources directory
@@ -42,5 +41,4 @@
    Admin Panel tab inside the UI.
 
 ============================================================
-  Made by NEX Development | wreckzy
 ============================================================

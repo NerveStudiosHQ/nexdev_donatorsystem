@@ -1,4 +1,3 @@
-// nex_donatorsystem :: src/components/shop/ShopShell.jsx — NEX Development | wreckzy
 //
 // Outer panel: 1608x908 to match the reference layout.  Horizontal TopBar
 // up top, content area below, every modal (payment / deal / redeem /
