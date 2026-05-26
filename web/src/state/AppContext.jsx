@@ -25,6 +25,7 @@ const initialState = {
   shopName: 'Donator Shop',
   currencyName: 'Coins',
   currencyIcon: '',
+  itemImagePath: 'nui://ox_inventory/web/images/',
   storeUrl: '',
 
   toasts: [],   // [{ id, message, type }]
@@ -70,6 +71,7 @@ export function AppProvider({ children }) {
             shopName: data.shopName || 'Donator Shop',
             currencyName: data.currencyName || 'Coins',
             currencyIcon: data.currencyIcon || '',
+            itemImagePath: data.itemImagePath || 'nui://ox_inventory/web/images/',
             storeUrl: data.storeUrl || '',
           });
           break;
@@ -159,6 +161,11 @@ export function useStoreUrl() {
 export function useCurrencyIcon() {
   const { state } = useApp();
   return state.currencyIcon || '';
+}
+
+export function useItemImagePath() {
+  const { state } = useApp();
+  return state.itemImagePath || 'nui://ox_inventory/web/images/';
 }
 
 export function useNotify() {

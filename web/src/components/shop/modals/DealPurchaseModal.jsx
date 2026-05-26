@@ -5,13 +5,15 @@ import { Modal, Button, Coin } from '../../ui/Primitives.jsx';
 import { useApp, useNotify, useT, useCurrency } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 
-const PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='%2318181b'/></svg>";
+import { resolveItemImage, PLACEHOLDER } from '../../../lib/itemImage';
+import { useItemImagePath } from '../../../state/AppContext.jsx';
 
 export default function DealPurchaseModal({ open, deal, onClose }) {
   const { state } = useApp();
   const t = useT();
   const notify = useNotify();
   const currency = useCurrency();
+  const itemImagePath = useItemImagePath();
   const [submitting, setSubmitting] = useState(false);
 
   if (!deal) return null;
@@ -76,7 +78,7 @@ export default function DealPurchaseModal({ open, deal, onClose }) {
           {(deal.items || []).map((it) => (
             <div key={it.id} className="flex items-center gap-3 px-3 py-2.5 rounded-ox-sm bg-white/[0.04] border border-white/[0.06]">
               <img
-                src={(it.images && it.images[0]) || PLACEHOLDER}
+                src={resolveItemImage(it, itemImagePath)}
                 alt=""
                 className="w-10 h-10 rounded-ox-sm object-contain bg-black/30 p-1 shrink-0"
                 onError={(e) => { e.target.src = PLACEHOLDER; }}

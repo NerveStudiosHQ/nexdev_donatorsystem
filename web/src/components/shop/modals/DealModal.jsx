@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FiZap, FiSearch, FiCheck } from 'react-icons/fi';
 import { Modal, ModalFooter, Input, Textarea, Button } from '../../ui/Primitives.jsx';
-import { useApp, useNotify, useT } from '../../../state/AppContext.jsx';
+import { useApp, useNotify, useT, useItemImagePath } from '../../../state/AppContext.jsx';
+import { resolveItemImage, PLACEHOLDER } from '../../../lib/itemImage';
 import { sendToLua } from '../../../lib/nui';
 
 function parseExpiry(str) {
@@ -16,6 +17,7 @@ function parseExpiry(str) {
 export default function DealModal({ open, onClose }) {
   const { state } = useApp();
   const notify = useNotify();
+  const itemImagePath = useItemImagePath();
   const t = useT();
 
   const [form, setForm] = useState({ name: '', description: '', price: '', expires: '12H 00M 00S', image: '' });
@@ -118,7 +120,7 @@ export default function DealModal({ open, onClose }) {
                   <div className={`w-5 h-5 rounded-ox-sm flex items-center justify-center transition-colors ${sel ? 'bg-white' : 'bg-black/40 border border-white/15'}`}>
                     {sel && <FiCheck className="w-3 h-3 text-black" />}
                   </div>
-                  {i.images && i.images[0] && <img src={i.images[0]} alt="" className="w-7 h-7 object-contain bg-black/30 rounded-ox-sm" />}
+                  <img src={resolveItemImage(i, itemImagePath)} alt="" className="w-7 h-7 object-contain bg-black/30 rounded-ox-sm" onError={(e) => { e.target.src = PLACEHOLDER; }} />
                   <span className="text-[13px] font-semibold text-white truncate flex-1">{i.name}</span>
                 </button>
               );

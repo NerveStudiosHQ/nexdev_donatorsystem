@@ -9,11 +9,13 @@ import CategoryModal  from '../modals/CategoryModal.jsx';
 import DealModal      from '../modals/DealModal.jsx';
 import ConfirmModal   from '../modals/ConfirmModal.jsx';
 
-const PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='%2318181b'/></svg>";
+import { useItemImagePath } from '../../../state/AppContext.jsx';
+import { resolveItemImage, PLACEHOLDER } from '../../../lib/itemImage';
 
 export default function CreatorCenterTab() {
   const { state } = useApp();
   const notify = useNotify();
+  const itemImagePath = useItemImagePath();
   const coinIcon = state.settings?.coinIcon;
 
   const [pkgEditing, setPkgEditing] = useState(null);
@@ -124,7 +126,7 @@ export default function CreatorCenterTab() {
               <div key={it.id} className="ox-card overflow-hidden flex flex-col">
                 <div className="aspect-[5/3] bg-black/30 border-b border-white/[0.06] flex items-center justify-center p-4">
                   <img
-                    src={(it.images && it.images[0]) || PLACEHOLDER}
+                    src={resolveItemImage(it, itemImagePath)}
                     alt=""
                     className="max-h-full max-w-full object-contain"
                     onError={(e) => { e.target.src = PLACEHOLDER; }}

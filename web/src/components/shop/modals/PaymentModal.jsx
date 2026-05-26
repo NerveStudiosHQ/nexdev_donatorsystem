@@ -5,20 +5,24 @@ import { Modal, Button, Tag, Coin } from '../../ui/Primitives.jsx';
 import { useApp, useNotify, useT, useCurrency } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 
-const PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='%2318181b'/><rect x='70' y='60' width='60' height='50' rx='4' fill='none' stroke='%2371717a' stroke-width='4'/><circle cx='90' cy='80' r='8' fill='none' stroke='%2371717a' stroke-width='3'/></svg>";
+import { resolveItemImage, PLACEHOLDER } from '../../../lib/itemImage';
+import { useItemImagePath } from '../../../state/AppContext.jsx';
 
 export default function PaymentModal({ open, item, onClose }) {
   const { state } = useApp();
   const t = useT();
   const notify = useNotify();
   const currency = useCurrency();
+  const itemImagePath = useItemImagePath();
   const [imgIdx, setImgIdx] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => { setImgIdx(0); }, [item?.id]);
 
   if (!item) return null;
-  const images = (item.images && item.images.length > 0) ? item.images : [PLACEHOLDER];
+  const images = (item.images && item.images.length > 0)
+    ? item.images
+    : [resolveItemImage(item, itemImagePath)];
   const isVehicle = item.category === 'vehicle';
   const canAfford = state.coins >= item.price;
 

@@ -114,6 +114,20 @@ Config.Logo = ''
 Config.CurrencyIcon = ''
 
 -- ============================================================
+-- Item image source
+-- ============================================================
+-- Where item / tool / weapon images come from when the admin
+-- hasn't pasted an explicit image URL.  Default points at the
+-- ox_inventory image folder via the cross-resource nui:// scheme.
+--   ox_inventory:  'nui://ox_inventory/web/images/'
+--   qb-inventory:  'nui://qb-inventory/html/images/'
+--   ps-inventory:  'nui://ps-inventory/html/images/'
+--   qs-inventory:  'nui://qs-inventory/html/images/'
+-- Vehicles auto-fall-back to https://docs.fivem.net/vehicles/<spawn>.webp
+-- so you only need to enter a manual URL for non-stock or custom models.
+Config.ItemImagePath = 'nui://ox_inventory/web/images/'
+
+-- ============================================================
 -- Tebex storefront link
 -- ============================================================
 -- The URL of your Tebex store where players go to buy currency

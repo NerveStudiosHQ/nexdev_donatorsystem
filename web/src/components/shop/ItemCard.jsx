@@ -2,7 +2,8 @@
 import { motion } from 'framer-motion';
 import { FiTruck, FiPackage, FiCrosshair, FiTool, FiZap, FiArrowRight } from 'react-icons/fi';
 import { Coin, Tag } from '../ui/Primitives.jsx';
-import { useApp } from '../../state/AppContext.jsx';
+import { useItemImagePath } from '../../state/AppContext.jsx';
+import { resolveItemImage, PLACEHOLDER } from '../../lib/itemImage';
 
 const CATEGORY_ICON = {
   vehicle: FiTruck,
@@ -11,13 +12,10 @@ const CATEGORY_ICON = {
   tool:    FiTool,
 };
 
-const PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='%2318181b'/><rect x='70' y='60' width='60' height='50' rx='4' fill='none' stroke='%2371717a' stroke-width='4'/><circle cx='90' cy='80' r='8' fill='none' stroke='%2371717a' stroke-width='3'/><path d='M50 150l40-40 30 30 20-20 30 30' fill='none' stroke='%2371717a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>";
-
 export default function ItemCard({ item, onClick }) {
-  const { state } = useApp();
-  const coinIcon = state.settings?.coinIcon;
+  const itemImagePath = useItemImagePath();
   const CatIcon = CATEGORY_ICON[item.category] || FiPackage;
-  const firstImage = (item.images && item.images[0]) || PLACEHOLDER;
+  const firstImage = resolveItemImage(item, itemImagePath);
 
   return (
     <motion.button

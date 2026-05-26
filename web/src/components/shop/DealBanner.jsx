@@ -7,8 +7,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FiZap, FiClock } from 'react-icons/fi';
-import { useApp, useT } from '../../state/AppContext.jsx';
+import { useApp, useT, useItemImagePath } from '../../state/AppContext.jsx';
 import { Coin } from '../ui/Primitives.jsx';
+import { resolveItemImage, PLACEHOLDER } from '../../lib/itemImage';
 
 function formatRemaining(seconds) {
   if (!seconds || seconds <= 0) return '00H 00M 00S';
@@ -19,10 +20,9 @@ function formatRemaining(seconds) {
   return `${pad(h)}H ${pad(m)}M ${pad(s)}S`;
 }
 
-const PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='%2318181b'/></svg>";
-
 function TrendingItemCard({ item, onSelect }) {
-  const img = (item.images && item.images[0]) || PLACEHOLDER;
+  const itemImagePath = useItemImagePath();
+  const img = resolveItemImage(item, itemImagePath);
   return (
     <motion.button
       type="button"
@@ -51,6 +51,7 @@ function TrendingItemCard({ item, onSelect }) {
 export default function DealBanner({ onBuy, onSelectItem }) {
   const { state } = useApp();
   const t = useT();
+  const itemImagePath = useItemImagePath();
   const deal = state.deals && state.deals[0];
 
   const trendingItems = useMemo(
@@ -122,7 +123,7 @@ export default function DealBanner({ onBuy, onSelectItem }) {
   // ──────────────────────────────────────────────────────────
   // Active deal — full banner with countdown + Buy Bundle
   // ──────────────────────────────────────────────────────────
-  const bgImage = deal.image || (deal.items && deal.items[0] && deal.items[0].images && deal.items[0].images[0]);
+  const bgImage = deal.image || (deal.items && deal.items[0] && resolveItemImage(deal.items[0], itemImagePath));
 
   return (
     <div className="ox-card relative overflow-hidden">
@@ -165,9 +166,12 @@ export default function DealBanner({ onBuy, onSelectItem }) {
                   whileHover={{ y: -2 }}
                   className="flex items-center gap-2 px-2.5 py-1.5 rounded-ox-sm bg-white/[0.06] border border-white/10"
                 >
-                  {it.images && it.images[0] && (
-                    <img src={it.images[0]} alt="" className="w-5 h-5 object-contain" />
-                  )}
+                  <img
+                    src={resolveItemImage(it, itemImagePath)}
+                    alt=""
+                    className="w-5 h-5 object-contain"
+                    onError={(e) => { e.target.src = PLACEHOLDER; }}
+                  />
                   <span className="text-[12px] font-semibold text-white truncate max-w-[140px]">{it.name}</span>
                 </motion.div>
               ))}
