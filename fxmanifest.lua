@@ -36,6 +36,7 @@ server_scripts {
     'configs/sv_config.lua',
     'server/init.lua',
     'server/modules/framework.lua',
+    'server/modules/buckets.lua',
     'server/modules/security.lua',
     'server/modules/db.lua',
     'server/modules/schema.lua',

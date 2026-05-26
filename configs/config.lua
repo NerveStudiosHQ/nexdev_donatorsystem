@@ -69,6 +69,13 @@ Config.TestDriveLocation = vector4(-1247.577, -3385.998, 13.932, 328.934)
 --   'bottom-right'
 Config.TestDriveHUDPosition = 'top'
 
+-- Base routing-bucket ID for test drives.  Each player is moved into
+-- (base + serverId) for the duration of their drive, then returned to
+-- bucket 0 when it ends.  This isolates them from traffic, other
+-- players, and other test drivers so nobody collides or interferes.
+-- Bump this if another resource on your server already uses 2000-3024.
+Config.TestDriveBucketBase = 2000
+
 -- ============================================================
 -- Vehicle keys
 -- ============================================================

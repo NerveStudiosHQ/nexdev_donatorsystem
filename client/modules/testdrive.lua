@@ -31,6 +31,9 @@ function M.stop()
     activeVehicle = nil
     teleportBack()
     SendNUIMessage({ action = 'testDriveHUD', mode = 'hide' })
+    -- Send the player back to the main routing bucket.  Fire-and-forget
+    -- is fine here - they're already back at their original coords.
+    TriggerServerEvent('nex_donatorsystem:server:exitTestDriveBucket')
     UI.notify(T('test_drive_ended'), 'inform')
 end
 
@@ -64,6 +67,17 @@ function M.start(spawnName)
     returnPos       = GetEntityCoords(ped)
     returnHeading   = GetEntityHeading(ped)
 
+    -- Move to an isolated routing bucket BEFORE spawning the car so the
+    -- vehicle ends up in the player's private bucket (entities inherit
+    -- the bucket of their creator at network registration time).  Awaits
+    -- the server ack via ox_lib callback so we don't race the move.
+    if lib and lib.callback and lib.callback.await then
+        lib.callback.await('nex_donatorsystem:server:enterTestDriveBucket', false)
+    else
+        TriggerServerEvent('nex_donatorsystem:server:enterTestDriveBucket')
+        Wait(150) -- best-effort delay when ox_lib callbacks unavailable
+    end
+
     local spawn = Config.TestDriveLocation
     local veh = CreateVehicle(model, spawn.x, spawn.y, spawn.z, spawn.w or 0.0, true, false)
     SetModelAsNoLongerNeeded(model)
@@ -71,6 +85,9 @@ function M.start(spawnName)
     if not DoesEntityExist(veh) then
         UI.notify(T('failed_load_vehicle'), 'error')
         returnPos = nil
+        -- Spawn failed AFTER the bucket move - release it so the
+        -- player isn't stranded in an empty private world.
+        TriggerServerEvent('nex_donatorsystem:server:exitTestDriveBucket')
         return
     end
 
