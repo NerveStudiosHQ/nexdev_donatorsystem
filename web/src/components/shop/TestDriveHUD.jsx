@@ -6,19 +6,45 @@
 // The Lua client sends a single 'show' message with the total duration;
 // the countdown runs entirely in React so we don't need per-second NUI
 // chatter.  Drive ends -> Lua sends 'hide' and this unmounts.
+//
+// FiveM's CEF does NOT support backdrop-filter / backdrop-blur, so this
+// uses a solid dark fill instead.  The motion transform is also kept on
+// an inner element while a plain wrapper handles fixed positioning, so
+// the framer-motion inline transform never collides with translate-x.
 
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiPlay, FiClock } from 'react-icons/fi';
 import { useApp } from '../../state/AppContext.jsx';
 
+// `outer` positions the anchor box (no transform - just top/left/right
+// with flex centering for the centered variants).  `enterY` is how far
+// the inner card slides on enter/exit.
 const POSITIONS = {
-  'top':          { classes: 'top-8 left-1/2 -translate-x-1/2',    enter: { y: -20 } },
-  'top-left':     { classes: 'top-8 left-8',                       enter: { y: -20 } },
-  'top-right':    { classes: 'top-8 right-8',                      enter: { y: -20 } },
-  'bottom':       { classes: 'bottom-8 left-1/2 -translate-x-1/2', enter: { y: 20 }  },
-  'bottom-left':  { classes: 'bottom-8 left-8',                    enter: { y: 20 }  },
-  'bottom-right': { classes: 'bottom-8 right-8',                   enter: { y: 20 }  },
+  'top': {
+    outer: 'top-8 left-0 right-0 flex justify-center',
+    enterY: -20,
+  },
+  'top-left': {
+    outer: 'top-8 left-8',
+    enterY: -20,
+  },
+  'top-right': {
+    outer: 'top-8 right-8',
+    enterY: -20,
+  },
+  'bottom': {
+    outer: 'bottom-8 left-0 right-0 flex justify-center',
+    enterY: 20,
+  },
+  'bottom-left': {
+    outer: 'bottom-8 left-8',
+    enterY: 20,
+  },
+  'bottom-right': {
+    outer: 'bottom-8 right-8',
+    enterY: 20,
+  },
 };
 
 function pad(n) {
@@ -31,7 +57,8 @@ export default function TestDriveHUD() {
   const total = td.duration || 0;
   const [remaining, setRemaining] = useState(total);
 
-  // Reset & run the per-second countdown whenever a new drive begins.
+  // Anchor the countdown on Date.now() so it self-corrects against any
+  // tick drift / tab throttling instead of decrementing blindly.
   useEffect(() => {
     if (!td.active) return;
     setRemaining(total);
@@ -49,17 +76,17 @@ export default function TestDriveHUD() {
   const lowTime = remaining <= 10;
 
   return (
-    <AnimatePresence>
-      {td.active && (
-        <motion.div
-          key="test-drive-hud"
-          initial={{ opacity: 0, ...slot.enter }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, ...slot.enter }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className={`fixed ${slot.classes} z-[200] pointer-events-none select-none`}
-        >
-          <div className="flex flex-col gap-2 min-w-[260px] px-5 py-3.5 rounded-2xl bg-black/85 border border-white/15 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)] backdrop-blur-md">
+    <div className={`fixed ${slot.outer} z-[200] pointer-events-none select-none`}>
+      <AnimatePresence>
+        {td.active && (
+          <motion.div
+            key="test-drive-hud"
+            initial={{ opacity: 0, y: slot.enterY }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: slot.enterY }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col gap-2 min-w-[260px] px-5 py-3.5 rounded-2xl bg-zinc-950/95 border border-white/15 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)]"
+          >
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">
                 <motion.div
@@ -90,9 +117,9 @@ export default function TestDriveHUD() {
                 transition={{ duration: 0.4, ease: 'linear' }}
               />
             </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
