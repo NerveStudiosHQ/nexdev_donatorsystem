@@ -1,6 +1,6 @@
 # nex_donatorsystem
 
-A Tebex-integrated **donator shop** for FiveM (Qbox / qb-core). Your players buy currency packages from your Tebex store, redeem the order number in-game, and spend the currency on vehicles, items, weapons, and limited-time deal bundles. You manage the catalogue from a polished in-game admin panel — no SQL editing, no script changes.
+A Tebex-integrated **donator shop** for FiveM (Qbox / qb-core / ESX). Your players buy currency packages from your Tebex store, redeem the order number in-game, and spend the currency on vehicles, items, weapons, and limited-time deal bundles. You manage the catalogue from a polished in-game admin panel — no SQL editing, no script changes.
 
 Made by **NEX Development | wreckzy**.
 
@@ -25,10 +25,10 @@ Made by **NEX Development | wreckzy**.
 
 | Dependency | Notes |
 |---|---|
-| **Qbox** (`qbx_core`) or **qb-core** | Either framework works. |
+| **Qbox** (`qbx_core`) **or** **qb-core** **or** **ESX** (`es_extended`) | Auto-detected. Any of the three works out of the box. |
 | **ox_lib** | Notifications, callbacks. |
 | **oxmysql** | Database driver. |
-| **ox_inventory** | Recommended for item / weapon delivery. |
+| **ox_inventory** | Recommended for item / weapon delivery on every framework (script falls back to native inventory if missing). |
 | Any vehicle-keys script *(optional)* | Auto-detected — see below. |
 
 A Tebex store with at least one currency package set up.
