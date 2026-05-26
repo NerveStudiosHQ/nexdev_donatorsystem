@@ -55,7 +55,5 @@ ui_page 'web/build/index.html'
 
 files {
     'web/build/index.html',
-    'web/build/fonts.css',
     'web/build/assets/**',
-    'web/build/fonts/**',
 }
