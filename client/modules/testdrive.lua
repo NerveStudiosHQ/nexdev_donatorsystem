@@ -88,6 +88,7 @@ function M.start(spawnName)
     local duration = Config.TestDriveDuration or 60
     UI.notify(T('test_drive_started', duration), 'success')
 
+    -- Timer thread: ends the drive when the configured duration elapses.
     CreateThread(function()
         local left = duration
         while left > 0 and M.active do
@@ -95,5 +96,30 @@ function M.start(spawnName)
             left = left - 1
         end
         M.stop()
+    end)
+
+    -- Exit watcher: ends the drive the moment the player leaves the seat.
+    -- 1.5s grace period lets the SetPedIntoVehicle animation fully settle
+    -- before we start checking, and we require ~1s of sustained "not in
+    -- vehicle" to avoid false triggers during seat-swap animations.
+    CreateThread(function()
+        Wait(1500)
+        local missed = 0
+        while M.active do
+            Wait(400)
+            if not activeVehicle or not DoesEntityExist(activeVehicle) then
+                M.stop()
+                return
+            end
+            if IsPedInVehicle(PlayerPedId(), activeVehicle, false) then
+                missed = 0
+            else
+                missed = missed + 1
+                if missed >= 3 then
+                    M.stop()
+                    return
+                end
+            end
+        end
     end)
 end
