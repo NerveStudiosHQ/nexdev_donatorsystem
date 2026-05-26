@@ -30,6 +30,7 @@ function M.stop()
     end
     activeVehicle = nil
     teleportBack()
+    SendNUIMessage({ action = 'testDriveHUD', mode = 'hide' })
     UI.notify(T('test_drive_ended'), 'inform')
 end
 
@@ -87,6 +88,16 @@ function M.start(spawnName)
 
     local duration = Config.TestDriveDuration or 60
     UI.notify(T('test_drive_started', duration), 'success')
+
+    -- Push the timer HUD up to the React layer.  The NUI runs its own
+    -- countdown from this initial duration; we only send 'hide' when the
+    -- drive ends so the two stay in sync without per-second messaging.
+    SendNUIMessage({
+        action   = 'testDriveHUD',
+        mode     = 'show',
+        duration = duration,
+        position = (Config and Config.TestDriveHUDPosition) or 'top',
+    })
 
     -- Timer thread: ends the drive when the configured duration elapses.
     CreateThread(function()

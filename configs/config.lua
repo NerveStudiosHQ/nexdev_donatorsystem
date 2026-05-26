@@ -27,7 +27,7 @@ Config.ShopName = 'Donator Shop'
 -- "Coins" everywhere the UI mentions currency and substitutes the
 -- {currency} placeholder in locale strings.
 --   Examples: 'Coins', 'Credits', 'Donator Points', 'Gems', 'Tokens'
-Config.CurrencyName = 'Poker Chips'
+Config.CurrencyName = 'Coins'
 
 -- ============================================================
 -- Open command + keybind
@@ -38,7 +38,7 @@ Config.Command = 'donatorshop'
 
 -- Default keyboard shortcut.  Each player can rebind it through
 -- FiveM's Settings -> Key Bindings -> FiveM menu.
-Config.Key = 'F5'
+Config.Key = 'F9'
 
 -- Label that appears in the FiveM keybind list for the player.
 Config.KeyDescription = 'Open Donator Shop'
@@ -48,7 +48,7 @@ Config.KeyDescription = 'Open Donator Shop'
 -- ============================================================
 -- How long (in seconds) a player can drive a vehicle before the
 -- test-drive spawn is removed.
-Config.TestDriveDuration = 10
+Config.TestDriveDuration = 120
 
 -- How far in front of the player a purchased vehicle spawns when
 -- delivered (in metres).
@@ -58,7 +58,16 @@ Config.TestDriveSpawnDistance = 5.0
 -- vector4(x, y, z, heading).  Change this to a dealership or open
 -- area on your map.  Players are automatically teleported back to
 -- where they were standing when the test drive ends.
-Config.TestDriveLocation = vector4(-1639.68, -2647.89, 13.82, 330.0)
+Config.TestDriveLocation = vector4(-1247.577, -3385.998, 13.932, 328.934)
+
+-- Where the on-screen test-drive timer HUD anchors.  One of:
+--   'top'          (default, top centre)
+--   'top-left'
+--   'top-right'
+--   'bottom'       (bottom centre)
+--   'bottom-left'
+--   'bottom-right'
+Config.TestDriveHUDPosition = 'top'
 
 -- ============================================================
 -- Vehicle keys

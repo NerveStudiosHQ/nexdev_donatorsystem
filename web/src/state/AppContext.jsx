@@ -28,6 +28,9 @@ const initialState = {
   itemImagePath: 'nui://ox_inventory/web/images/',
   storeUrl: '',
 
+  // Test-drive HUD: { active, duration, position, startedAt }
+  testDrive: { active: false, duration: 0, position: 'top', startedAt: 0 },
+
   toasts: [],   // [{ id, message, type }]
 };
 
@@ -92,6 +95,20 @@ export function AppProvider({ children }) {
           break;
         case 'notify':
           pushToast(data.message, data.type || 'inform');
+          break;
+        case 'testDriveHUD':
+          if (data.mode === 'show') {
+            update({
+              testDrive: {
+                active: true,
+                duration: Number(data.duration) || 60,
+                position: data.position || 'top',
+                startedAt: Date.now(),
+              },
+            });
+          } else {
+            update({ testDrive: { active: false, duration: 0, position: 'top', startedAt: 0 } });
+          }
           break;
         default:
           break;
