@@ -2,6 +2,49 @@
 Config = {}
 
 -- ============================================================
+-- Framework selection
+-- ============================================================
+-- Which framework's player / character API to use.  Leave on 'auto'
+-- to let the resource detect the first supported framework that is
+-- started.  Set it explicitly if you run multiple frameworks side
+-- by side and want to force one, or to skip detection overhead.
+--   'auto'        - default; checks qbx_core -> qb-core -> es_extended
+--   'qbox'        - force qbx_core (Qbox)
+--   'qbcore'      - force qb-core
+--   'esx'         - force es_extended
+--   'standalone'  - no framework; coins still work, player names
+--                   fall back to GetPlayerName(), vehicle delivery
+--                   skips the framework's owned-vehicles table
+Config.Framework = 'auto'
+
+-- ============================================================
+-- Inventory selection
+-- ============================================================
+-- Which inventory script to push delivered items into.  Leave on
+-- 'auto' to prefer ox_inventory when it's running and fall back to
+-- the framework's native inventory.  Set explicitly to force one.
+--   'auto'        - default; ox_inventory if started, otherwise framework
+--   'ox'          - force ox_inventory exports
+--   'qb'          - QBCore's native inventory (Functions.AddItem)
+--   'qs'          - qs-inventory exports
+--   'ps'          - ps-inventory exports
+--   'framework'   - always use the framework adapter (xPlayer.add*, etc)
+Config.Inventory = 'auto'
+
+-- ============================================================
+-- Notification script
+-- ============================================================
+-- Which notify implementation the client UI should call.  Server
+-- side uses chat:addMessage regardless.
+--   'auto'    - default; ox_lib if loaded, otherwise GTA native popups
+--   'oxlib'   - force lib.notify (will silently no-op if ox_lib absent)
+--   'qbcore'  - QBCore.Functions.Notify
+--   'esx'     - ESX:ShowNotification
+--   'okok'    - okokNotify
+--   'native'  - always use GTA's built-in notification widget
+Config.NotifyScript = 'auto'
+
+-- ============================================================
 -- Locale
 -- ============================================================
 -- Active locale for every visible label and notification.  Falls
@@ -80,14 +123,29 @@ Config.TestDriveBucketBase = 2000
 -- Vehicle keys
 -- ============================================================
 -- When true, every purchased / test-drive vehicle is automatically
--- registered with whatever keys script the server is running so the
--- player can drive away immediately.  Auto-detects:
---   qbx_vehiclekeys, qb-vehiclekeys, wasabi_carlock, MrNewbVehicleKeys,
---   qs-vehiclekeys, Renewed-Vehiclekeys, t1ger_keys, mono_carkeys,
---   jaksam_vehicles_keys / vehicles_keys
+-- registered with whatever keys script the server is running.
 -- Set to false if you use a different ownership system and want to
 -- handle key issuance yourself.
 Config.GiveVehicleKeys = true
+
+-- Which keys script to call.  Leave on 'auto' to let the resource
+-- detect every supported script that is started and fire all of them
+-- (safe - none of them error on a no-op give).  Set to a specific
+-- value to force a single integration and skip the others (useful
+-- when you have multiple keys scripts installed for some reason, or
+-- when you've replaced the export name in a fork).
+--   'auto'      - default; auto-detect everything that's running
+--   'qbx'       - qbx_vehiclekeys (official Qbox)
+--   'qb'        - qb-vehiclekeys (default QBCore)
+--   'wasabi'    - wasabi_carlock
+--   'mrnewb'    - MrNewbVehicleKeys
+--   'qs'        - qs-vehiclekeys
+--   'renewed'   - Renewed-Vehiclekeys
+--   't1ger'     - t1ger_keys
+--   'mono'      - mono_carkeys
+--   'jaksam'    - jaksam_vehicles_keys / vehicles_keys
+--   'none'      - skip every keys script (do it yourself)
+Config.VehicleKeysScript = 'auto'
 
 -- ============================================================
 -- Admin access

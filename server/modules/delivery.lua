@@ -6,14 +6,46 @@ local DB = Nex.DB
 local function tr(k, ...) return T and T(k, ...) or k end
 
 -- ============================================================
+-- Inventory resolver (honours Config.Inventory)
+-- ============================================================
+-- Resolves Config.Inventory + what's actually running into a single
+-- backend tag.  'auto' prefers ox_inventory and falls back to the
+-- framework adapter.  Any explicit override that isn't running falls
+-- back the same way so a misconfigured server still delivers items.
+local function inventoryBackend()
+    local cfg = (Config and Config.Inventory) or 'auto'
+
+    if cfg == 'ox' or (cfg == 'auto' and GetResourceState('ox_inventory') == 'started' and exports.ox_inventory) then
+        if GetResourceState('ox_inventory') == 'started' and exports.ox_inventory then return 'ox' end
+    end
+    if cfg == 'qs' and GetResourceState('qs-inventory') == 'started' and exports['qs-inventory'] then
+        return 'qs'
+    end
+    if cfg == 'ps' and GetResourceState('ps-inventory') == 'started' and exports['ps-inventory'] then
+        return 'ps'
+    end
+    if cfg == 'qb' then return 'framework' end -- QBCore native = framework path
+    return 'framework'
+end
+
+-- ============================================================
 -- Inventory item delivery (items + tools, also weapons via ox_inv)
 -- ============================================================
 local function giveInventoryItem(src, name, count)
     count = count or 1
-    -- ox_inventory: works on Qbox / QBCore / ESX-with-ox installs.
-    if GetResourceState('ox_inventory') == 'started' and exports.ox_inventory then
+    local backend = inventoryBackend()
+
+    if backend == 'ox' then
         local ok = exports.ox_inventory:AddItem(src, name, count)
         return ok and true or false
+    end
+    if backend == 'qs' then
+        local ok = pcall(function() exports['qs-inventory']:AddItem(src, name, count) end)
+        return ok
+    end
+    if backend == 'ps' then
+        local ok = pcall(function() exports['ps-inventory']:AddItem(src, name, count) end)
+        return ok
     end
 
     local p = FW.getPlayer(src)
@@ -41,10 +73,10 @@ local function giveWeapon(src, item)
     local invName = (item.itemName and item.itemName ~= '') and item.itemName
                  or (item.weaponName and item.weaponName ~= '' and item.weaponName:lower())
 
-    -- ox_inventory treats weapons as items (weapon_xxx).
-    if invName and GetResourceState('ox_inventory') == 'started' and exports.ox_inventory then
-        if exports.ox_inventory:AddItem(src, invName, 1) then return true end
-    end
+    -- Inventory-based weapon delivery (weapon_xxx item id).  Routes
+    -- through the same Config.Inventory selector so ox / qs / ps all
+    -- work uniformly.
+    if invName and giveInventoryItem(src, invName, 1) then return true end
 
     local p = FW.getPlayer(src)
     if not p then return false end

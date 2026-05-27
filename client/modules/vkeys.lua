@@ -23,74 +23,85 @@ local function hasExport(resource, name)
     return ok and fn ~= nil
 end
 
-function M.give(plate, model)
-    if Config and Config.GiveVehicleKeys == false then return end
-    if not plate or plate == '' then return end
-
-    -- ============================================================
-    -- Qbox official (qbx_vehiclekeys)
-    -- Newer versions only expose GiveKeys() server-side, so we try
-    -- the client export first and fall back to the qb-compat event
-    -- which the qbx server listens for.
-    -- ============================================================
-    if running('qbx_vehiclekeys') then
+-- ============================================================
+-- Per-backend givers
+-- ============================================================
+local backends = {
+    qbx = function(plate)
+        if not running('qbx_vehiclekeys') then return end
         if hasExport('qbx_vehiclekeys', 'GiveKeys') then
             safeCall(function() exports.qbx_vehiclekeys:GiveKeys(plate) end)
         else
             safeCall(function() TriggerServerEvent('qb-vehiclekeys:server:AcquireVehicleKeys', plate) end)
         end
-    end
-
-    -- ============================================================
-    -- QBCore default (qb-vehiclekeys)
-    -- ============================================================
-    if running('qb-vehiclekeys') then
+    end,
+    qb = function(plate)
+        if not running('qb-vehiclekeys') then return end
         safeCall(function() TriggerEvent('vehiclekeys:client:SetOwner', plate) end)
         safeCall(function() TriggerServerEvent('qb-vehiclekeys:server:AcquireVehicleKeys', plate) end)
+    end,
+    wasabi = function(plate)
+        if running('wasabi_carlock') and hasExport('wasabi_carlock', 'GiveKey') then
+            safeCall(function() exports.wasabi_carlock:GiveKey(plate) end)
+        end
+    end,
+    mrnewb = function(plate)
+        if running('MrNewbVehicleKeys') and hasExport('MrNewbVehicleKeys', 'GiveKey') then
+            safeCall(function() exports.MrNewbVehicleKeys:GiveKey(plate) end)
+        end
+    end,
+    qs = function(plate, model)
+        if running('qs-vehiclekeys') and hasExport('qs-vehiclekeys', 'GiveKeys') then
+            safeCall(function() exports['qs-vehiclekeys']:GiveKeys(plate, model) end)
+        end
+    end,
+    renewed = function(plate)
+        if running('Renewed-Vehiclekeys') and hasExport('Renewed-Vehiclekeys', 'addKey') then
+            safeCall(function() exports['Renewed-Vehiclekeys']:addKey(plate) end)
+        end
+    end,
+    t1ger = function(plate)
+        if running('t1ger_keys') then
+            safeCall(function() TriggerEvent('t1ger_keys:setOwner', plate) end)
+        end
+    end,
+    mono = function(plate)
+        if running('mono_carkeys') and hasExport('mono_carkeys', 'GiveKey') then
+            safeCall(function() exports.mono_carkeys:GiveKey(plate) end)
+        end
+    end,
+    jaksam = function(plate)
+        if running('vehicles_keys') or running('jaksam_vehicles_keys') then
+            safeCall(function() TriggerEvent('vehicles_keys:selfGiveVehicleKeys', plate) end)
+        end
+    end,
+}
+
+function M.give(plate, model)
+    if Config and Config.GiveVehicleKeys == false then return end
+    if not plate or plate == '' then return end
+
+    local choice = (Config and Config.VehicleKeysScript) or 'auto'
+    if choice == 'none' then return end
+
+    -- Explicit override: fire exactly one backend (still no-ops gracefully
+    -- if that resource isn't actually started or the export is missing).
+    if choice ~= 'auto' then
+        local fn = backends[choice]
+        if not fn then
+            if Config and Config.Debug then
+                print(('^3[nex_donatorsystem][vkeys]^7 unknown Config.VehicleKeysScript value %q'):format(tostring(choice)))
+            end
+            return
+        end
+        fn(plate, model)
+        return
     end
 
-    -- ============================================================
-    -- wasabi_carlock / MrNewbVehicleKeys (original)
-    -- ============================================================
-    if running('wasabi_carlock') and hasExport('wasabi_carlock', 'GiveKey') then
-        safeCall(function() exports.wasabi_carlock:GiveKey(plate) end)
-    end
-    if running('MrNewbVehicleKeys') and hasExport('MrNewbVehicleKeys', 'GiveKey') then
-        safeCall(function() exports.MrNewbVehicleKeys:GiveKey(plate) end)
-    end
-
-    -- ============================================================
-    -- qs-vehiclekeys
-    -- ============================================================
-    if running('qs-vehiclekeys') and hasExport('qs-vehiclekeys', 'GiveKeys') then
-        safeCall(function() exports['qs-vehiclekeys']:GiveKeys(plate, model) end)
-    end
-
-    -- ============================================================
-    -- Renewed-Vehiclekeys
-    -- ============================================================
-    if running('Renewed-Vehiclekeys') and hasExport('Renewed-Vehiclekeys', 'addKey') then
-        safeCall(function() exports['Renewed-Vehiclekeys']:addKey(plate) end)
-    end
-
-    -- ============================================================
-    -- t1ger_keys
-    -- ============================================================
-    if running('t1ger_keys') then
-        safeCall(function() TriggerEvent('t1ger_keys:setOwner', plate) end)
-    end
-
-    -- ============================================================
-    -- mono_carkeys
-    -- ============================================================
-    if running('mono_carkeys') and hasExport('mono_carkeys', 'GiveKey') then
-        safeCall(function() exports.mono_carkeys:GiveKey(plate) end)
-    end
-
-    -- ============================================================
-    -- jaksam_vehicles_keys / vehicles_keys
-    -- ============================================================
-    if running('vehicles_keys') or running('jaksam_vehicles_keys') then
-        safeCall(function() TriggerEvent('vehicles_keys:selfGiveVehicleKeys', plate) end)
+    -- Auto: fire every backend whose resource is currently running.  Each
+    -- backend gates on running()/hasExport(), so unrelated scripts are
+    -- silently skipped.
+    for _, fn in pairs(backends) do
+        fn(plate, model)
     end
 end

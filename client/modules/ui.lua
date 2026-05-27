@@ -3,15 +3,62 @@ local M = Nex.module('UI')
 
 M.isOpen = false
 
+-- Notify backends keyed by Config.NotifyScript.  Each returns true if
+-- it actually delivered the notification so 'auto' can fall through
+-- to the next option.
+local function notifyOx(msg, ntype)
+    if not (lib and lib.notify) then return false end
+    lib.notify({ description = msg, type = ntype or 'inform' })
+    return true
+end
+
+local function notifyQB(msg, ntype)
+    if GetResourceState('qb-core') ~= 'started' then return false end
+    local ok = pcall(function()
+        local QBCore = exports['qb-core']:GetCoreObject()
+        QBCore.Functions.Notify(msg, ntype or 'primary')
+    end)
+    return ok
+end
+
+local function notifyESX(msg, ntype)
+    if GetResourceState('es_extended') ~= 'started' then return false end
+    local ok = pcall(function()
+        -- modern ESX
+        TriggerEvent('esx:showNotification', msg, ntype or 'info')
+    end)
+    return ok
+end
+
+local function notifyOkok(msg, ntype)
+    if GetResourceState('okokNotify') ~= 'started' then return false end
+    local map = { success = 'success', error = 'error', warning = 'warning', inform = 'info' }
+    local ok = pcall(function()
+        exports['okokNotify']:Alert('Donator Shop', msg, 4500, map[ntype or 'inform'] or 'info')
+    end)
+    return ok
+end
+
+local function notifyNative(msg)
+    SetNotificationTextEntry('STRING')
+    AddTextComponentString(tostring(msg))
+    DrawNotification(false, true)
+    return true
+end
+
 function M.notify(msg, ntype)
     if not msg or msg == '' then return end
-    if lib and lib.notify then
-        lib.notify({ description = msg, type = ntype or 'inform' })
-    else
-        SetNotificationTextEntry('STRING')
-        AddTextComponentString(tostring(msg))
-        DrawNotification(false, true)
-    end
+    local choice = (Config and Config.NotifyScript) or 'auto'
+
+    if choice == 'oxlib'  then if notifyOx(msg, ntype)     then return end end
+    if choice == 'qbcore' then if notifyQB(msg, ntype)     then return end end
+    if choice == 'esx'    then if notifyESX(msg, ntype)    then return end end
+    if choice == 'okok'   then if notifyOkok(msg, ntype)   then return end end
+    if choice == 'native' then notifyNative(msg); return end
+
+    -- 'auto' (or any unknown value): ox_lib first, then native fallback.
+    if notifyOx(msg, ntype) then return end
+    notifyNative(msg)
 end
 
 function M.buildLocale()

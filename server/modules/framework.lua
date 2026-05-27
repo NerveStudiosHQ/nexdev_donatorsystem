@@ -3,8 +3,28 @@ local M = Nex.module('Framework')
 
 local detected
 
+-- Map the user-facing Config.Framework values to internal kind tags.
+local CONFIG_MAP = {
+    qbox        = 'qbx',
+    qbcore      = 'qb',
+    esx         = 'esx',
+    standalone  = 'none',
+}
+
 function M.kind()
     if detected then return detected end
+
+    -- Honour the explicit Config.Framework override before any auto-detect.
+    local cfg = (Config and Config.Framework or 'auto')
+    if cfg and cfg ~= 'auto' then
+        detected = CONFIG_MAP[cfg]
+        if not detected then
+            print(('^1[nex_donatorsystem][framework]^7 unknown Config.Framework value %q - falling back to auto'):format(tostring(cfg)))
+        else
+            return detected
+        end
+    end
+
     if GetResourceState('qbx_core') == 'started' and exports.qbx_core then
         detected = 'qbx'
     elseif GetResourceState('qb-core') == 'started' and exports['qb-core'] then
