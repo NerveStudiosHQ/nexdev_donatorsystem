@@ -50,6 +50,7 @@ server_scripts {
     'server/callbacks/admin_deals.lua',
     'server/callbacks/admin_players.lua',
     'server/main.lua',
+    'server/version_check.lua',
 }
 
 ui_page 'web/build/index.html'
