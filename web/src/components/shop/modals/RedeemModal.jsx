@@ -71,7 +71,7 @@ export default function RedeemModal({ open, onClose }) {
           <button
             onClick={() => setMode('self')}
             className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
-              mode === 'self' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+              mode === 'self' ? 'bg-gradient-accent text-accent-fg shadow-glow-accent' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
             }`}
           >
             <FiUser className="w-4 h-4" />
@@ -80,7 +80,7 @@ export default function RedeemModal({ open, onClose }) {
           <button
             onClick={() => setMode('gift')}
             className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
-              mode === 'gift' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+              mode === 'gift' ? 'bg-gradient-accent text-accent-fg shadow-glow-accent' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
             }`}
           >
             <FiUsers className="w-4 h-4" />

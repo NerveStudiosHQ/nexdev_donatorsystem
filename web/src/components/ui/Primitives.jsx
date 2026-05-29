@@ -19,16 +19,21 @@ export function Modal({ open, onClose, children, zIndex = 50, width = 540, close
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="absolute inset-0 bg-black/70 flex items-center justify-center"
+          className="absolute inset-0 bg-black/75 flex items-center justify-center"
           style={{ zIndex }}
           onMouseDown={(e) => closeOnBackdrop && e.target === e.currentTarget && onClose && onClose()}
         >
+          {/* Soft accent halo focusing the eye on the dialog */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: 'radial-gradient(ellipse 620px 520px at 50% 50%, rgb(var(--nex-accent-rgb) / 0.07), transparent 65%)' }}
+          />
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="ox-panel max-h-[90%] overflow-visible flex flex-col"
+            className="ox-panel nex-edge-light max-h-[90%] overflow-visible flex flex-col"
             style={{ width }}
           >
             {children}
@@ -44,7 +49,7 @@ export function ModalHeader({ icon: Icon, title, subtitle, right }) {
     <div className="px-5 pt-5 pb-4 flex items-start justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         {Icon && (
-          <div className="w-11 h-11 rounded-ox bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-ox bg-white/[0.08] border border-white/20 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_20px_-6px_rgb(var(--nex-accent-rgb)/0.5)]">
             <Icon className="w-5 h-5 text-white" />
           </div>
         )}
@@ -286,16 +291,17 @@ export function Tag({ children, onRemove, tone = 'default' }) {
 export function StatCard({ icon: Icon, title, value, hint }) {
   return (
     <div className="ox-card p-5 relative overflow-hidden">
-      <div className="flex justify-between items-start mb-4">
+      <div className="nex-glow" style={{ width: 180, height: 120, top: -60, right: -30, opacity: 0.10, zIndex: 0 }} />
+      <div className="relative flex justify-between items-start mb-4">
         <h3 className="text-[14px] font-semibold text-zinc-300">{title}</h3>
         {Icon && (
-          <div className="w-9 h-9 rounded-ox bg-white border border-white flex items-center justify-center">
-            <Icon className="w-4 h-4 text-black" />
+          <div className="w-9 h-9 rounded-ox bg-gradient-accent border border-white flex items-center justify-center shadow-glow-accent">
+            <Icon className="w-4 h-4 text-accent-fg" />
           </div>
         )}
       </div>
-      <div className="text-[34px] font-bold font-mono text-white tabular-nums leading-none">{value}</div>
-      {hint && <div className="text-[13px] text-zinc-500 mt-2">{hint}</div>}
+      <div className="relative text-[34px] font-bold font-mono text-white tabular-nums leading-none">{value}</div>
+      {hint && <div className="relative text-[13px] text-zinc-500 mt-2">{hint}</div>}
     </div>
   );
 }
@@ -307,7 +313,7 @@ export function SectionTitle({ children, right }) {
   return (
     <div className="mb-3 flex items-center justify-between">
       <div className="text-[14px] font-semibold text-zinc-300 flex items-center gap-2">
-        <span className="w-1 h-3.5 rounded-full bg-white/30" />
+        <span className="w-1 h-3.5 rounded-full bg-gradient-accent shadow-[0_0_8px_rgb(var(--nex-accent-rgb)/0.5)]" />
         {children}
       </div>
       {right}

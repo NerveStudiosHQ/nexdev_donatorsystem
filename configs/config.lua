@@ -73,6 +73,26 @@ Config.ShopName = 'Donator Shop'
 Config.CurrencyName = 'Coins'
 
 -- ============================================================
+-- Theme / accent color
+-- ============================================================
+-- The entire UI is a monochrome design (black + ONE accent) driven by a
+-- single color. Set the accent here and every surface re-themes: primary
+-- buttons, active tabs, glass tints, borders, glows, the coin pill, focus
+-- rings, scrollbars, checkboxes, sliders — everything follows it. On-accent
+-- text (e.g. text on a primary button) automatically flips between black and
+-- white based on the accent's brightness, so any color stays readable.
+--
+-- Accepts a hex string ('#RRGGBB' or '#RGB').
+--   '#ffffff'  - clean white (default, premium monochrome)
+--   '#facc15'  - gold        (great for a coin / donator shop)
+--   '#8b5cf6'  - violet      (modern, gamer-premium)
+--   '#22d3ee'  - cyan        (electric / techy)
+--   '#f43f5e'  - rose        '#10b981' - emerald   '#3b82f6' - blue
+Config.Theme = {
+    AccentColor = '#ffffff',
+}
+
+-- ============================================================
 -- Open command + keybind
 -- ============================================================
 -- Chat command that opens the shop.  Players type /donatorshop

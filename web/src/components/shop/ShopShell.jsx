@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Aurora }          from '../Aurora.jsx';
 import TopBar             from './TopBar.jsx';
 import HomePage           from './pages/HomePage.jsx';
 import TutorialPage       from './pages/TutorialPage.jsx';
@@ -23,13 +24,18 @@ export default function ShopShell() {
 
   return (
     <>
+      <Aurora />
+
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97, y: 8 }}
         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-[1608px] h-[908px] flex flex-col gap-6 p-6 bg-[#0d0d0d] rounded-[10px] overflow-hidden border-4 border-solid border-white/[0.10] shadow-2xl"
+        className="nex-glass nex-edge-light relative z-10 w-[1608px] h-[908px] flex flex-col gap-6 p-6 rounded-[18px] overflow-hidden"
       >
+        {/* Interior depth glow — behind content, above panel surface */}
+        <div className="nex-glow" style={{ width: 720, height: 420, top: -160, left: '50%', transform: 'translateX(-50%)', opacity: 0.10, zIndex: -1 }} />
+
         <TopBar
           current={page}
           onSwitch={setPage}

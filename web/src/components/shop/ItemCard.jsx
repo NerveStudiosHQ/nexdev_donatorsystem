@@ -4,6 +4,7 @@ import { FiTruck, FiPackage, FiCrosshair, FiTool, FiZap, FiArrowRight } from 're
 import { Coin, Tag } from '../ui/Primitives.jsx';
 import { useItemImagePath } from '../../state/AppContext.jsx';
 import { resolveItemImage, PLACEHOLDER } from '../../lib/itemImage';
+import { useTilt } from '../../utils/motion';
 
 const CATEGORY_ICON = {
   vehicle: FiTruck,
@@ -16,20 +17,26 @@ export default function ItemCard({ item, onClick }) {
   const itemImagePath = useItemImagePath();
   const CatIcon = CATEGORY_ICON[item.category] || FiPackage;
   const firstImage = resolveItemImage(item, itemImagePath);
+  const tilt = useTilt(6);
 
   return (
     <motion.button
       type="button"
       onClick={onClick}
-      whileHover={{ scale: 1.02 }}
+      {...tilt.handlers}
+      whileHover={{ y: -4 }}
       whileTap={{ scale: 0.98 }}
       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-      className="ox-card group relative flex flex-col text-left overflow-hidden cursor-pointer hover:border-white/25 hover:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.65)] transition-[border-color,box-shadow]"
+      style={tilt.style}
+      className="ox-card nex-card-interactive group relative flex flex-col text-left overflow-hidden"
     >
+      {/* Accent wash that fades in on hover */}
+      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none bg-gradient-to-b from-white/[0.06] to-transparent" />
+
       {item.trending && (
-        <div className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-ox-sm bg-white/15 border border-white/30">
-          <FiZap className="w-3 h-3 text-white" />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-white">Trending</span>
+        <div className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-ox-sm bg-gradient-accent border border-white shadow-glow-accent">
+          <FiZap className="w-3 h-3 text-accent-fg" />
+          <span className="text-[10px] font-bold uppercase tracking-wider text-accent-fg">Trending</span>
         </div>
       )}
 
@@ -37,7 +44,7 @@ export default function ItemCard({ item, onClick }) {
         <img
           src={firstImage}
           alt={item.name}
-          className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+          className="max-h-full max-w-full object-contain group-hover:scale-110 transition-transform duration-300"
           onError={(e) => { e.target.src = PLACEHOLDER; }}
           draggable={false}
         />
@@ -67,10 +74,10 @@ export default function ItemCard({ item, onClick }) {
         )}
       </div>
 
-      <div className="px-4 py-3.5 border-t border-white/[0.06] bg-black/30 flex items-center justify-between gap-3">
+      <div className="relative px-4 py-3.5 border-t border-white/[0.06] bg-black/30 flex items-center justify-between gap-3">
         <div className="min-w-0 truncate"><Coin value={item.price} size="lg" /></div>
-        <div className="w-9 h-9 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:border-white transition-colors">
-          <FiArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-black transition-colors" />
+        <div className="w-9 h-9 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 transition-all duration-200 group-hover:bg-gradient-accent group-hover:border-white group-hover:shadow-glow-accent group-hover:translate-x-0.5">
+          <FiArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-accent-fg transition-colors" />
         </div>
       </div>
     </motion.button>

@@ -72,7 +72,7 @@ export default function TutorialPage() {
                 onClick={() => setActive(s.id)}
                 className={`flex items-center gap-3 px-4 h-12 rounded-full text-[14px] font-medium border transition-colors text-left ${
                   isActive
-                    ? 'bg-white text-black border-white'
+                    ? 'bg-gradient-accent text-accent-fg border-white shadow-glow-accent'
                     : 'bg-white/[0.04] text-white border-white/10 hover:bg-white/[0.10] hover:border-white/20'
                 }`}
               >
@@ -100,7 +100,7 @@ export default function TutorialPage() {
           {step.showStoreBtn && storeUrl && (
             <button
               onClick={() => sendToLua('openStore')}
-              className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-white text-black text-[13px] font-semibold hover:bg-zinc-200 transition-colors"
+              className="ox-btn-primary h-10 px-5 rounded-full text-[13px]"
             >
               <FiExternalLink className="w-3.5 h-3.5" />
               Open Tebex Store

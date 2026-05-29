@@ -61,7 +61,7 @@ export default function AdminPanel({ open, onClose }) {
                     onClick={() => setTab(T.id)}
                     className={`inline-flex items-center gap-2 h-9 px-4 rounded-ox-sm text-[13px] font-semibold border transition-colors ${
                       active
-                        ? 'bg-white text-black border-white'
+                        ? 'bg-gradient-accent text-accent-fg border-white shadow-glow-accent'
                         : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/[0.08] hover:text-white'
                     }`}
                   >

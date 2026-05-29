@@ -94,7 +94,7 @@ export default function TestDriveHUD() {
                   animate={lowTime ? { scale: [1, 1.08, 1] } : { scale: 1 }}
                   transition={lowTime ? { duration: 0.8, repeat: Infinity, ease: 'easeInOut' } : {}}
                 >
-                  <FiPlay className="w-3.5 h-3.5 text-black ml-0.5" />
+                  <FiPlay className="w-3.5 h-3.5 text-accent-fg ml-0.5" />
                 </motion.div>
                 <div className="flex flex-col leading-tight">
                   <span className="text-[10px] uppercase tracking-[0.22em] text-zinc-400 font-bold">Test Drive</span>

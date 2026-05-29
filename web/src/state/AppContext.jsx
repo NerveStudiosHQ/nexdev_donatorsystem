@@ -5,6 +5,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { onMessage, sendToLua } from '../lib/nui';
+import { applyAccent } from '../utils/theme';
 
 const AppContext = createContext(null);
 
@@ -27,6 +28,7 @@ const initialState = {
   currencyIcon: '',
   itemImagePath: 'nui://ox_inventory/web/images/',
   storeUrl: '',
+  accentColor: '#ffffff',
 
   // Test-drive HUD: { active, duration, position, startedAt }
   testDrive: { active: false, duration: 0, position: 'top', startedAt: 0 },
@@ -59,6 +61,7 @@ export function AppProvider({ children }) {
       if (!data || !data.action) return;
       switch (data.action) {
         case 'open':
+          applyAccent(data.accentColor || '#ffffff');
           update({
             open: true,
             items: data.items || [],
@@ -76,6 +79,7 @@ export function AppProvider({ children }) {
             currencyIcon: data.currencyIcon || '',
             itemImagePath: data.itemImagePath || 'nui://ox_inventory/web/images/',
             storeUrl: data.storeUrl || '',
+            accentColor: data.accentColor || '#ffffff',
           });
           break;
         case 'close':

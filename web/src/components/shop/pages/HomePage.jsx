@@ -55,7 +55,8 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
 
       <div className="flex items-end justify-between gap-4 shrink-0">
         <div className="flex flex-col gap-1.5 min-w-0">
-          <h2 className="text-[20px] font-semibold text-white leading-tight tracking-[0.4px]">
+          <h2 className="text-[20px] font-semibold text-white leading-tight tracking-[0.4px] flex items-center gap-2.5">
+            <span className="w-1.5 h-5 rounded-full bg-gradient-accent shadow-[0_0_10px_rgb(var(--nex-accent-rgb)/0.6)]" />
             {t('ui_browse_items', 'Browse Items')}
           </h2>
           <p className="text-[13px] text-zinc-400">
@@ -63,8 +64,8 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 h-11 px-4 w-[400px] rounded-full bg-white/[0.04] border border-white/15 shrink-0">
-          <FiSearch className="w-4 h-4 text-zinc-400 shrink-0" />
+        <div className="group flex items-center gap-2.5 h-11 px-4 w-[400px] rounded-full bg-white/[0.04] border border-white/15 shrink-0 transition-all duration-200 focus-within:border-white/40 focus-within:bg-white/[0.06] focus-within:shadow-[0_0_0_3px_rgb(var(--nex-accent-rgb)/0.10)]">
+          <FiSearch className="w-4 h-4 text-zinc-400 shrink-0 group-focus-within:text-white transition-colors" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -79,18 +80,20 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
           const Icon = tab.icon;
           const active = activeCat === tab.id;
           return (
-            <button
+            <motion.button
               key={tab.id}
               onClick={() => setActiveCat(tab.id)}
-              className={`inline-flex items-center gap-2 h-9 px-4 rounded-full text-[13px] font-semibold border transition-colors ${
+              whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+              className={`inline-flex items-center gap-2 h-9 px-4 rounded-full text-[13px] font-semibold border transition-all duration-150 ease-out-expo ${
                 active
-                  ? 'bg-white text-black border-white'
-                  : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/[0.10] hover:text-white hover:border-white/20'
+                  ? 'bg-gradient-accent text-accent-fg border-white shadow-glow-accent'
+                  : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/[0.10] hover:text-white hover:border-white/25'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
               <span>{tab.label}</span>
-            </button>
+            </motion.button>
           );
         })}
       </div>

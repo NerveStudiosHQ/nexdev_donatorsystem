@@ -118,7 +118,7 @@ export default function DealModal({ open, onClose }) {
                   }`}
                 >
                   <div className={`w-5 h-5 rounded-ox-sm flex items-center justify-center transition-colors ${sel ? 'bg-white' : 'bg-black/40 border border-white/15'}`}>
-                    {sel && <FiCheck className="w-3 h-3 text-black" />}
+                    {sel && <FiCheck className="w-3 h-3 text-accent-fg" />}
                   </div>
                   <img src={resolveItemImage(i, itemImagePath)} alt="" className="w-7 h-7 object-contain bg-black/30 rounded-ox-sm" onError={(e) => { e.target.src = PLACEHOLDER; }} />
                   <span className="text-[13px] font-semibold text-white truncate flex-1">{i.name}</span>
