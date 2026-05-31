@@ -59,3 +59,7 @@ files {
     'web/build/index.html',
     'web/build/assets/**',
 }
+
+escrow_ignore {
+    'configs/*.lua',
+}
