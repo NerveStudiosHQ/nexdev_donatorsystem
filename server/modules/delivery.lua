@@ -282,12 +282,28 @@ local function registerVehicle(src, item)
 end
 
 -- ============================================================
+-- Garage cache refresh
+-- ============================================================
+-- Garage scripts serve their menus from an in-memory cache built when the
+-- player loads, so a row we INSERT directly is invisible to them until they
+-- re-read the DB — that's why a freshly bought car shows "no stored
+-- vehicles" until a relog/restart.  Nudge any supported garage that's
+-- running to rebuild this player's list so the car appears immediately.
+local function refreshGarageCache(src)
+    -- ZSX_Garages: exports.ZSX_Garages:RefreshVehiclesListForPlayer(source)
+    if GetResourceState('ZSX_Garages') == 'started' then
+        pcall(function() exports.ZSX_Garages:RefreshVehiclesListForPlayer(src) end)
+    end
+end
+
+-- ============================================================
 -- Public dispatcher
 -- ============================================================
 function M.deliver(src, item)
     if item.category == 'vehicle' then
         local plate = registerVehicle(src, item)
         if not plate then return false, tr('failed_register_vehicle') end
+        refreshGarageCache(src)
         TriggerClientEvent('nex_donatorsystem:client:spawnVehicle', src, item.spawnName, plate)
         return true
     end
