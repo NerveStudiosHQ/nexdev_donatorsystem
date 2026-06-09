@@ -112,40 +112,173 @@ local function generatePlate()
     return table.concat(out)
 end
 
+-- Returns a plate that isn't already present in `tbl`, so a random
+-- collision can't make the INSERT die on the UNIQUE(plate) key.  Falls
+-- back to a raw plate after 20 tries (astronomically unlikely) or if the
+-- lookup query itself errors — in which case the INSERT surfaces the real
+-- problem instead of this masking it.
+local function uniquePlate(tbl)
+    for _ = 1, 20 do
+        local plate = generatePlate()
+        local ok, taken = pcall(DB.scalar,
+            ('SELECT 1 FROM %s WHERE plate = ? LIMIT 1'):format(tbl), { plate })
+        if not ok or not taken then return plate end
+    end
+    return generatePlate()
+end
+
+-- Log the real reason an insert/resolve failed.  The old code swallowed
+-- every DB error inside a bare pcall, so a schema mismatch looked
+-- identical to "nothing happened" from the admin's side.
+local function vehErr(stage, detail)
+    print(('^1[nex_donatorsystem][vehicle]^7 %s: %s'):format(stage, tostring(detail)))
+end
+
+-- ============================================================
+-- Schema-aware INSERT builder
+-- ============================================================
+-- The framework vehicle table is never vanilla on a real server: garage
+-- scripts bolt extra columns onto it.  ZSX_Garages in particular adds
+-- `parked_state`, `disabled`, `impounded_time` and `is_impounded`, and a
+-- vehicle is only ever listed/spawnable when those are populated
+-- (`disabled = 0`, `parked_state` = the garage being opened OR the
+-- sentinel 'garage_not_defined').  Rather than hard-code one schema and
+-- break the other, we introspect the live table once and only write
+-- columns that actually exist — so the same code feeds a vanilla qb/esx
+-- table and a ZSX-extended one alike.
+local columnCache = {}
+local function tableColumns(tbl)
+    if columnCache[tbl] then return columnCache[tbl] end
+    local cols = {}
+    local ok, rows = pcall(DB.query,
+        'SELECT COLUMN_NAME AS name FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+        { tbl })
+    if ok and type(rows) == 'table' and #rows > 0 then
+        for _, r in ipairs(rows) do
+            if r.name then cols[r.name] = true end
+        end
+        columnCache[tbl] = cols
+    end
+    -- On a failed/empty lookup we deliberately DON'T cache, so it retries
+    -- next purchase; the builder falls back to base columns this time.
+    return cols
+end
+
+-- Builds `INSERT INTO tbl (...) VALUES (...)` from an ordered field list.
+-- Each field is { name, value, isBase }.  When introspection succeeded we
+-- include a field iff the column exists; if it failed we include only the
+-- base columns every framework guarantees.
+local function buildInsert(tbl, fields)
+    local have  = tableColumns(tbl)
+    local known = next(have) ~= nil
+    local cols, marks, params = {}, {}, {}
+    for _, f in ipairs(fields) do
+        local include = known and (have[f[1]] == true) or (not known and f[3] == true)
+        if include then
+            cols[#cols + 1]     = '`' .. f[1] .. '`'
+            marks[#marks + 1]   = '?'
+            params[#params + 1] = f[2]
+        end
+    end
+    return ('INSERT INTO `%s` (%s) VALUES (%s)'):format(
+        tbl, table.concat(cols, ', '), table.concat(marks, ', ')), params
+end
+
+-- The JSON props blob every garage reads the model + condition out of.
+-- `model` may be a hash or a name (ZSX joaats strings).  The old empty
+-- '{}' blob is exactly why bought cars never spawned from the garage —
+-- the garage couldn't find a model to create.
+local function vehicleProps(hash, plate)
+    return json.encode({
+        model        = hash,
+        plate        = plate,
+        fuelLevel    = 100.0,
+        engineHealth = 1000.0,
+        bodyHealth   = 1000.0,
+        dirtLevel    = 0.0,
+    })
+end
+
 -- ============================================================
 -- Vehicle delivery — different DB schema per framework
 -- ============================================================
 local function registerVehicle(src, item)
-    local plate = generatePlate()
-    local kind  = FW.kind()
-
-    if kind == 'esx' then
-        -- ESX schema: owned_vehicles(owner, plate, vehicle, type)
-        --   owner   = xPlayer.identifier (steam:hex / license:hex)
-        --   vehicle = JSON props blob, must include model + plate
-        --   type    = 'car' (or boat / plane / helicopter)
-        local owner = FW.getCitizenId(src) or FW.getLicense(src) or ''
-        local props = json.encode({ model = joaat(item.spawnName), plate = plate })
-        local ok = pcall(function()
-            DB.insert(
-                'INSERT INTO owned_vehicles (owner, plate, vehicle, type) VALUES (?, ?, ?, ?)',
-                { owner, plate, props, 'car' }
-            )
-        end)
-        return ok and plate or nil
+    local spawn = item.spawnName
+    if type(spawn) ~= 'string' or spawn == '' then
+        vehErr('register', ('item %q has no spawn_name configured'):format(tostring(item.id)))
+        return nil
     end
 
-    -- QBCore / Qbox schema: player_vehicles
-    local citizenid = FW.getCitizenId(src) or ('NEX' .. tostring(src))
-    local license   = FW.getLicense(src) or ''
-    local hash      = joaat(item.spawnName)
-    local ok = pcall(function()
-        DB.insert(
-            'INSERT INTO player_vehicles (license, citizenid, vehicle, hash, mods, plate, fakeplate, garage, fuel, engine, body, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            { license, citizenid, item.spawnName, hash, '{}', plate, '', 'pillboxgarage', 100, 1000.0, 1000.0, 1 }
-        )
-    end)
-    return ok and plate or nil
+    local kind = FW.kind()
+
+    -- Standalone: there is no framework vehicle table to persist into.
+    -- Still hand the player the car (the dispatcher spawns it) — just
+    -- skip the DB write rather than erroring against a missing table.
+    if kind == 'none' then
+        return generatePlate()
+    end
+
+    -- Match the framework's own hashing (qb/qbx write GetHashKey(...)).
+    local hash = GetHashKey(spawn)
+
+    if kind == 'esx' then
+        -- ESX: owned_vehicles. `owner` = xPlayer.identifier; `vehicle` is
+        -- the props blob (must carry the model).  ZSX columns appended when
+        -- present; `stored` keeps vanilla esx garages happy.
+        local owner = FW.getCitizenId(src) or FW.getLicense(src)
+        if not owner or owner == '' then
+            vehErr('register', 'could not resolve ESX owner identifier for source ' .. tostring(src))
+            return nil
+        end
+        local plate = uniquePlate('owned_vehicles')
+        local sql, params = buildInsert('owned_vehicles', {
+            { 'owner',          owner,                     true  },
+            { 'plate',          plate,                     true  },
+            { 'vehicle',        vehicleProps(hash, plate), true  },
+            { 'type',           'car',                     true  },
+            { 'stored',         1,                         false }, -- vanilla esx garage
+            { 'parked_state',   'garage_not_defined',      false }, -- ZSX_Garages
+            { 'disabled',       0,                         false }, -- ZSX_Garages
+            { 'impounded_time', 0,                         false }, -- ZSX_Garages
+            { 'is_impounded',   0,                         false }, -- ZSX_Garages
+        })
+        local ok, err = pcall(DB.insert, sql, params)
+        if not ok then vehErr('owned_vehicles insert', err); return nil end
+        return plate
+    end
+
+    -- QBCore / Qbox: player_vehicles.  `vehicle` = model name string,
+    -- `mods` = props blob (ZSX reads the model out of THIS, not `vehicle`).
+    local citizenid = FW.getCitizenId(src)
+    if not citizenid or citizenid == '' then
+        -- No loaded character = no valid owner key.  Fail loudly instead of
+        -- writing a junk citizenid that no garage will ever match.
+        vehErr('register', 'could not resolve citizenid for source ' .. tostring(src) .. ' (character not loaded?)')
+        return nil
+    end
+    local license = FW.getLicense(src) or ''
+    local plate   = uniquePlate('player_vehicles')
+
+    local sql, params = buildInsert('player_vehicles', {
+        { 'license',        license,                    true  },
+        { 'citizenid',      citizenid,                  true  },
+        { 'vehicle',        spawn,                      true  },
+        { 'hash',           hash,                       true  },
+        { 'mods',           vehicleProps(hash, plate),  true  },
+        { 'plate',          plate,                      true  },
+        { 'garage',         'pillboxgarage',            false },
+        { 'fuel',           100,                        false },
+        { 'engine',         1000.0,                     false },
+        { 'body',           1000.0,                     false },
+        { 'state',          1,                          false },
+        { 'parked_state',   'garage_not_defined',       false }, -- ZSX_Garages
+        { 'disabled',       0,                          false }, -- ZSX_Garages
+        { 'impounded_time', 0,                          false }, -- ZSX_Garages
+        { 'is_impounded',   0,                          false }, -- ZSX_Garages
+    })
+    local ok, err = pcall(DB.insert, sql, params)
+    if not ok then vehErr('player_vehicles insert', err); return nil end
+    return plate
 end
 
 -- ============================================================
