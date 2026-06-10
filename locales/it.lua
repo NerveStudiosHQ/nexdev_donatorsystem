@@ -10,6 +10,7 @@ Locales['it'] = {
     test_drive_started_msg = 'Prova su strada iniziata',
     failed_spawn_vehicle = 'Impossibile generare il veicolo. Controlla il tuo garage.',
     vehicle_purchased = 'Veicolo acquistato e generato! Targa: %s',
+    vehicle_in_garage = 'Veicolo acquistato! Ti aspetta nel tuo garage. Targa: %s',
     no_permission = 'Nessun permesso',
     player_not_found = 'Giocatore non trovato',
     item_not_found = 'Oggetto non trovato',

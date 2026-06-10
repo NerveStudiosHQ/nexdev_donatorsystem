@@ -195,8 +195,10 @@ end
 -- esx_advancedgarage, wasabi_advgarage, cgarage, loaf_garage, brutal,
 -- ZSX_Garages, jg-advancedgarages, cd_garage, qb-garages, okokGarage,
 -- qs-advancedgarages, ….
+-- Returns the TABLE: the qbx_vehicles export consumes it as-is, the
+-- direct-SQL paths json.encode it into the column value.
 local function vehicleProps(hash, plate)
-    return json.encode({
+    return {
         model              = hash,
         plate              = plate,
         plateIndex         = 0,
@@ -281,7 +283,7 @@ local function vehicleProps(hash, plate)
         doorsBroken        = {},
         tyreBurst          = {},
         extras             = {},
-    })
+    }
 end
 
 -- Garage name written into the routing columns (`parking` / `garage`).
@@ -289,6 +291,36 @@ end
 -- parked_state) and cd_garage routes by its own garage_id default.
 local function defaultGarage()
     return (Config and Config.VehicleGarage) or 'pillboxgarage'
+end
+
+-- Backfill garage-routing columns on a row some OTHER writer created
+-- (qbx_vehicles:CreatePlayerVehicle inserts the canonical qbox row but
+-- knows nothing about the columns garage scripts bolt on — ZSX's
+-- parked_state/disabled in particular stay NULL, which ZSX treats as
+-- "in no garage at all").  Only columns that actually exist are touched.
+local function backfillRoutingColumns(tbl, plate)
+    local have = tableColumns(tbl)
+    if not next(have) then return end
+    local sets, params = {}, {}
+    for _, f in ipairs({
+        { 'last_garage',    defaultGarage() },
+        { 'stored',         1 },                    -- some QB forks
+        { 'in_garage',      1 },                    -- cd_garage
+        { 'parked_state',   'garage_not_defined' }, -- ZSX_Garages
+        { 'disabled',       0 },                    -- ZSX_Garages
+        { 'impounded_time', 0 },                    -- ZSX_Garages
+        { 'is_impounded',   0 },                    -- ZSX_Garages
+    }) do
+        if have[f[1]] then
+            sets[#sets + 1]     = '`' .. f[1] .. '` = ?'
+            params[#params + 1] = f[2]
+        end
+    end
+    if #sets == 0 then return end
+    params[#params + 1] = plate
+    local ok, err = pcall(DB.update,
+        ('UPDATE `%s` SET %s WHERE `plate` = ?'):format(tbl, table.concat(sets, ', ')), params)
+    if not ok then vehErr('routing backfill', err) end
 end
 
 -- ============================================================
@@ -326,7 +358,7 @@ local function registerVehicle(src, item)
         local sql, params = buildInsert('owned_vehicles', {
             { 'owner',          owner,                     true  },
             { 'plate',          plate,                     true  },
-            { 'vehicle',        vehicleProps(hash, plate), true  },
+            { 'vehicle',        json.encode(vehicleProps(hash, plate)), true },
             { 'type',           'car',                     true  },
             { 'stored',         1,                         false }, -- vanilla esx garage
             { 'state',          1,                         false }, -- ESX forks mirroring QB
@@ -353,15 +385,47 @@ local function registerVehicle(src, item)
         vehErr('register', 'could not resolve citizenid for source ' .. tostring(src) .. ' (character not loaded?)')
         return nil
     end
-    local license = FW.getLicense(src) or ''
-    local plate   = uniquePlate('player_vehicles')
+    local plate = uniquePlate('player_vehicles')
+
+    -- Qbox: let qbx_vehicles write the row.  It speaks the exact dialect
+    -- the qbx ecosystem (and garage scripts running on it) expects — in
+    -- particular it resolves `license` FROM the players table, which on
+    -- qbox holds the license2: identifier; the GetPlayerIdentifiers
+    -- license: string we'd write directly never matches it, and garage
+    -- scripts that key off it can't see the row.  The plate must travel
+    -- INSIDE props: CreatePlayerVehicle ignores a top-level plate field
+    -- and would mint a random one.
+    if kind == 'qbx' and GetResourceState('qbx_vehicles') == 'started' then
+        local props = vehicleProps(hash, plate)
+        local pOk, vehicleId, qErr = pcall(function()
+            return exports.qbx_vehicles:CreatePlayerVehicle({
+                model     = spawn,
+                citizenid = citizenid,
+                garage    = defaultGarage(),
+                props     = props,
+            })
+        end)
+        if pOk and vehicleId then
+            backfillRoutingColumns('player_vehicles', plate)
+            return plate
+        end
+        -- Fall through to the direct insert so the sale still completes.
+        local reason = not pOk and vehicleId or (type(qErr) == 'table' and qErr.message) or qErr
+        vehErr('qbx_vehicles CreatePlayerVehicle', reason or 'unknown error')
+    end
+
+    -- QBCore (or qbx_vehicles unavailable): schema-aware direct insert.
+    -- Prefer the framework's own license value (qbox: license2:) over the
+    -- raw identifier so the row matches what the players table holds.
+    local p = FW.getPlayer(src)
+    local license = (p and p.PlayerData and p.PlayerData.license) or FW.getLicense(src) or ''
 
     local sql, params = buildInsert('player_vehicles', {
         { 'license',        license,                    true  },
         { 'citizenid',      citizenid,                  true  },
         { 'vehicle',        spawn,                      true  },
         { 'hash',           hash,                       true  },
-        { 'mods',           vehicleProps(hash, plate),  true  },
+        { 'mods',           json.encode(vehicleProps(hash, plate)), true },
         { 'plate',          plate,                      true  },
         { 'garage',         defaultGarage(),            false }, -- qb-garages / jg / okok / qs
         { 'last_garage',    defaultGarage(),            false },
@@ -413,7 +477,18 @@ function M.deliver(src, item)
         local plate = registerVehicle(src, item)
         if not plate then return false, tr('failed_register_vehicle') end
         refreshGarageCache(src)
-        TriggerClientEvent('nex_donatorsystem:client:spawnVehicle', src, item.spawnName, plate)
+
+        -- The car is delivered parked, never spawned into the world: it is
+        -- born with parked_state 'garage_not_defined' (ZSX lists it in any
+        -- garage the player opens) / Config.VehicleGarage for the rest.
+        -- Standalone is the one exception — there is no vehicle table, so
+        -- spawning is the only way the player ever receives the car.
+        if FW.kind() == 'none' then
+            TriggerClientEvent('nex_donatorsystem:client:spawnVehicle', src, item.spawnName, plate)
+        else
+            TriggerClientEvent('nex_donatorsystem:client:notify', src,
+                tr('vehicle_in_garage', plate), 'success')
+        end
         return true
     end
 

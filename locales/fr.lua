@@ -10,6 +10,7 @@ Locales['fr'] = {
     test_drive_started_msg = 'Essai demarre',
     failed_spawn_vehicle = 'Impossible de faire apparaitre le vehicule. Verifiez votre garage.',
     vehicle_purchased = 'Vehicule achete et apparu ! Plaque : %s',
+    vehicle_in_garage = 'Vehicule achete ! Il vous attend dans votre garage. Plaque : %s',
     no_permission = 'Pas de permission',
     player_not_found = 'Joueur non trouve',
     item_not_found = 'Article non trouve',

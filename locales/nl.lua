@@ -10,6 +10,7 @@ Locales['nl'] = {
     test_drive_started_msg = 'Proefrit gestart',
     failed_spawn_vehicle = 'Kan voertuig niet spawnen. Controleer je garage.',
     vehicle_purchased = 'Voertuig gekocht en gespawnd! Kenteken: %s',
+    vehicle_in_garage = 'Voertuig gekocht! Het staat in je garage. Kenteken: %s',
     no_permission = 'Geen toestemming',
     player_not_found = 'Speler niet gevonden',
     item_not_found = 'Item niet gevonden',

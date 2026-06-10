@@ -19,6 +19,7 @@ Locales['en'] = {
     test_drive_started_msg = 'Test drive started',
     failed_spawn_vehicle = 'Failed to spawn vehicle. Check your garage.',
     vehicle_purchased = 'Vehicle purchased and spawned! Plate: %s',
+    vehicle_in_garage = 'Vehicle purchased! It\'s waiting in your garage. Plate: %s',
 
     -- Server messages
     no_permission = 'No permission',

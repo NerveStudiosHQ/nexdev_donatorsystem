@@ -13,6 +13,7 @@ Locales['de'] = {
     test_drive_started_msg = 'Probefahrt gestartet',
     failed_spawn_vehicle = 'Fahrzeug konnte nicht gespawnt werden. Pruefe deine Garage.',
     vehicle_purchased = 'Fahrzeug gekauft und gespawnt! Kennzeichen: %s',
+    vehicle_in_garage = 'Fahrzeug gekauft! Es steht in deiner Garage. Kennzeichen: %s',
 
     -- Server messages
     no_permission = 'Keine Berechtigung',
