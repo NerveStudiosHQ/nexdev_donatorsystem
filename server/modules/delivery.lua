@@ -185,18 +185,110 @@ local function buildInsert(tbl, fields)
 end
 
 -- The JSON props blob every garage reads the model + condition out of.
--- `model` may be a hash or a name (ZSX joaats strings).  The old empty
--- '{}' blob is exactly why bought cars never spawned from the garage —
--- the garage couldn't find a model to create.
+-- We deliberately emit a COMPLETE vehicle-properties table with neutral
+-- "brand new" defaults — the same shape ESX.Game.GetVehicleProperties /
+-- lib.getVehicleProperties produce.  Garage scripts feed this straight
+-- into SetVehicleProperties and many index fields like modEngine or
+-- fuelLevel WITHOUT nil-guards (some reject a row that doesn't "look
+-- like" a full property set).  A minimal { model, plate } blob spawns
+-- fine from some garages and breaks others; the full shape works across
+-- esx_advancedgarage, wasabi_advgarage, cgarage, loaf_garage, brutal,
+-- ZSX_Garages, jg-advancedgarages, cd_garage, qb-garages, okokGarage,
+-- qs-advancedgarages, ….
 local function vehicleProps(hash, plate)
     return json.encode({
-        model        = hash,
-        plate        = plate,
-        fuelLevel    = 100.0,
-        engineHealth = 1000.0,
-        bodyHealth   = 1000.0,
-        dirtLevel    = 0.0,
+        model              = hash,
+        plate              = plate,
+        plateIndex         = 0,
+
+        -- condition: brand new, full tank, clean.
+        bodyHealth         = 1000.0,
+        engineHealth       = 1000.0,
+        tankHealth         = 1000.0,
+        fuelLevel          = 100.0,
+        dirtLevel          = 0.0,
+
+        -- paint / colours (factory).
+        color1             = 0,
+        color2             = 0,
+        pearlescentColor   = 0,
+        wheelColor         = 0,
+        interiorColor      = 0,
+        dashboardColor     = 0,
+        windowTint         = 0,
+        xenonColor         = 255,
+        neonEnabled        = { false, false, false, false },
+        neonColor          = { 255, 255, 255 },
+        tyreSmokeColor     = { 255, 255, 255 },
+
+        -- wheels.
+        wheels             = 0,
+        modFrontWheels     = -1,
+        modBackWheels      = -1,
+        modCustomFrontWheels = false,
+        modCustomBackWheels  = false,
+
+        -- every cosmetic/performance mod slot: -1 = stock.
+        modSpoilers        = -1,
+        modFrontBumper     = -1,
+        modRearBumper      = -1,
+        modSideSkirt       = -1,
+        modExhaust         = -1,
+        modFrame           = -1,
+        modGrille          = -1,
+        modHood            = -1,
+        modFender          = -1,
+        modRightFender     = -1,
+        modRoof            = -1,
+        modEngine          = -1,
+        modBrakes          = -1,
+        modTransmission    = -1,
+        modHorns           = -1,
+        modSuspension      = -1,
+        modArmor           = -1,
+        modTurbo           = false,
+        modSmokeEnabled    = false,
+        modXenon           = false,
+        modPlateHolder     = -1,
+        modVanityPlate     = -1,
+        modTrimA           = -1,
+        modOrnaments       = -1,
+        modDashboard       = -1,
+        modDial            = -1,
+        modDoorSpeaker     = -1,
+        modSeats           = -1,
+        modSteeringWheel   = -1,
+        modShifterLeavers  = -1,
+        modAPlate          = -1,
+        modSpeakers        = -1,
+        modTrunk           = -1,
+        modHydrolic        = -1,   -- ESX's historical spelling; kept for compat
+        modEngineBlock     = -1,
+        modAirFilter       = -1,
+        modStruts          = -1,
+        modArchCover       = -1,
+        modAerials         = -1,
+        modTrimB           = -1,
+        modTank            = -1,
+        modWindows         = -1,
+        modLivery          = -1,
+        modRoofLivery      = -1,
+        modLightbar        = -1,
+
+        -- damage / state: undamaged.
+        tyresCanBurst      = true,
+        windowsBroken      = {},
+        doorsBroken        = {},
+        tyreBurst          = {},
+        extras             = {},
     })
+end
+
+-- Garage name written into the routing columns (`parking` / `garage`).
+-- Must exist in your garage script's config; ZSX ignores it (it keys off
+-- parked_state) and cd_garage routes by its own garage_id default.
+local function defaultGarage()
+    return (Config and Config.VehicleGarage) or 'pillboxgarage'
 end
 
 -- ============================================================
@@ -237,6 +329,11 @@ local function registerVehicle(src, item)
             { 'vehicle',        vehicleProps(hash, plate), true  },
             { 'type',           'car',                     true  },
             { 'stored',         1,                         false }, -- vanilla esx garage
+            { 'state',          1,                         false }, -- ESX forks mirroring QB
+            { 'in_garage',      1,                         false }, -- cd_garage
+            { 'parking',        defaultGarage(),           false }, -- esx_advancedgarage / wasabi / loaf / okok
+            { 'garage',         defaultGarage(),           false }, -- misc forks
+            { 'last_garage',    defaultGarage(),           false },
             { 'parked_state',   'garage_not_defined',      false }, -- ZSX_Garages
             { 'disabled',       0,                         false }, -- ZSX_Garages
             { 'impounded_time', 0,                         false }, -- ZSX_Garages
@@ -266,11 +363,14 @@ local function registerVehicle(src, item)
         { 'hash',           hash,                       true  },
         { 'mods',           vehicleProps(hash, plate),  true  },
         { 'plate',          plate,                      true  },
-        { 'garage',         'pillboxgarage',            false },
+        { 'garage',         defaultGarage(),            false }, -- qb-garages / jg / okok / qs
+        { 'last_garage',    defaultGarage(),            false },
         { 'fuel',           100,                        false },
         { 'engine',         1000.0,                     false },
         { 'body',           1000.0,                     false },
-        { 'state',          1,                          false },
+        { 'state',          1,                          false }, -- qb: 1 = garaged
+        { 'stored',         1,                          false }, -- some QB forks
+        { 'in_garage',      1,                          false }, -- cd_garage
         { 'parked_state',   'garage_not_defined',       false }, -- ZSX_Garages
         { 'disabled',       0,                          false }, -- ZSX_Garages
         { 'impounded_time', 0,                          false }, -- ZSX_Garages
@@ -293,6 +393,15 @@ local function refreshGarageCache(src)
     -- ZSX_Garages: exports.ZSX_Garages:RefreshVehiclesListForPlayer(source)
     if GetResourceState('ZSX_Garages') == 'started' then
         pcall(function() exports.ZSX_Garages:RefreshVehiclesListForPlayer(src) end)
+    end
+
+    -- jaksam's vehicles_keys mirrors the player's OWNED vehicles from the
+    -- DB into its own cache, so keys to a just-delivered car wouldn't work
+    -- until reconnect without this nudge.
+    for _, res in ipairs({ 'vehicles_keys', 'jaksam_vehicles_keys' }) do
+        if GetResourceState(res) == 'started' then
+            pcall(function() exports[res]:refreshPlayerOwnedVehicles(src, true) end)
+        end
     end
 end
 

@@ -36,7 +36,9 @@ function M.spawnPurchased(spawnName, plate)
 
     -- Hand keys via every supported keys script so the player can drive
     -- immediately after delivery.  No-op if Config.GiveVehicleKeys = false.
-    if VKEYS and VKEYS.give then VKEYS.give(plate, spawnName) end
+    -- 'purchase' = permanent/owned keys; the DB row was inserted before
+    -- this event fired, which DB-backed key scripts (t1ger, jaksam) need.
+    if VKEYS and VKEYS.give then VKEYS.give(plate, spawnName, veh, 'purchase') end
 
     TriggerServerEvent('nex_donatorsystem:server:vehicleSpawned', netId, plate)
     return true

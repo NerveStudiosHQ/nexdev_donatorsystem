@@ -43,9 +43,18 @@ way. Supported out of the box:
 - `wasabi_carlock` / `MrNewbVehicleKeys`
 - `qs-vehiclekeys`
 - `Renewed-Vehiclekeys`
-- `t1ger_keys`
+- `mk_vehiclekeys`
+- `t1ger_keys` (owned keys on purchase, temporary keys on test drives)
 - `mono_carkeys`
-- `jaksam_vehicles_keys` / `vehicles_keys`
+- jaksam's `vehicles_keys` (`'owned'` on purchase, `'temporary'` on test drives)
+- `F_RealCarKeysSystem`
+- `cd_garage` built-in key system
+
+Test-drive keys are temporary and revoked when the drive ends. Purchased
+vehicles land in any garage script reading `owned_vehicles` (ESX) /
+`player_vehicles` (QB / Qbox) — every routing column the table has
+(`parking`/`stored`, `garage`/`state`, `in_garage`, `parked_state`, …) is
+filled automatically, and `Config.VehicleGarage` picks the garage name.
 
 ---
 

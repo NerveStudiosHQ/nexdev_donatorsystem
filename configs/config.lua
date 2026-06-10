@@ -155,17 +155,34 @@ Config.GiveVehicleKeys = true
 -- when you have multiple keys scripts installed for some reason, or
 -- when you've replaced the export name in a fork).
 --   'auto'      - default; auto-detect everything that's running
---   'qbx'       - qbx_vehiclekeys (official Qbox)
+--   'qbx'       - qbx_vehiclekeys (official Qbox; server GiveKeys export)
 --   'qb'        - qb-vehiclekeys (default QBCore)
 --   'wasabi'    - wasabi_carlock
---   'mrnewb'    - MrNewbVehicleKeys
---   'qs'        - qs-vehiclekeys
+--   'mrnewb'    - MrNewbVehicleKeys (GiveKeysByPlate)
+--   'qs'        - qs-vehiclekeys (GiveKeys client export)
 --   'renewed'   - Renewed-Vehiclekeys
---   't1ger'     - t1ger_keys
+--   'mk'        - mk_vehiclekeys
+--   't1ger'     - t1ger_keys (owned keys on purchase, temp keys on test drive)
 --   'mono'      - mono_carkeys
---   'jaksam'    - jaksam_vehicles_keys / vehicles_keys
+--   'jaksam'    - vehicles_keys (server giveVehicleKeysToPlayerId export;
+--                 'owned' on purchase, 'temporary' on test drive)
+--   'frealcar'  - F_RealCarKeysSystem
+--   'cd'        - cd_garage built-in key system
 --   'none'      - skip every keys script (do it yourself)
+--
+-- Test drives hand out TEMPORARY keys where the script distinguishes and
+-- revoke them when the drive ends.  Purchases grant owned/permanent keys;
+-- the vehicle row is already in the DB by the time keys are issued, so
+-- DB-backed key scripts (t1ger, jaksam, F_Real) work out of the box.
 Config.VehicleKeysScript = 'auto'
+
+-- Garage name written into the vehicle row's routing columns
+-- (`parking` / `garage` / `last_garage`) when your garage script has
+-- them.  Must be a garage that exists in that script's config.
+-- ZSX_Garages ignores this (a fresh car is 'garage_not_defined' and
+-- shows in whatever garage the player opens first) and cd_garage routes
+-- by its own garage_id column default instead.
+Config.VehicleGarage = 'pillboxgarage'
 
 -- ============================================================
 -- Admin access

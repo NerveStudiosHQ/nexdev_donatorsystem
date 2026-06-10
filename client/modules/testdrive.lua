@@ -5,6 +5,7 @@ local VKEYS = Nex.VKeys
 
 M.active = false
 local activeVehicle = nil
+local activePlate   = nil
 local returnPos     = nil    -- vec3 of where the player was standing
 local returnHeading = 0.0
 
@@ -24,6 +25,9 @@ end
 function M.stop()
     if not M.active then return end
     M.active = false
+    -- Revoke the temp keys on systems that persist them past despawn.
+    if activePlate and VKEYS and VKEYS.release then VKEYS.release(activePlate) end
+    activePlate = nil
     if activeVehicle and DoesEntityExist(activeVehicle) then
         SetEntityAsMissionEntity(activeVehicle, true, true)
         DeleteVehicle(activeVehicle)
@@ -98,10 +102,13 @@ function M.start(spawnName)
     SetPedIntoVehicle(ped, veh, -1)
 
     -- Hand keys so common keys scripts let the player actually drive.
-    if VKEYS and VKEYS.give then VKEYS.give(plate, spawnName) end
+    -- 'testdrive' = temporary keys where the script distinguishes
+    -- (jaksam, t1ger); revoked again in M.stop via VKEYS.release.
+    if VKEYS and VKEYS.give then VKEYS.give(plate, spawnName, veh, 'testdrive') end
 
     M.active        = true
     activeVehicle   = veh
+    activePlate     = plate
 
     local duration = Config.TestDriveDuration or 60
     UI.notify(T('test_drive_started', duration), 'success')

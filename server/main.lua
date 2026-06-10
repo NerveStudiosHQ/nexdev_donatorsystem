@@ -61,6 +61,78 @@ RegisterNetEvent('nex_donatorsystem:server:vehicleSpawned', function(_, _)
 end)
 
 -- ============================================================
+-- Vehicle-keys server dispatcher
+-- ============================================================
+-- Some keys scripts only expose their give-keys API as a SERVER export
+-- (qbx_vehiclekeys, jaksam's vehicles_keys, MrNewbVehicleKeys fallback).
+-- client/modules/vkeys.lua hops those hand-offs over here.
+--
+-- Because any client can fire a net event, the plate is validated first:
+-- a test-drive grant must look like our TSTxxxxx temp plate, and a
+-- purchase grant must reference a vehicle row the caller actually owns
+-- (delivery.lua inserts the row before the spawn event reaches the
+-- client, so a real buyer always passes).
+local function plateBelongsTo(src, plate)
+    local kind = FW.kind()
+    if kind == 'none' then return true end   -- standalone: no table to check
+
+    if kind == 'esx' then
+        -- delivery.lua writes owner = citizenid OR license, so accept either.
+        local citizenid = FW.getCitizenId(src)
+        local license   = FW.getLicense(src)
+        local ok, hit = pcall(DB.scalar,
+            'SELECT 1 FROM owned_vehicles WHERE plate = ? AND owner IN (?, ?) LIMIT 1',
+            { plate, citizenid or '', license or '' })
+        return ok and hit ~= nil
+    end
+
+    local citizenid = FW.getCitizenId(src)
+    if not citizenid or citizenid == '' then return false end
+    local ok, hit = pcall(DB.scalar,
+        'SELECT 1 FROM player_vehicles WHERE plate = ? AND citizenid = ? LIMIT 1',
+        { plate, citizenid })
+    return ok and hit ~= nil
+end
+
+RegisterNetEvent('nex_donatorsystem:server:giveVehicleKeys', function(data)
+    local src = source
+    if type(data) ~= 'table' then return end
+
+    local plate = data.plate
+    if type(plate) ~= 'string' or plate == '' or #plate > 16 then return end
+    local kind = data.kind == 'testdrive' and 'testdrive' or 'purchase'
+
+    if kind == 'testdrive' then
+        if not plate:match('^TST%d%d%d%d%d$') then return end
+    elseif not plateBelongsTo(src, plate) then
+        return
+    end
+
+    local system = data.system
+    if system == 'jaksam' then
+        local res = GetResourceState('vehicles_keys') == 'started' and 'vehicles_keys'
+                 or GetResourceState('jaksam_vehicles_keys') == 'started' and 'jaksam_vehicles_keys'
+                 or nil
+        if res then
+            pcall(function()
+                exports[res]:giveVehicleKeysToPlayerId(
+                    src, plate, kind == 'testdrive' and 'temporary' or 'owned')
+            end)
+        end
+
+    elseif system == 'qbx' and GetResourceState('qbx_vehiclekeys') == 'started' then
+        local netId = tonumber(data.netId)
+        local veh = netId and NetworkGetEntityFromNetworkId(netId) or 0
+        if veh ~= 0 and DoesEntityExist(veh) then
+            pcall(function() exports.qbx_vehiclekeys:GiveKeys(src, veh) end)
+        end
+
+    elseif system == 'mrnewb' and GetResourceState('MrNewbVehicleKeys') == 'started' then
+        pcall(function() exports.MrNewbVehicleKeys:GiveKeysByPlate(src, plate) end)
+    end
+end)
+
+-- ============================================================
 -- Background workers
 -- ============================================================
 CreateThread(function()
