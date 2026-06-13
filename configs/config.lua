@@ -89,7 +89,7 @@ Config.CurrencyName = 'Coins'
 --   '#22d3ee'  - cyan        (electric / techy)
 --   '#f43f5e'  - rose        '#10b981' - emerald   '#3b82f6' - blue
 Config.Theme = {
-    AccentColor = '#ffffff',
+    AccentColor = '#8b5cf6',
 }
 
 -- ============================================================

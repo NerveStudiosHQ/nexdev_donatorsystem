@@ -96,7 +96,6 @@ export default function DealBanner({ onBuy, onSelectItem }) {
   if (!deal) {
     return (
       <div className="ox-card nex-edge-light relative overflow-hidden">
-        <div className="nex-glow" style={{ width: 320, height: 180, top: -90, left: 40, opacity: 0.10, zIndex: 0 }} />
         <div className="relative p-5 flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-ox bg-gradient-accent border border-white flex items-center justify-center shrink-0 shadow-glow-accent">
@@ -137,7 +136,6 @@ export default function DealBanner({ onBuy, onSelectItem }) {
           <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/30" />
         </>
       )}
-      <div className="nex-glow" style={{ width: 360, height: 220, top: -110, right: 60, opacity: 0.12, zIndex: 1 }} />
 
       <div className="relative z-10 p-6 flex flex-col lg:flex-row gap-6">
         <div className="flex-1 min-w-0">
