@@ -5,20 +5,12 @@ lua54 'yes'
 name 'nex_donatorsystem'
 author 'NEX Development | Donk & Wreckzy'
 description 'Tebex-integrated coin shop / donator system for FiveM (Qbox / qb-core / ESX).'
-version '1.0.6'
+version '1.0.7'
 
 shared_scripts {
     '@ox_lib/init.lua',
     'configs/config.lua',
-    'locales/_init.lua',
-    'locales/en.lua',
-    'locales/de.lua',
-    'locales/es.lua',
-    'locales/fr.lua',
-    'locales/it.lua',
-    'locales/nl.lua',
-    'locales/pl.lua',
-    'locales/pt.lua',
+    'shared/locale.lua',
 }
 
 client_scripts {
@@ -58,6 +50,7 @@ ui_page 'web/build/index.html'
 files {
     'web/build/index.html',
     'web/build/assets/**',
+    'locales/*.json',
 }
 
 escrow_ignore {
