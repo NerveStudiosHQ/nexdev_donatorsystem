@@ -5,7 +5,7 @@ lua54 'yes'
 name 'nex_donatorsystem'
 author 'NEX Development | Donk & Wreckzy'
 description 'Tebex-integrated coin shop / donator system for FiveM (Qbox / qb-core / ESX).'
-version '1.0.7'
+version '1.0.8'
 
 shared_scripts {
     '@ox_lib/init.lua',
