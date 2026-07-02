@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { FiGift, FiKey, FiUser, FiUsers, FiExternalLink, FiShoppingBag } from 'react-icons/fi';
 import { Modal, ModalFooter, Input, Button, Coin } from '../../ui/Primitives.jsx';
 import { useApp, useT, useNotify, useCurrency, useStoreUrl } from '../../../state/AppContext.jsx';
-import { sendToLua } from '../../../lib/nui';
+import { sendToLua, openExternalUrl } from '../../../lib/nui';
 
 export default function RedeemModal({ open, onClose }) {
   const { state } = useApp();
@@ -71,7 +71,7 @@ export default function RedeemModal({ open, onClose }) {
           <button
             onClick={() => setMode('self')}
             className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
-              mode === 'self' ? 'bg-gradient-accent text-accent-fg shadow-glow-accent' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+              mode === 'self' ? 'bg-gradient-accent text-accent-fg shadow-glow-accent-sm' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
             }`}
           >
             <FiUser className="w-4 h-4" />
@@ -80,7 +80,7 @@ export default function RedeemModal({ open, onClose }) {
           <button
             onClick={() => setMode('gift')}
             className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
-              mode === 'gift' ? 'bg-gradient-accent text-accent-fg shadow-glow-accent' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+              mode === 'gift' ? 'bg-gradient-accent text-accent-fg shadow-glow-accent-sm' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
             }`}
           >
             <FiUsers className="w-4 h-4" />
@@ -107,7 +107,13 @@ export default function RedeemModal({ open, onClose }) {
 
         {storeUrl && (
           <button
-            onClick={() => sendToLua('openStore')}
+            onClick={async () => {
+              // Lua just validates and returns the configured URL; the shop
+              // stays open — FiveM's confirmation overlay sits above the NUI.
+              const res = await sendToLua('openStore');
+              if (res && res.ok === false) return;
+              openExternalUrl((res && res.url) || storeUrl);
+            }}
             className="self-start inline-flex items-center gap-2 text-[12px] text-zinc-400 hover:text-white transition-colors"
           >
             <FiShoppingBag className="w-3.5 h-3.5" />

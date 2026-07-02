@@ -18,9 +18,11 @@ RegisterNUICallback('notify', function(data, cb)
     cb({ ok = true })
 end)
 
--- Player clicked the Tebex storefront button: copy the configured URL
--- to their clipboard so they can paste it into a browser (FiveM CEF
--- can't open external URLs directly).
+-- Player clicked the Tebex storefront button: hand the configured URL
+-- back to the JS side, which passes it to invokeNative('openUrl').
+-- FiveM's "open this website?" confirmation renders in the main UI
+-- frame above the NUI and takes input priority, so the shop stays
+-- open and focused the whole time.
 RegisterNUICallback('openStore', function(_, cb)
     local url = (Config and Config.StoreURL) or ''
     if url == '' then
@@ -28,9 +30,7 @@ RegisterNUICallback('openStore', function(_, cb)
         cb({ ok = false })
         return
     end
-    SetClipboard(url)
-    UI.notify('Store link copied! Paste it in your browser.', 'success')
-    cb({ ok = true })
+    cb({ ok = true, url = url })
 end)
 
 RegisterNUICallback('testDrive', function(data, cb)

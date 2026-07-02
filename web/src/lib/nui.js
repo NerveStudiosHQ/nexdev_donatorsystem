@@ -28,6 +28,18 @@ export async function sendToLua(action, payload = {}) {
   }
 }
 
+// Hand a URL to FiveM's built-in "open this website?" confirmation,
+// which launches the player's real browser — CEF can't navigate to
+// external sites itself. Falls back to window.open in browser dev.
+export function openExternalUrl(url) {
+  if (!url || typeof window === 'undefined') return;
+  if (typeof window.invokeNative === 'function') {
+    window.invokeNative('openUrl', url);
+  } else {
+    window.open(url, '_blank', 'noopener');
+  }
+}
+
 export function onMessage(handler) {
   const listener = (event) => handler(event.data || {});
   window.addEventListener('message', listener);

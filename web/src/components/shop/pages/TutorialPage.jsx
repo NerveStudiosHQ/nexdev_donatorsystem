@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { FiBookOpen, FiShoppingCart, FiGift, FiUsers, FiExternalLink } from 'react-icons/fi';
 import { useT, useStoreUrl } from '../../../state/AppContext.jsx';
-import { sendToLua } from '../../../lib/nui';
+import { sendToLua, openExternalUrl } from '../../../lib/nui';
 
 const STEPS = [
   {
@@ -49,7 +49,7 @@ export default function TutorialPage() {
   const Icon = step.icon;
 
   return (
-    <div className="flex flex-col gap-5 h-full overflow-hidden">
+    <div className="flex flex-col gap-5 h-full min-h-0">
       <div className="flex flex-col gap-1.5 shrink-0">
         <div className="flex items-center gap-2.5">
           <FiBookOpen className="w-5 h-5 text-white" />
@@ -63,7 +63,9 @@ export default function TutorialPage() {
       </div>
 
       <div className="flex items-stretch gap-5 flex-1 w-full min-h-0">
-        <nav className="flex flex-col w-[250px] gap-2 shrink-0 overflow-y-auto scrollbar-hide">
+        {/* Fixed 3-step rail — no scroll container, it was clipping the
+            active step's glow at the rail edges. */}
+        <nav className="flex flex-col w-[250px] gap-2 shrink-0">
           {STEPS.map((s) => {
             const isActive = s.id === active;
             return (
@@ -99,7 +101,13 @@ export default function TutorialPage() {
 
           {step.showStoreBtn && storeUrl && (
             <button
-              onClick={() => sendToLua('openStore')}
+              onClick={async () => {
+                // Lua just validates and returns the configured URL; the shop
+                // stays open — FiveM's confirmation overlay sits above the NUI.
+                const res = await sendToLua('openStore');
+                if (res && res.ok === false) return;
+                openExternalUrl((res && res.url) || storeUrl);
+              }}
               className="ox-btn-primary h-10 px-5 rounded-full text-[13px]"
             >
               <FiExternalLink className="w-3.5 h-3.5" />
