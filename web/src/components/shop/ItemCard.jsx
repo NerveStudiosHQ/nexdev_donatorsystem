@@ -34,7 +34,7 @@ export default function ItemCard({ item, onClick }) {
       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none bg-gradient-to-b from-white/[0.06] to-transparent" />
 
       {item.trending && (
-        <div className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-ox-sm bg-gradient-accent border border-white shadow-glow-accent">
+        <div className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-ox-sm bg-gradient-accent border border-white shadow-glow-accent-sm">
           <FiZap className="w-3 h-3 text-accent-fg" />
           <span className="text-[10px] font-bold uppercase tracking-wider text-accent-fg">Trending</span>
         </div>
@@ -76,7 +76,7 @@ export default function ItemCard({ item, onClick }) {
 
       <div className="relative px-4 py-3.5 border-t border-white/[0.06] bg-black/30 flex items-center justify-between gap-3">
         <div className="min-w-0 truncate"><Coin value={item.price} size="lg" /></div>
-        <div className="w-9 h-9 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 transition-all duration-200 group-hover:bg-gradient-accent group-hover:border-white group-hover:shadow-glow-accent group-hover:translate-x-0.5">
+        <div className="w-9 h-9 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 transition-all duration-200 group-hover:bg-gradient-accent group-hover:border-white group-hover:shadow-glow-accent-sm group-hover:translate-x-0.5">
           <FiArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-accent-fg transition-colors" />
         </div>
       </div>

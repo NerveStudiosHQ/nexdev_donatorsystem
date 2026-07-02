@@ -290,7 +290,7 @@ export function Tag({ children, onRemove, tone = 'default' }) {
 // ───────────────────────────────────────────────────────────
 export function StatCard({ icon: Icon, title, value, hint }) {
   return (
-    <div className="ox-card p-5 relative overflow-hidden">
+    <div className="ox-card p-5 relative">
       <div className="relative flex justify-between items-start mb-4">
         <h3 className="text-[14px] font-semibold text-zinc-300">{title}</h3>
         {Icon && (

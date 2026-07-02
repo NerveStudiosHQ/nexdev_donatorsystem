@@ -60,6 +60,10 @@ export default {
         card:         '0 1px 0 rgba(255,255,255,0.03), inset 0 1px 0 rgba(255,255,255,0.025)',
         'card-hover': '0 14px 30px -16px rgba(0,0,0,0.70), 0 0 0 1px rgb(var(--nex-accent-rgb,255 255 255) / 0.16), inset 0 1px 0 rgba(255,255,255,0.05)',
         'glow-accent':'0 0 28px -2px rgb(var(--nex-accent-rgb,255 255 255) / 0.30), 0 0 0 1px rgb(var(--nex-accent-rgb,255 255 255) / 0.22)',
+        // Tight glow for elements sitting near an overflow-hidden edge or
+        // inside a small padded container — the full glow-accent halo gets
+        // visibly cut off there.
+        'glow-accent-sm':'0 0 12px -3px rgb(var(--nex-accent-rgb,255 255 255) / 0.50), 0 0 0 1px rgb(var(--nex-accent-rgb,255 255 255) / 0.25)',
         'glow-danger':'0 0 32px -2px rgba(248,113,113,0.35)',
         'inset-light':'inset 0 1px 0 rgba(255,255,255,0.05)',
       },

@@ -47,7 +47,7 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
   }, [state.items, allTabs, activeCat, search]);
 
   return (
-    <div className="flex flex-col gap-6 h-full overflow-hidden">
+    <div className="flex flex-col gap-6 h-full min-h-0">
       <DealBanner
         onBuy={() => onSelectDeal(state.deals && state.deals[0])}
         onSelectItem={onSelectItem}
@@ -98,13 +98,17 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
         })}
       </div>
 
-      <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0">
+      {/* The scrollport is inflated by the panel's full 24px gutter
+          (-m-6 + p-6) so card hover glows, the -4px lift and the 3D tilt
+          all have room to render instead of getting a hard clip line.
+          Content position is unchanged — margin and padding cancel out. */}
+      <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0 -m-6 p-6">
         {filteredItems.length === 0 ? (
           <EmptyState icon={FiPackage} title="No items found" hint={search ? 'Try a different search term.' : 'This category is empty.'} />
         ) : (
           <motion.div
             layout
-            className="grid gap-4 p-1.5"
+            className="grid gap-4"
             style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}
           >
             {filteredItems.map((item) => (

@@ -40,7 +40,10 @@ export default function ShopShell() {
           onOpenAdmin={() => setAdminOpen(true)}
         />
 
-        <div className="flex-1 w-full relative overflow-hidden min-h-0">
+        {/* No overflow-hidden here: pills/search sit flush against this box,
+            so clipping it cuts their glows. The panel's own overflow-hidden
+            (24px of padding away) is the real boundary. */}
+        <div className="flex-1 w-full relative min-h-0">
           <AnimatePresence mode="wait">
             <motion.div
               key={page}

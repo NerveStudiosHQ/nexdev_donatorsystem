@@ -110,7 +110,9 @@ export default function DealBanner({ onBuy, onSelectItem }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 overflow-x-auto overflow-y-hidden p-1.5 -m-1.5 scrollbar-hide">
+          {/* 12px inflation so the cards' hover scale + drop shadow don't
+              get clipped by the rail's scroll box. */}
+          <div className="flex items-center gap-3 overflow-x-auto overflow-y-hidden p-3 -m-3 scrollbar-hide">
             {trendingItems.map((item) => (
               <TrendingItemCard key={item.id} item={item} onSelect={onSelectItem} />
             ))}
