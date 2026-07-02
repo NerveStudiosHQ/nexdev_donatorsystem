@@ -2,6 +2,7 @@
 // Horizontal nav strip mirroring the reference HTML layout:
 //   [Logo] [Home] [Tutorial] [Redeem]      [Admin] PlayerName/Coins [Avatar●]
 
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FiHome, FiBookOpen, FiGift, FiShield, FiLogOut } from 'react-icons/fi';
 import { useApp, useT } from '../../state/AppContext.jsx';
@@ -34,6 +35,10 @@ function Pill({ active, icon: Icon, onClick, children }) {
 export default function TopBar({ current, onSwitch, onOpenRedeem, onOpenAdmin }) {
   const { state } = useApp();
   const t = useT();
+
+  // Fall back to the initial letter if the Discord CDN image 404s.
+  const [avatarOk, setAvatarOk] = useState(true);
+  useEffect(() => setAvatarOk(true), [state.playerAvatar]);
 
   return (
     <header className="flex items-center justify-between w-full shrink-0">
@@ -76,8 +81,18 @@ export default function TopBar({ current, onSwitch, onOpenRedeem, onOpenAdmin })
         </div>
 
         <div className="relative">
-          <div className="w-[50px] h-[50px] rounded-full bg-white/[0.06] border border-white/20 flex items-center justify-center text-white font-bold uppercase text-[18px] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_18px_-6px_rgb(var(--nex-accent-rgb)/0.5)]">
-            {(state.playerName || 'P').slice(0, 1)}
+          <div className="w-[50px] h-[50px] rounded-full bg-white/[0.06] border border-white/20 flex items-center justify-center overflow-hidden text-white font-bold uppercase text-[18px] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_18px_-6px_rgb(var(--nex-accent-rgb)/0.5)]">
+            {state.playerAvatar && avatarOk ? (
+              <img
+                src={state.playerAvatar}
+                alt=""
+                className="w-full h-full object-cover"
+                draggable={false}
+                onError={() => setAvatarOk(false)}
+              />
+            ) : (
+              (state.playerName || 'P').slice(0, 1)
+            )}
           </div>
           <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-white border-2 border-[#09090b] shadow-[0_0_8px_rgb(var(--nex-accent-rgb)/0.7)]" />
         </div>

@@ -7,6 +7,7 @@ local TBX   = Nex.Tebex
 local DEL   = Nex.Delivery
 local WH    = Nex.Webhook
 local DB    = Nex.DB
+local AVA   = Nex.Avatar
 
 local function tr(k, ...) return T and T(k, ...) or k end
 
@@ -25,13 +26,22 @@ end
 lib.callback.register('nex_donatorsystem:server:getShopData', function(src)
     if not SEC.checkRate(src, 'getShopData') then return {} end
     local identifier = FW.getIdentifier(src)
+
+    -- Discord avatar comes from an HTTP proxy, so await it the same way
+    -- redeemCode awaits Tebex.  Cached per discord id after the first
+    -- open, so this is normally instant.
+    local p = promise.new()
+    AVA.get(src, function(url) p:resolve(url) end)
+    local avatar = Citizen.Await(p)
+
     return {
         items        = CACHE.items,
         categories   = CACHE.categories,
         deals        = CACHE.deals,
         coins        = COINS.get(identifier),
-        playerName   = FW.getPlayerName(src),
-        playerAvatar = '',
+        -- FiveM account name, not the framework character name.
+        playerName   = GetPlayerName(src) or 'Player',
+        playerAvatar = avatar or '',
         isAdmin      = SEC.isAdmin(src),
     }
 end)

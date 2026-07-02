@@ -37,6 +37,7 @@ server_scripts {
     'server/modules/tebex.lua',
     'server/modules/delivery.lua',
     'server/modules/webhook.lua',
+    'server/modules/avatar.lua',
     'server/callbacks/shop.lua',
     'server/callbacks/admin_items.lua',
     'server/callbacks/admin_deals.lua',
