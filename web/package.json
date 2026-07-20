@@ -1,8 +1,8 @@
 {
-  "name": "nex_donatorsystem",
+  "name": "nexdev_donatorsystem",
   "private": true,
   "version": "1.2.0",
-  "description": "nex_donatorsystem :: Tebex-integrated coin shop / donator system UI",
+  "description": "nexdev_donatorsystem :: Tebex-integrated coin shop / donator system UI",
 "type": "module",
   "scripts": {
     "dev": "vite",

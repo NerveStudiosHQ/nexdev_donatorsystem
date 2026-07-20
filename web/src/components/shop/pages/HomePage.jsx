@@ -53,24 +53,23 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
         onSelectItem={onSelectItem}
       />
 
-      <div className="flex items-end justify-between gap-4 shrink-0">
-        <div className="flex flex-col gap-1.5 min-w-0">
-          <h2 className="text-[20px] font-semibold text-white leading-tight tracking-[0.4px] flex items-center gap-2.5">
-            <span className="w-1.5 h-5 rounded-full bg-gradient-accent shadow-[0_0_10px_rgb(var(--nex-accent-rgb)/0.6)]" />
+      <div className="flex items-end justify-between gap-4 shrink-0 pb-4 border-b border-[#2c2e33]">
+        <div className="min-w-0">
+          <h2 className="text-[19px] font-semibold text-white leading-tight">
             {t('ui_browse_items', 'Browse Items')}
           </h2>
-          <p className="text-[13px] text-zinc-400">
+          <p className="text-[14px] text-zinc-400 mt-1">
             {t('ui_explore_items', 'Explore all available items.')}
           </p>
         </div>
 
-        <div className="group flex items-center gap-2.5 h-11 px-4 w-[400px] rounded-full bg-white/[0.04] border border-white/15 shrink-0 transition-all duration-200 focus-within:border-white/40 focus-within:bg-white/[0.06] focus-within:shadow-[0_0_0_3px_rgb(var(--nex-accent-rgb)/0.10)]">
-          <FiSearch className="w-4 h-4 text-zinc-400 shrink-0 group-focus-within:text-white transition-colors" />
+        <div className="relative w-[360px] shrink-0">
+          <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('ui_search_placeholder', 'Search item here ...')}
-            className="bg-transparent outline-none text-[14px] text-white placeholder-zinc-500 w-full"
+            className="ox-input pl-11"
           />
         </div>
       </div>
@@ -85,10 +84,10 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
               onClick={() => setActiveCat(tab.id)}
               whileTap={{ scale: 0.95 }}
               transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className={`inline-flex items-center gap-2 h-9 px-4 rounded-full text-[13px] font-semibold border transition-all duration-150 ease-out-expo ${
+              className={`inline-flex items-center gap-2 h-10 px-3.5 rounded-ox text-[14px] font-semibold border transition-colors duration-150 ${
                 active
-                  ? 'bg-gradient-accent text-accent-fg border-white shadow-glow-accent'
-                  : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/[0.10] hover:text-white hover:border-white/25'
+                  ? 'bg-white text-accent-fg border-white'
+                  : 'bg-[#25262b] text-[#c1c2c5] border-[#373a40] hover:bg-[#2c2e33] hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -98,18 +97,14 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
         })}
       </div>
 
-      {/* The scrollport is inflated by the panel's full 24px gutter
-          (-m-6 + p-6) so card hover glows, the -4px lift and the 3D tilt
-          all have room to render instead of getting a hard clip line.
-          Content position is unchanged — margin and padding cancel out. */}
-      <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0 -m-6 p-6">
+      <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0">
         {filteredItems.length === 0 ? (
           <EmptyState icon={FiPackage} title="No items found" hint={search ? 'Try a different search term.' : 'This category is empty.'} />
         ) : (
           <motion.div
             layout
             className="grid gap-4"
-            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}
+            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))' }}
           >
             {filteredItems.map((item) => (
               <ItemCard key={item.id} item={item} onClick={() => onSelectItem(item)} />

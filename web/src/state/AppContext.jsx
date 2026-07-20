@@ -6,6 +6,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { onMessage, sendToLua } from '../lib/nui';
 import { applyAccent } from '../utils/theme';
+import { pushEscapeLayer, popEscapeLayer } from '../lib/escape.js';
 
 const AppContext = createContext(null);
 
@@ -119,18 +120,17 @@ export function AppProvider({ children }) {
       }
     });
 
-    // ESC closes the shop
-    const onKey = (e) => {
-      if (e.key === 'Escape') sendToLua('close');
-    };
-    window.addEventListener('keydown', onKey);
+    // ESC closes the shop — registered on the shared escape stack so any
+    // dialog above it closes first, one layer per press.
+    const escRef = { current: () => sendToLua('close') };
+    pushEscapeLayer(escRef);
 
     // Tell Lua the UI is ready (idempotent on Lua side)
     sendToLua('uiReady', {});
 
     return () => {
       off();
-      window.removeEventListener('keydown', onKey);
+      popEscapeLayer(escRef);
     };
   }, [update, pushToast]);
 

@@ -1,9 +1,8 @@
 //
-// Horizontal nav strip mirroring the reference HTML layout:
-//   [Logo] [Home] [Tutorial] [Redeem]      [Admin] PlayerName/Coins [Avatar●]
+// Command bar mirroring the crafting Creator panel:
+//   [Logo + title]  [segmented nav]  [Redeem] [Admin] [balance] [avatar] [X]
 
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { FiHome, FiBookOpen, FiGift, FiShield, FiLogOut } from 'react-icons/fi';
 import { useApp, useT } from '../../state/AppContext.jsx';
 import { sendToLua } from '../../lib/nui';
@@ -14,21 +13,48 @@ const PAGES = [
   { id: 'tutorial', icon: FiBookOpen, labelKey: 'ui_tutorial', fallback: 'Tutorial' },
 ];
 
-function Pill({ active, icon: Icon, onClick, children }) {
+/* Segmented navigation — the raised indicator slides between equal-width tabs
+   via a deterministic CSS transform, so it stays rock solid under the
+   resolution zoom (layout-measured animations jitter there). */
+function SegmentedNav({ current, onSwitch }) {
+  const t = useT();
+  const idx = Math.max(0, PAGES.findIndex((p) => p.id === current));
   return (
-    <motion.button
+    <nav className="relative flex h-12 rounded-ox bg-[#1a1b1e] border border-[#2c2e33] p-1">
+      <span
+        className="absolute top-1 bottom-1 left-1 rounded-[6px] bg-[#373a40] shadow-[0_1px_3px_rgba(0,0,0,0.35)] transition-transform duration-200 ease-out"
+        style={{ width: `calc((100% - 8px) / ${PAGES.length})`, transform: `translateX(${idx * 100}%)` }}
+      />
+      {PAGES.map((p) => {
+        const Icon = p.icon;
+        const active = current === p.id;
+        return (
+          <button
+            key={p.id}
+            onClick={() => onSwitch(p.id)}
+            className={`relative z-10 w-[130px] flex items-center justify-center gap-2 text-[14px] font-semibold rounded-[6px] leading-none transition-colors ${
+              active ? 'text-white' : 'text-[#909296] hover:text-[#c1c2c5]'
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            <span className="whitespace-nowrap">{t(p.labelKey, p.fallback)}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+/* Standard 36px toolbar button — solid surface, colour-only hover. */
+function BarButton({ icon: Icon, onClick, children }) {
+  return (
+    <button
       onClick={onClick}
-      whileTap={{ scale: 0.96 }}
-      transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-      className={`inline-flex items-center gap-2.5 h-11 px-4 rounded-full text-[14px] font-medium border transition-all duration-150 ease-out-expo ${
-        active
-          ? 'bg-gradient-accent text-accent-fg border-white shadow-glow-accent'
-          : 'bg-white/[0.04] text-ox-subtle border-white/10 hover:bg-white/[0.10] hover:border-white/25 hover:text-white'
-      }`}
+      className="inline-flex items-center gap-2 h-11 px-3.5 rounded-ox text-[14px] font-semibold border border-[#373a40] bg-[#25262b] text-[#c1c2c5] hover:bg-[#2c2e33] hover:text-white transition-colors"
     >
       {Icon && <Icon className="w-4 h-4" />}
       <span className="whitespace-nowrap">{children}</span>
-    </motion.button>
+    </button>
   );
 }
 
@@ -41,47 +67,42 @@ export default function TopBar({ current, onSwitch, onOpenRedeem, onOpenAdmin })
   useEffect(() => setAvatarOk(true), [state.playerAvatar]);
 
   return (
-    <header className="flex items-center justify-between w-full shrink-0">
-      <div className="flex items-center gap-2.5">
-        {state.logo && (
-          <img
-            src={state.logo}
-            alt=""
-            className="w-[50px] h-[50px] rounded-full object-cover -my-1.5 -ml-1.5 border border-white/10"
-            draggable={false}
-          />
-        )}
-
-        {PAGES.map((p) => (
-          <Pill
-            key={p.id}
-            active={current === p.id}
-            icon={p.icon}
-            onClick={() => onSwitch(p.id)}
-          >
-            {t(p.labelKey, p.fallback)}
-          </Pill>
-        ))}
-
-        <Pill icon={FiGift} onClick={onOpenRedeem}>
-          {t('ui_redeem', 'Redeem')}
-        </Pill>
+    <header className="flex items-center justify-between gap-4 w-full shrink-0">
+      {/* Brand */}
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-11 h-11 rounded-ox border border-[#373a40] bg-[#25262b] flex items-center justify-center overflow-hidden shrink-0">
+          {state.logo
+            ? <img src={state.logo} alt="" className="w-full h-full object-cover" draggable={false} />
+            : <FiGift className="w-5 h-5 text-white" />}
+        </div>
+        <div className="min-w-0">
+          <div className="text-[17px] font-bold text-white leading-tight whitespace-nowrap">
+            {t('ui_shop_title', 'Donator Shop')}
+          </div>
+          <div className="text-[13px] text-[#909296] whitespace-nowrap">
+            {t('ui_shop_subtitle', 'Support the server')}
+          </div>
+        </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <SegmentedNav current={current} onSwitch={onSwitch} />
+
+      {/* Actions + account */}
+      <div className="flex items-center gap-2.5 shrink-0">
+        <BarButton icon={FiGift} onClick={onOpenRedeem}>{t('ui_redeem', 'Redeem')}</BarButton>
         {state.isAdmin && (
-          <Pill icon={FiShield} onClick={onOpenAdmin}>
-            {t('ui_admin', 'Admin')}
-          </Pill>
+          <BarButton icon={FiShield} onClick={onOpenAdmin}>{t('ui_admin', 'Admin')}</BarButton>
         )}
 
-        <div className="flex flex-col items-end gap-1.5 leading-none">
-          <div className="text-[13px] font-semibold text-zinc-400 truncate max-w-[200px]">{state.playerName || 'Player'}</div>
-          <Coin value={state.coins} size="md" />
-        </div>
-
-        <div className="relative">
-          <div className="w-[50px] h-[50px] rounded-full bg-white/[0.06] border border-white/20 flex items-center justify-center overflow-hidden text-white font-bold uppercase text-[18px] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_18px_-6px_rgb(var(--nex-accent-rgb)/0.5)]">
+        {/* Account chip — single row, locked to the same 44px height as the
+            toolbar buttons so the whole cluster lines up. */}
+        <div className="flex items-center gap-2.5 h-11 pl-3.5 pr-1.5 rounded-ox border border-[#373a40] bg-[#25262b]">
+          <span className="text-[13px] font-semibold text-[#909296] leading-none truncate max-w-[150px]">
+            {state.playerName || 'Player'}
+          </span>
+          <span className="w-px h-5 bg-[#373a40] shrink-0" />
+          <Coin value={state.coins} size="sm" />
+          <div className="w-8 h-8 rounded-full bg-[#2c2e33] border border-[#5c5f66] flex items-center justify-center overflow-hidden text-white font-bold uppercase text-[14px] shrink-0">
             {state.playerAvatar && avatarOk ? (
               <img
                 src={state.playerAvatar}
@@ -94,13 +115,12 @@ export default function TopBar({ current, onSwitch, onOpenRedeem, onOpenAdmin })
               (state.playerName || 'P').slice(0, 1)
             )}
           </div>
-          <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-white border-2 border-[#09090b] shadow-[0_0_8px_rgb(var(--nex-accent-rgb)/0.7)]" />
         </div>
 
         <button
           onClick={() => sendToLua('close')}
           aria-label="Close"
-          className="ml-1 w-10 h-10 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.10] hover:border-white/20 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+          className="w-11 h-11 rounded-ox border border-[#373a40] bg-[#25262b] hover:bg-[#2c2e33] hover:border-[#5c5f66] flex items-center justify-center text-[#c1c2c5] hover:text-white transition-colors"
         >
           <FiLogOut className="w-4 h-4" />
         </button>

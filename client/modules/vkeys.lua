@@ -8,7 +8,7 @@ local function safeCall(fn)
     if not ok and Config and Config.Debug then
         local msg = tostring(err or '')
         if msg:find('No such export', 1, true) then return end
-        print(('^3[nex_donatorsystem][vkeys]^7 give skipped: %s'):format(msg))
+        print(('^3[nexdev_donatorsystem][vkeys]^7 give skipped: %s'):format(msg))
     end
 end
 
@@ -32,7 +32,7 @@ local function serverGive(system, plate, veh, kind)
     if veh and veh ~= 0 and DoesEntityExist(veh) then
         netId = NetworkGetNetworkIdFromEntity(veh)
     end
-    TriggerServerEvent('nex_donatorsystem:server:giveVehicleKeys', {
+    TriggerServerEvent('nexdev_donatorsystem:server:giveVehicleKeys', {
         system = system, plate = plate, netId = netId, kind = kind,
     })
 end
@@ -169,7 +169,7 @@ function M.give(plate, model, veh, kind)
         local fn = backends[choice]
         if not fn then
             if Config and Config.Debug then
-                print(('^3[nex_donatorsystem][vkeys]^7 unknown Config.VehicleKeysScript value %q'):format(tostring(choice)))
+                print(('^3[nexdev_donatorsystem][vkeys]^7 unknown Config.VehicleKeysScript value %q'):format(tostring(choice)))
             end
             return
         end

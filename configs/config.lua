@@ -250,4 +250,4 @@ Config.ItemImagePath = 'nui://ox_inventory/web/images/'
 -- Point this at the deep link to your currency category if you
 -- have one, e.g. 'https://store.example.com/category/coins'.
 -- Leave empty to hide the button entirely.
-Config.StoreURL = 'https://nexdevelopment.xyz'
+Config.StoreURL = 'https://nexdev.store'

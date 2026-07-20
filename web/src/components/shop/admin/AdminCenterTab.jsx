@@ -55,10 +55,10 @@ export default function AdminCenterTab() {
           ) : (
             <div className="flex flex-col gap-2 max-h-[320px] overflow-y-auto scrollbar-hide">
               {recent.map((tx, i) => (
-                <div key={i} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-ox-sm bg-white/[0.02] border border-white/[0.04]">
+                <div key={i} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-ox bg-[#25262b] border border-[#373a40]">
                   <div className="min-w-0 flex-1">
-                    <div className="text-[12px] text-white font-semibold truncate">{tx.itemId}</div>
-                    <div className="text-[11px] text-zinc-500 truncate mt-0.5">{(tx.identifier || '').substring(0, 22)}… · {timeAgo(tx.date)}</div>
+                    <div className="text-[13px] text-white font-semibold truncate">{tx.itemId}</div>
+                    <div className="text-[12px] text-zinc-500 truncate mt-0.5">{(tx.identifier || '').substring(0, 22)}… · {timeAgo(tx.date)}</div>
                   </div>
                   <Coin value={tx.price} size="sm" icon={coinIcon} />
                 </div>
@@ -78,10 +78,10 @@ export default function AdminCenterTab() {
           ) : (
             <div className="flex flex-col gap-2 max-h-[320px] overflow-y-auto scrollbar-hide">
               {top.map((item, i) => (
-                <div key={item.id} className="flex items-center gap-3 px-3 py-2.5 rounded-ox-sm bg-white/[0.02] border border-white/[0.04]">
-                  <div className="w-8 h-8 rounded-ox-sm bg-white/[0.08] border border-white/10 flex items-center justify-center text-[12px] font-bold text-white font-mono tabular-nums shrink-0">{i + 1}</div>
-                  <div className="text-[13px] font-semibold text-white truncate flex-1">{item.name}</div>
-                  <div className="text-[12px] font-mono font-semibold text-zinc-300 tabular-nums shrink-0">{item.sales} sales</div>
+                <div key={item.id} className="flex items-center gap-3 px-3 py-2.5 rounded-ox bg-[#25262b] border border-[#373a40]">
+                  <div className="w-9 h-9 rounded-ox-sm bg-[#2c2e33] border border-[#2c2e33] flex items-center justify-center text-[13px] font-bold text-white font-mono tabular-nums shrink-0">{i + 1}</div>
+                  <div className="text-[14px] font-semibold text-white truncate flex-1">{item.name}</div>
+                  <div className="text-[13px] font-mono font-semibold text-zinc-300 tabular-nums shrink-0">{item.sales} sales</div>
                 </div>
               ))}
             </div>

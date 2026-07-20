@@ -6,21 +6,28 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FiChevronDown, FiCheck, FiX } from 'react-icons/fi';
+import { useEscapeClose } from '../../lib/escape.js';
+import { useModalLayer } from '../../lib/layers.js';
+import { getUiScale, getUiPosScale, getUiZoom } from '../../lib/scale.js';
 
 // ───────────────────────────────────────────────────────────
 // Modal
 // ───────────────────────────────────────────────────────────
 export function Modal({ open, onClose, children, zIndex = 50, width = 540, closeOnBackdrop = true }) {
-  return (
+  useEscapeClose(open, () => onClose && onClose());
+  // Only the topmost dialog stays visible — anything stacked beneath fades
+  // out entirely and returns when the layer above closes.
+  const { isTop } = useModalLayer(open);
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          animate={{ opacity: isTop ? 1 : 0 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="absolute inset-0 bg-black/75 flex items-center justify-center"
-          style={{ zIndex }}
+          className="fixed inset-0 bg-black/75 flex items-center justify-center"
+          style={{ zIndex, pointerEvents: isTop ? 'auto' : 'none' }}
           onMouseDown={(e) => closeOnBackdrop && e.target === e.currentTarget && onClose && onClose()}
         >
           {/* Soft accent halo focusing the eye on the dialog */}
@@ -33,29 +40,30 @@ export function Modal({ open, onClose, children, zIndex = 50, width = 540, close
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="ox-panel nex-edge-light max-h-[90%] overflow-visible flex flex-col"
+            className="ox-panel max-h-[calc(90vh/var(--ui-scale))] overflow-visible flex flex-col"
             style={{ width }}
           >
             {children}
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
 
 export function ModalHeader({ icon: Icon, title, subtitle, right }) {
   return (
-    <div className="px-5 pt-5 pb-4 flex items-start justify-between gap-3">
+    <div className="px-5 py-4 flex items-start justify-between gap-3 border-b border-[#2c2e33] bg-[#141517] rounded-t-[12px] shrink-0">
       <div className="flex items-center gap-3 min-w-0">
         {Icon && (
-          <div className="w-11 h-11 rounded-ox bg-white/[0.08] border border-white/20 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_20px_-6px_rgb(var(--nex-accent-rgb)/0.5)]">
+          <div className="w-12 h-12 rounded-ox bg-[#25262b] border border-[#373a40] flex items-center justify-center shrink-0">
             <Icon className="w-5 h-5 text-white" />
           </div>
         )}
         <div className="min-w-0">
-          <h3 className="text-[17px] font-bold text-white leading-tight truncate">{title}</h3>
-          {subtitle && <p className="text-[12px] text-zinc-400 mt-1 font-medium">{subtitle}</p>}
+          <h3 className="text-[19px] font-bold text-white leading-tight truncate">{title}</h3>
+          {subtitle && <p className="text-[13px] text-zinc-400 mt-1 font-medium">{subtitle}</p>}
         </div>
       </div>
       {right}
@@ -65,10 +73,9 @@ export function ModalHeader({ icon: Icon, title, subtitle, right }) {
 
 export function ModalFooter({ children }) {
   return (
-    <>
-      <div className="ox-divider" />
-      <div className="px-5 py-4 flex justify-end gap-2.5">{children}</div>
-    </>
+    <div className="px-5 py-3.5 flex justify-end gap-2.5 border-t border-[#2c2e33] bg-[#141517] rounded-b-[12px] shrink-0">
+      {children}
+    </div>
   );
 }
 
@@ -122,7 +129,7 @@ export function Toggle({ value, onChange, label }) {
         aria-checked={value}
         onClick={() => onChange && onChange(!value)}
         className={`relative inline-flex items-center shrink-0 w-[46px] h-[26px] rounded-full cursor-pointer transition-colors duration-200 ${
-          value ? 'bg-white shadow-[inset_0_1px_2px_rgba(0,0,0,0.15)]' : 'bg-[#1a1a1d] border border-white/[0.10] hover:bg-[#222226]'
+          value ? 'bg-white' : 'bg-[#25262b] border border-[#373a40] hover:bg-[#2c2e33]'
         }`}
       >
         <motion.span
@@ -146,7 +153,7 @@ export function Toggle({ value, onChange, label }) {
           )}
         </motion.span>
       </button>
-      {label && <span className="text-[13px] text-zinc-300 font-medium">{label}</span>}
+      {label && <span className="text-[14px] text-zinc-300 font-medium">{label}</span>}
     </label>
   );
 }
@@ -162,22 +169,38 @@ export function Dropdown({ value, options, onChange, placeholder, fullWidth = tr
   const menuRef = useRef(null);
   const selected = options.find((o) => o.value === value) || null;
 
+  useEscapeClose(open, () => setOpen(false));
+
   const computePosition = () => {
     if (!triggerRef.current) return;
+    const scale = getUiScale();
+    const posScale = getUiPosScale();
+    // Viewport size converted into the same coordinate space rects are
+    // reported in — keeps flip/clamp math exact under every zoom scheme.
+    const vwRect = (window.innerWidth * scale) / getUiZoom();
+    const vhRect = (window.innerHeight * scale) / getUiZoom();
     const rect = triggerRef.current.getBoundingClientRect();
-    const gap = 6;
-    const maxMenuHeight = 256;
-    const spaceBelow = window.innerHeight - rect.bottom - gap;
+    const gap = 6 * scale;
+    const maxMenuHeight = 256 * scale;
+    const spaceBelow = vhRect - rect.bottom - gap;
     const spaceAbove = rect.top - gap;
-    const upward = spaceBelow < 160 && spaceAbove > spaceBelow;
+    const upward = spaceBelow < 160 * scale && spaceAbove > spaceBelow;
     setOpenUpward(upward);
-    const style = { position: 'fixed', left: Math.max(8, rect.left), width: rect.width, zIndex: 9999 };
+    // At least as wide as the trigger, grows to fit the longest option.
+    const style = {
+      position: 'fixed',
+      left: Math.max(8 * scale, rect.left) / posScale,
+      minWidth: rect.width / scale,
+      width: 'max-content',
+      maxWidth: (vwRect - Math.max(8 * scale, rect.left) - 8 * scale) / scale,
+      zIndex: 9999,
+    };
     if (upward) {
-      style.bottom = window.innerHeight - rect.top + gap;
-      style.maxHeight = Math.min(maxMenuHeight, spaceAbove);
+      style.bottom = (vhRect - rect.top + gap) / posScale;
+      style.maxHeight = Math.min(maxMenuHeight, spaceAbove) / scale;
     } else {
-      style.top = rect.bottom + gap;
-      style.maxHeight = Math.min(maxMenuHeight, spaceBelow);
+      style.top = (rect.bottom + gap) / posScale;
+      style.maxHeight = Math.min(maxMenuHeight, spaceBelow) / scale;
     }
     setMenuStyle(style);
   };
@@ -237,20 +260,20 @@ export function Dropdown({ value, options, onChange, placeholder, fullWidth = tr
                 exit={{ opacity: 0, y: openUpward ? 4 : -4, scale: 0.98 }}
                 transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
                 style={menuStyle}
-                className="overflow-y-auto bg-[#141416] border border-white/10 rounded-ox shadow-2xl"
+                className="overflow-y-auto bg-[#25262b] border border-[#373a40] rounded-ox shadow-2xl"
               >
                 {options.map((opt) => (
                   <button
                     type="button"
                     key={opt.value}
                     onClick={() => { onChange && onChange(opt.value); setOpen(false); }}
-                    className={`w-full flex items-center gap-2 px-3.5 py-2.5 text-[14px] font-medium text-left transition-colors ${
-                      opt.value === value ? 'bg-white/[0.08] text-white' : 'text-zinc-300 hover:bg-white/[0.05] hover:text-white'
+                    className={`w-full flex items-center gap-2 px-3.5 py-2.5 text-[15px] font-medium text-left transition-colors ${
+                      opt.value === value ? 'bg-[#2c2e33] text-white' : 'text-zinc-300 hover:bg-[#2c2e33] hover:text-white'
                     }`}
                   >
-                    {opt.value === value ? <FiCheck className="w-4 h-4" /> : <span className="w-4" />}
-                    {opt.icon && <opt.icon className="w-4 h-4" />}
-                    <span>{opt.label}</span>
+                    {opt.value === value ? <FiCheck className="w-4 h-4 shrink-0" /> : <span className="w-4 shrink-0" />}
+                    {opt.icon && <opt.icon className="w-4 h-4 shrink-0" />}
+                    <span className="whitespace-nowrap">{opt.label}</span>
                   </button>
                 ))}
               </motion.div>
@@ -268,13 +291,13 @@ export function Dropdown({ value, options, onChange, placeholder, fullWidth = tr
 // ───────────────────────────────────────────────────────────
 export function Tag({ children, onRemove, tone = 'default' }) {
   const tones = {
-    default: 'bg-white/[0.08] border-white/10 text-white',
-    accent:  'bg-white/15 border-white/25 text-white',
-    danger:  'bg-red-500/15 border-red-500/35 text-red-200',
-    warn:    'bg-white/15 border-white/30 text-white',
+    default: 'bg-[#2c2e33] border-[#373a40] text-[#c1c2c5]',
+    accent:  'bg-[#373a40] border-[#5c5f66] text-white',
+    danger:  'bg-[#2b1d1f] border-[#4a2a2d] text-red-300',
+    warn:    'bg-[#373a40] border-[#5c5f66] text-white',
   };
   return (
-    <span className={`inline-flex items-center gap-1.5 border rounded-ox-sm px-2.5 py-1 text-[12px] font-semibold ${tones[tone] || tones.default}`}>
+    <span className={`inline-flex items-center gap-1.5 border rounded-ox-sm px-2.5 py-1 text-[13px] font-semibold ${tones[tone] || tones.default}`}>
       {children}
       {onRemove && (
         <button type="button" onClick={onRemove} className="text-zinc-400 hover:text-white">
@@ -292,15 +315,15 @@ export function StatCard({ icon: Icon, title, value, hint }) {
   return (
     <div className="ox-card p-5 relative">
       <div className="relative flex justify-between items-start mb-4">
-        <h3 className="text-[14px] font-semibold text-zinc-300">{title}</h3>
+        <h3 className="text-[15px] font-semibold text-zinc-300">{title}</h3>
         {Icon && (
-          <div className="w-9 h-9 rounded-ox bg-gradient-accent border border-white flex items-center justify-center shadow-glow-accent">
+          <div className="w-10 h-10 rounded-ox bg-white border border-white flex items-center justify-center">
             <Icon className="w-4 h-4 text-accent-fg" />
           </div>
         )}
       </div>
-      <div className="relative text-[34px] font-bold font-mono text-white tabular-nums leading-none">{value}</div>
-      {hint && <div className="relative text-[13px] text-zinc-500 mt-2">{hint}</div>}
+      <div className="relative text-[36px] font-bold font-mono text-white tabular-nums leading-none">{value}</div>
+      {hint && <div className="relative text-[14px] text-zinc-500 mt-2">{hint}</div>}
     </div>
   );
 }
@@ -311,8 +334,8 @@ export function StatCard({ icon: Icon, title, value, hint }) {
 export function SectionTitle({ children, right }) {
   return (
     <div className="mb-3 flex items-center justify-between">
-      <div className="text-[14px] font-semibold text-zinc-300 flex items-center gap-2">
-        <span className="w-1 h-3.5 rounded-full bg-gradient-accent shadow-[0_0_8px_rgb(var(--nex-accent-rgb)/0.5)]" />
+      <div className="text-[15px] font-semibold text-zinc-300 flex items-center gap-2">
+        <span className="w-1 h-3.5 rounded-full bg-[#5c5f66]" />
         {children}
       </div>
       {right}
@@ -327,12 +350,12 @@ export function EmptyState({ icon: Icon, title, hint }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
       {Icon && (
-        <div className="w-12 h-12 rounded-ox bg-white/[0.04] border border-white/10 flex items-center justify-center mb-3">
+        <div className="w-12 h-12 rounded-ox bg-[#25262b] border border-[#373a40] flex items-center justify-center mb-3">
           <Icon className="w-5 h-5 text-zinc-400" />
         </div>
       )}
-      <div className="text-[14px] font-semibold text-zinc-300">{title}</div>
-      {hint && <div className="text-[12px] text-zinc-500 mt-1">{hint}</div>}
+      <div className="text-[15px] font-semibold text-zinc-300">{title}</div>
+      {hint && <div className="text-[13px] text-zinc-500 mt-1">{hint}</div>}
     </div>
   );
 }
@@ -348,11 +371,11 @@ const DEFAULT_COIN_SVG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/
 
 export function Coin({ value, size = 'md', tone = 'accent', icon }) {
   const sizes = {
-    sm: { icon: 'w-5 h-5',  text: 'text-[14px]', gap: 'gap-1.5' },
-    md: { icon: 'w-6 h-6',  text: 'text-[17px]', gap: 'gap-2' },
-    lg: { icon: 'w-7 h-7',  text: 'text-[22px]', gap: 'gap-2' },
-    xl: { icon: 'w-10 h-10', text: 'text-[32px]', gap: 'gap-2.5' },
-  }[size] || { icon: 'w-6 h-6', text: 'text-[17px]', gap: 'gap-2' };
+    sm: { icon: 'w-[18px] h-[18px]', text: 'text-[15px]', gap: 'gap-1.5' },
+    md: { icon: 'w-6 h-6',  text: 'text-[19px]', gap: 'gap-2' },
+    lg: { icon: 'w-7 h-7',  text: 'text-[24px]', gap: 'gap-2' },
+    xl: { icon: 'w-11 h-11', text: 'text-[34px]', gap: 'gap-2.5' },
+  }[size] || { icon: 'w-6 h-6', text: 'text-[19px]', gap: 'gap-2' };
 
   const tones = {
     accent: 'text-white',
@@ -364,7 +387,7 @@ export function Coin({ value, size = 'md', tone = 'accent', icon }) {
   const iconUrl = icon || configuredIcon || DEFAULT_COIN_SVG;
 
   return (
-    <span className={`inline-flex items-center ${sizes.gap} font-mono font-bold tabular-nums`}>
+    <span className={`inline-flex items-center ${sizes.gap} font-mono font-bold tabular-nums leading-none`}>
       <img src={iconUrl} className={`${sizes.icon} object-contain shrink-0`} alt="" onError={(e) => { e.target.src = DEFAULT_COIN_SVG; }} />
       <span className={`${sizes.text} ${tones[tone] || tones.accent}`}>{formatted}</span>
     </span>

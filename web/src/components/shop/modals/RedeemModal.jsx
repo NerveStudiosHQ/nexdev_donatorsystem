@@ -48,30 +48,32 @@ export default function RedeemModal({ open, onClose }) {
 
   return (
     <Modal open={open} onClose={onClose} width={560}>
-      <div className="px-6 pt-6 pb-5 flex items-start justify-between gap-4">
+      <div className="px-6 py-4 flex items-start justify-between gap-4 border-b border-[#2c2e33] bg-[#141517] rounded-t-[12px] shrink-0">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-ox bg-white/[0.06] border border-white/15 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-ox bg-[#25262b] border border-[#373a40] flex items-center justify-center shrink-0">
             <FiGift className="w-5 h-5 text-white" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-[18px] font-bold text-white leading-tight">{t('ui_redeem_settings', 'Redeem Settings')}</h3>
-            <p className="text-[12px] text-zinc-400 mt-1.5">{t('ui_redeem_desc', 'Enter your Tebex order number to redeem {currency}.')}</p>
+            <h3 className="text-[19px] font-bold text-white leading-tight">{t('ui_redeem_settings', 'Redeem Settings')}</h3>
+            <p className="text-[13px] text-zinc-400 mt-1 font-medium">{t('ui_redeem_desc', 'Enter your Tebex order number to redeem {currency}.')}</p>
           </div>
         </div>
-        <div className="px-3 py-2 rounded-ox-sm bg-white/[0.06] border border-white/10 shrink-0">
-          <div className="text-[9px] uppercase tracking-[0.15em] text-zinc-500 font-semibold mb-0.5">Balance</div>
+        <div className="px-3 py-2 rounded-ox bg-[#25262b] border border-[#373a40] shrink-0">
+          <div className="text-[12px] uppercase tracking-wider text-[#909296] font-semibold mb-0.5">Balance</div>
           <Coin value={state.coins} size="sm" />
         </div>
       </div>
 
-      <div className="ox-divider" />
-
       <div className="px-6 py-5 flex flex-col gap-5">
-        <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-black/30 border border-white/[0.06] rounded-ox">
+        <div className="relative grid grid-cols-2 p-1 bg-[#1a1b1e] border border-[#2c2e33] rounded-ox">
+          <span
+            className="absolute top-1 bottom-1 left-1 rounded-[6px] bg-white transition-transform duration-200 ease-out"
+            style={{ width: 'calc((100% - 8px) / 2)', transform: `translateX(${mode === 'gift' ? 100 : 0}%)` }}
+          />
           <button
             onClick={() => setMode('self')}
-            className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
-              mode === 'self' ? 'bg-gradient-accent text-accent-fg shadow-glow-accent-sm' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+            className={`relative z-10 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[6px] text-[14px] font-semibold leading-none transition-colors ${
+              mode === 'self' ? 'text-accent-fg' : 'text-[#909296] hover:text-white'
             }`}
           >
             <FiUser className="w-4 h-4" />
@@ -79,8 +81,8 @@ export default function RedeemModal({ open, onClose }) {
           </button>
           <button
             onClick={() => setMode('gift')}
-            className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-ox-sm text-[13px] font-semibold transition-colors ${
-              mode === 'gift' ? 'bg-gradient-accent text-accent-fg shadow-glow-accent-sm' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+            className={`relative z-10 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[6px] text-[14px] font-semibold leading-none transition-colors ${
+              mode === 'gift' ? 'text-accent-fg' : 'text-[#909296] hover:text-white'
             }`}
           >
             <FiUsers className="w-4 h-4" />
@@ -114,7 +116,7 @@ export default function RedeemModal({ open, onClose }) {
               if (res && res.ok === false) return;
               openExternalUrl((res && res.url) || storeUrl);
             }}
-            className="self-start inline-flex items-center gap-2 text-[12px] text-zinc-400 hover:text-white transition-colors"
+            className="self-start inline-flex items-center gap-2 text-[13px] text-zinc-400 hover:text-white transition-colors"
           >
             <FiShoppingBag className="w-3.5 h-3.5" />
             <span>Need more {currency}?</span>

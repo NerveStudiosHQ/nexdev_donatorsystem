@@ -1,6 +1,9 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
+import { useEscapeClose } from '../../../lib/escape.js';
+import { useModalLayer } from '../../../lib/layers.js';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FiGrid, FiTool, FiUsers, FiX, FiShield } from 'react-icons/fi';
 import AdminCenterTab   from './AdminCenterTab.jsx';
 import CreatorCenterTab from './CreatorCenterTab.jsx';
@@ -15,7 +18,10 @@ const TABS = [
 export default function AdminPanel({ open, onClose }) {
   const [tab, setTab] = useState('admin');
 
-  return (
+  useEscapeClose(open, onClose);
+  const { isTop } = useModalLayer(open);
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -23,7 +29,8 @@ export default function AdminPanel({ open, onClose }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="absolute inset-0 bg-black/70 flex items-center justify-center z-40"
+          className="fixed inset-0 bg-black/70 flex items-center justify-center z-40"
+          style={{ opacity: isTop ? 1 : 0, pointerEvents: isTop ? 'auto' : 'none' }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
@@ -33,43 +40,52 @@ export default function AdminPanel({ open, onClose }) {
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="ox-panel w-[1240px] h-[800px] flex flex-col overflow-hidden shadow-2xl"
           >
-            <div className="px-6 py-5 flex items-center justify-between border-b border-white/10 shrink-0">
+            <div className="px-6 py-4 flex items-center justify-between border-b border-[#2c2e33] bg-[#141517] rounded-t-[12px] shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-ox bg-white/[0.08] border border-white/20 flex items-center justify-center">
-                  <FiShield className="w-5 h-5 text-white" />
+                <div className="w-11 h-11 rounded-ox bg-white border border-white flex items-center justify-center">
+                  <FiShield className="w-5 h-5 text-accent-fg" />
                 </div>
                 <div>
-                  <h2 className="text-[20px] font-bold text-white leading-tight">Admin Panel</h2>
-                  <p className="text-[13px] text-zinc-400 mt-0.5">Manage packages, players, and theme</p>
+                  <h2 className="text-[19px] font-bold text-white leading-tight">Admin Panel</h2>
+                  <p className="text-[13px] text-zinc-400 mt-1 font-medium">Manage packages, players, and theme</p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="w-9 h-9 rounded-ox border border-white/10 bg-white/[0.04] hover:bg-white/[0.1] hover:border-white/20 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                className="w-11 h-11 rounded-ox border border-[#2c2e33] bg-[#25262b] hover:bg-[#2c2e33] hover:border-[#5c5f66] flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
               >
                 <FiX className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="px-6 py-4 flex items-center gap-2 border-b border-white/[0.06] shrink-0">
-              {TABS.map((T) => {
-                const Icon = T.icon;
-                const active = tab === T.id;
-                return (
-                  <button
-                    key={T.id}
-                    onClick={() => setTab(T.id)}
-                    className={`inline-flex items-center gap-2 h-9 px-4 rounded-ox-sm text-[13px] font-semibold border transition-colors ${
-                      active
-                        ? 'bg-gradient-accent text-accent-fg border-white shadow-glow-accent'
-                        : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/[0.08] hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    {T.label}
-                  </button>
-                );
-              })}
+            <div className="px-6 py-4 border-b border-[#2c2e33] shrink-0">
+              {/* Segmented tabs — indicator slides via a deterministic CSS
+                  transform so it stays still under the resolution zoom. */}
+              <div className="relative flex h-12 rounded-ox bg-[#1a1b1e] border border-[#2c2e33] p-1">
+                <span
+                  className="absolute top-1 bottom-1 left-1 rounded-[6px] bg-white transition-transform duration-200 ease-out"
+                  style={{
+                    width: `calc((100% - 8px) / ${TABS.length})`,
+                    transform: `translateX(${Math.max(0, TABS.findIndex((x) => x.id === tab)) * 100}%)`,
+                  }}
+                />
+                {TABS.map((T) => {
+                  const Icon = T.icon;
+                  const active = tab === T.id;
+                  return (
+                    <button
+                      key={T.id}
+                      onClick={() => setTab(T.id)}
+                      className={`relative z-10 flex-1 flex items-center justify-center gap-2 px-3.5 rounded-[6px] text-[14px] font-semibold leading-none transition-colors ${
+                        active ? 'text-accent-fg' : 'text-[#909296] hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      {T.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="flex-1 overflow-y-auto scrollbar-hide">
@@ -90,6 +106,7 @@ export default function AdminPanel({ open, onClose }) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

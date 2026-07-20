@@ -71,19 +71,18 @@ export default function DealModal({ open, onClose }) {
 
   return (
     <Modal open={open} onClose={onClose} width={920}>
-      <div className="px-5 pt-5 pb-3 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-ox bg-white/[0.08] border border-white/20 flex items-center justify-center">
+      <div className="px-5 py-4 flex items-center gap-3 border-b border-[#2c2e33] bg-[#141517] rounded-t-[12px] shrink-0">
+        <div className="w-11 h-11 rounded-ox bg-[#2c2e33] border border-[#5c5f66] flex items-center justify-center">
           <FiZap className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h3 className="text-[16px] font-bold text-white">Create Special Deal</h3>
-          <p className="text-[12px] text-zinc-400">Bundle up to 10 items at a discounted price</p>
+          <h3 className="text-[19px] font-bold text-white leading-tight">Create Special Deal</h3>
+          <p className="text-[13px] text-zinc-400 mt-1 font-medium">Bundle up to 10 items at a discounted price</p>
         </div>
       </div>
-      <div className="ox-divider" />
 
-      <div className="grid grid-cols-2 gap-0 max-h-[60vh]">
-        <div className="px-5 py-4 flex flex-col gap-4 border-r border-white/[0.06] overflow-y-auto scrollbar-hide">
+      <div className="grid grid-cols-2 gap-0 max-h-[calc(60vh/var(--ui-scale))]">
+        <div className="px-5 py-4 flex flex-col gap-4 border-r border-[#2c2e33] overflow-y-auto scrollbar-hide">
           <Input label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <Textarea label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <div className="grid grid-cols-2 gap-4">
@@ -97,13 +96,13 @@ export default function DealModal({ open, onClose }) {
           <div className="flex items-center justify-between mb-3">
             <label className="ox-label !mb-0">Select Items ({selectedIds.length}/10)</label>
           </div>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-ox-sm bg-black/30 border border-white/[0.06] mb-3">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-ox-sm bg-[#141517] border border-[#2c2e33] mb-3">
             <FiSearch className="w-3.5 h-3.5 text-zinc-400" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search items..."
-              className="bg-transparent outline-none text-[13px] text-white placeholder-zinc-500 w-full"
+              className="bg-transparent outline-none text-[14px] text-white placeholder-zinc-500 w-full"
             />
           </div>
           <div className="flex-1 overflow-y-auto scrollbar-hide flex flex-col gap-1">
@@ -114,14 +113,14 @@ export default function DealModal({ open, onClose }) {
                   key={i.id}
                   onClick={() => toggle(i.id)}
                   className={`flex items-center gap-2.5 px-2.5 py-2 rounded-ox-sm border transition-colors text-left ${
-                    sel ? 'bg-white/[0.10] border-white/25' : 'bg-white/[0.02] border-white/[0.06] hover:bg-white/[0.05]'
+                    sel ? 'bg-[#2c2e33] border-[#5c5f66]' : 'bg-[#25262b] border-[#2c2e33] hover:bg-[#2c2e33]'
                   }`}
                 >
-                  <div className={`w-5 h-5 rounded-ox-sm flex items-center justify-center transition-colors ${sel ? 'bg-white' : 'bg-black/40 border border-white/15'}`}>
+                  <div className={`w-5 h-5 rounded-ox-sm flex items-center justify-center transition-colors ${sel ? 'bg-white' : 'bg-[#141517] border border-[#373a40]'}`}>
                     {sel && <FiCheck className="w-3 h-3 text-accent-fg" />}
                   </div>
-                  <img src={resolveItemImage(i, itemImagePath)} alt="" className="w-7 h-7 object-contain bg-black/30 rounded-ox-sm" onError={(e) => { e.target.src = PLACEHOLDER; }} />
-                  <span className="text-[13px] font-semibold text-white truncate flex-1">{i.name}</span>
+                  <img src={resolveItemImage(i, itemImagePath)} alt="" className="w-7 h-7 object-contain bg-[#141517] rounded-ox-sm" onError={(e) => { e.target.src = PLACEHOLDER; }} />
+                  <span className="text-[14px] font-semibold text-white truncate flex-1">{i.name}</span>
                 </button>
               );
             })}

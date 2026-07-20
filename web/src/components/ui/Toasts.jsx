@@ -7,7 +7,7 @@ const TONE = {
   success: { icon: FiCheckCircle, border: 'border-emerald-500/35', glow: 'shadow-[0_8px_30px_-10px_rgba(16,185,129,0.45)]', tint: 'text-emerald-300' },
   error:   { icon: FiXCircle,     border: 'border-red-500/35',     glow: 'shadow-[0_8px_30px_-10px_rgba(239,68,68,0.45)]',  tint: 'text-red-300' },
   warn:    { icon: FiAlertTriangle, border: 'border-amber-500/35', glow: 'shadow-[0_8px_30px_-10px_rgba(245,158,11,0.45)]', tint: 'text-amber-300' },
-  inform:  { icon: FiInfo,        border: 'border-white/15',       glow: 'shadow-[0_8px_30px_-10px_rgba(0,0,0,0.6)]',       tint: 'text-zinc-200' },
+  inform:  { icon: FiInfo,        border: 'border-[#373a40]',       glow: 'shadow-[0_8px_30px_-10px_rgba(0,0,0,0.6)]',       tint: 'text-zinc-200' },
 };
 
 export default function Toasts() {
@@ -29,7 +29,7 @@ export default function Toasts() {
               className={`ox-panel pointer-events-auto px-4 py-3 flex items-start gap-3 ${tone.border} ${tone.glow}`}
             >
               <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${tone.tint}`} />
-              <div className="text-[13px] text-zinc-100 font-medium leading-snug">{t.message}</div>
+              <div className="text-[14px] text-zinc-100 font-medium leading-snug">{t.message}</div>
             </motion.div>
           );
         })}

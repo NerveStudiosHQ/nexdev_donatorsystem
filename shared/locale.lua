@@ -1,4 +1,4 @@
--- nex_donatorsystem :: shared/locale.lua
+-- nexdev_donatorsystem :: shared/locale.lua
 --
 -- Loads the JSON locale tables and exposes the global T() translation helper
 -- used across the client, server, and (via buildLocale) the NUI.
@@ -19,10 +19,10 @@ do
             if ok and type(data) == 'table' then
                 Locales[lang] = data
             else
-                print(('[nex_donatorsystem] Failed to parse locale file: %s.json'):format(lang))
+                print(('[nexdev_donatorsystem] Failed to parse locale file: %s.json'):format(lang))
             end
         else
-            print(('[nex_donatorsystem] Missing locale file: %s.json'):format(lang))
+            print(('[nexdev_donatorsystem] Missing locale file: %s.json'):format(lang))
         end
     end
 end

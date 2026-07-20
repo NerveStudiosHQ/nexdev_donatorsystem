@@ -1,20 +1,20 @@
 ============================================================
-  nex_donatorsystem - Installation Guide
+  nexdev_donatorsystem - Installation Guide
 ============================================================
 
-1. Drop the `nex_donatorsystem` folder into your resources directory
-   (e.g. resources/[assets]/nex_donatorsystem).
+1. Drop the `nexdev_donatorsystem` folder into your resources directory
+   (e.g. resources/[assets]/nexdev_donatorsystem).
 
 2. Run `INSTALL/SQL/install.sql` against your server database.
    This creates the following tables:
-     - nex_donatorsystem
-     - nex_donatorsystem_items
-     - nex_donatorsystem_categories
-     - nex_donatorsystem_purchases
-     - nex_donatorsystem_deals
-     - nex_donatorsystem_codes
-     - nex_donatorsystem_redeems
-     - nex_donatorsystem_settings
+     - nexdev_donatorsystem
+     - nexdev_donatorsystem_items
+     - nexdev_donatorsystem_categories
+     - nexdev_donatorsystem_purchases
+     - nexdev_donatorsystem_deals
+     - nexdev_donatorsystem_codes
+     - nexdev_donatorsystem_redeems
+     - nexdev_donatorsystem_settings
 
 3. Edit `configs/config.lua`:
    - Set `Config.Locale`, `Config.Command`, `Config.Key`.
@@ -28,13 +28,13 @@
    - Replace the Discord webhook URLs with your own.
 
 5. Make sure these dependencies are running before
-   nex_donatorsystem starts:
+   nexdev_donatorsystem starts:
      - oxmysql
      - ox_lib
      - ox_inventory  (required for item/weapon delivery)
      - qbx_core OR qb-core
 
-6. Add `ensure nex_donatorsystem` to your server.cfg.
+6. Add `ensure nexdev_donatorsystem` to your server.cfg.
 
 7. In-game, run `/prettyshop` (or press F5 by default) to
    open the shop. Admins listed in Config.Admins will see the

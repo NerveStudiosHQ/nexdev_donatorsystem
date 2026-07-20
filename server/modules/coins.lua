@@ -3,19 +3,19 @@ local M  = Nex.module('Coins')
 local DB = Nex.DB
 
 local function ensureRow(identifier)
-    DB.update('INSERT IGNORE INTO nex_donatorsystem (identifier, coins) VALUES (?, 0)', { identifier })
+    DB.update('INSERT IGNORE INTO nexdev_donatorsystem (identifier, coins) VALUES (?, 0)', { identifier })
 end
 
 function M.get(identifier)
     ensureRow(identifier)
-    local row = DB.single('SELECT coins FROM nex_donatorsystem WHERE identifier = ?', { identifier })
+    local row = DB.single('SELECT coins FROM nexdev_donatorsystem WHERE identifier = ?', { identifier })
     return (row and row.coins) or 0
 end
 
 function M.set(identifier, amount)
     if amount < 0 then amount = 0 end
     ensureRow(identifier)
-    DB.update('UPDATE nex_donatorsystem SET coins = ? WHERE identifier = ?', { amount, identifier })
+    DB.update('UPDATE nexdev_donatorsystem SET coins = ? WHERE identifier = ?', { amount, identifier })
     return amount
 end
 
@@ -34,10 +34,10 @@ function M.tryDeduct(identifier, amount)
     if amount ~= math.floor(amount) then return nil end
     ensureRow(identifier)
     local affected = DB.update(
-        'UPDATE nex_donatorsystem SET coins = coins - ? WHERE identifier = ? AND coins >= ?',
+        'UPDATE nexdev_donatorsystem SET coins = coins - ? WHERE identifier = ? AND coins >= ?',
         { amount, identifier, amount }
     )
     if not affected or affected < 1 then return nil end
-    local row = DB.single('SELECT coins FROM nex_donatorsystem WHERE identifier = ?', { identifier })
+    local row = DB.single('SELECT coins FROM nexdev_donatorsystem WHERE identifier = ?', { identifier })
     return (row and row.coins) or 0
 end

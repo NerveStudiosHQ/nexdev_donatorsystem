@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Aurora }          from '../Aurora.jsx';
+import { useModalDepth } from '../../lib/layers.js';
 import TopBar             from './TopBar.jsx';
 import HomePage           from './pages/HomePage.jsx';
 import TutorialPage       from './pages/TutorialPage.jsx';
@@ -21,17 +21,19 @@ export default function ShopShell() {
   const [selectedDeal, setSelDeal]  = useState(null);
   const [adminOpen, setAdminOpen]   = useState(false);
   const [redeemOpen, setRedeemOpen] = useState(false);
+  // Only the topmost layer stays visible: while a dialog is open the shop
+  // panel steps aside completely and returns when it closes.
+  const modalDepth = useModalDepth();
 
   return (
     <>
-      <Aurora />
-
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
+        animate={{ opacity: modalDepth > 0 ? 0 : 1, scale: modalDepth > 0 ? 0.98 : 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97, y: 8 }}
         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-        className="nex-glass nex-edge-light relative z-10 w-[1608px] h-[908px] flex flex-col gap-6 p-6 rounded-[18px] overflow-hidden"
+        style={{ pointerEvents: modalDepth > 0 ? 'none' : 'auto' }}
+        className="nex-glass relative z-10 w-[1608px] h-[908px] flex flex-col gap-6 p-6 rounded-[12px] overflow-hidden"
       >
         <TopBar
           current={page}

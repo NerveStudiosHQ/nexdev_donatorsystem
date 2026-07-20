@@ -53,11 +53,11 @@ export default function TutorialPage() {
       <div className="flex flex-col gap-1.5 shrink-0">
         <div className="flex items-center gap-2.5">
           <FiBookOpen className="w-5 h-5 text-white" />
-          <h2 className="text-[20px] font-semibold text-white leading-tight tracking-[0.4px]">
+          <h2 className="text-[22px] font-semibold text-white leading-tight tracking-[0.4px]">
             {t('ui_tutorial', 'Tutorial')}
           </h2>
         </div>
-        <p className="text-[13px] text-zinc-400">
+        <p className="text-[14px] text-zinc-400">
           {t('ui_tutorial_desc', 'This section will show you all the required knowledge on how to use this system')}
         </p>
       </div>
@@ -72,10 +72,10 @@ export default function TutorialPage() {
               <button
                 key={s.id}
                 onClick={() => setActive(s.id)}
-                className={`flex items-center gap-3 px-4 h-12 rounded-full text-[14px] font-medium border transition-colors text-left ${
+                className={`flex items-center gap-3 px-4 h-12 rounded-full text-[15px] font-medium border transition-colors text-left ${
                   isActive
-                    ? 'bg-gradient-accent text-accent-fg border-white shadow-glow-accent'
-                    : 'bg-white/[0.04] text-white border-white/10 hover:bg-white/[0.10] hover:border-white/20'
+                    ? 'bg-white text-accent-fg border-white'
+                    : 'bg-[#25262b] text-white border-[#2c2e33] hover:bg-[#2c2e33] hover:border-[#5c5f66]'
                 }`}
               >
                 <s.icon className="w-4 h-4 shrink-0" />
@@ -85,17 +85,17 @@ export default function TutorialPage() {
           })}
         </nav>
 
-        <div className="flex-1 min-w-0 bg-white/[0.04] border border-white/10 rounded-[20px] p-6 overflow-y-auto scrollbar-hide">
+        <div className="flex-1 min-w-0 bg-[#25262b] border border-[#2c2e33] rounded-[20px] p-6 overflow-y-auto scrollbar-hide">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-ox bg-white/[0.06] border border-white/15 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-ox bg-[#25262b] border border-[#373a40] flex items-center justify-center shrink-0">
               <Icon className="w-5 h-5 text-white" />
             </div>
-            <h3 className="text-[18px] font-bold text-white leading-tight">
+            <h3 className="text-[19px] font-bold text-white leading-tight">
               {t(step.titleKey, step.titleFallback)}
             </h3>
           </div>
 
-          <p className="text-[14px] text-zinc-300 leading-relaxed mb-4">
+          <p className="text-[15px] text-zinc-300 leading-relaxed mb-4">
             {t(step.bodyKey, step.bodyFallback)}
           </p>
 
@@ -108,7 +108,7 @@ export default function TutorialPage() {
                 if (res && res.ok === false) return;
                 openExternalUrl((res && res.url) || storeUrl);
               }}
-              className="ox-btn-primary h-10 px-5 rounded-full text-[13px]"
+              className="ox-btn-primary h-11 px-5 rounded-full text-[14px]"
             >
               <FiExternalLink className="w-3.5 h-3.5" />
               Open Tebex Store

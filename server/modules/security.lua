@@ -60,10 +60,10 @@ local MAX_STRIKES = 5
 
 function M.flagAdminAbuse(src, callback)
     strikes[src] = (strikes[src] or 0) + 1
-    print(('^1[nex_donatorsystem][security]^7 src=%d hit admin callback `%s` without permission (strike %d/%d)')
+    print(('^1[nexdev_donatorsystem][security]^7 src=%d hit admin callback `%s` without permission (strike %d/%d)')
         :format(src, callback or '?', strikes[src], MAX_STRIKES))
     if strikes[src] >= MAX_STRIKES then
-        DropPlayer(src, 'Suspicious activity detected (nex_donatorsystem).')
+        DropPlayer(src, 'Suspicious activity detected (nexdev_donatorsystem).')
         strikes[src] = nil
     end
 end
@@ -126,7 +126,7 @@ end
 -- ============================================================
 function M.protectedCallback(name, opts, handler)
     opts = opts or {}
-    lib.callback.register('nex_donatorsystem:server:' .. name, function(src, payload)
+    lib.callback.register('nexdev_donatorsystem:server:' .. name, function(src, payload)
         if opts.admin and not M.requireAdmin(src, name) then
             return { success = false, message = (T and T('no_permission')) or 'No permission' }
         end

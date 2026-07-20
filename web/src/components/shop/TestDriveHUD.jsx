@@ -85,32 +85,32 @@ export default function TestDriveHUD() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: slot.enterY }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col gap-2 min-w-[260px] px-5 py-3.5 rounded-2xl bg-zinc-950/95 border border-white/15 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)]"
+            className="flex flex-col gap-2 min-w-[260px] px-5 py-3.5 rounded-2xl bg-zinc-950/95 border border-[#373a40] shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)]"
           >
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">
                 <motion.div
-                  className="w-8 h-8 rounded-full bg-white flex items-center justify-center"
+                  className="w-9 h-9 rounded-full bg-white flex items-center justify-center"
                   animate={lowTime ? { scale: [1, 1.08, 1] } : { scale: 1 }}
                   transition={lowTime ? { duration: 0.8, repeat: Infinity, ease: 'easeInOut' } : {}}
                 >
                   <FiPlay className="w-3.5 h-3.5 text-accent-fg ml-0.5" />
                 </motion.div>
                 <div className="flex flex-col leading-tight">
-                  <span className="text-[10px] uppercase tracking-[0.22em] text-zinc-400 font-bold">Test Drive</span>
+                  <span className="text-[11px] uppercase tracking-[0.22em] text-zinc-400 font-bold">Test Drive</span>
                   <span className="text-[10.5px] text-zinc-500 font-medium">Vehicle returns when timer ends</span>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <FiClock className={`w-3.5 h-3.5 ${lowTime ? 'text-red-400' : 'text-white'}`} />
-                <span className={`text-[20px] font-bold tabular-nums tracking-tight ${lowTime ? 'text-red-400' : 'text-white'}`}>
+                <span className={`text-[22px] font-bold tabular-nums tracking-tight ${lowTime ? 'text-red-400' : 'text-white'}`}>
                   {mm > 0 ? `${pad(mm)}:${pad(ss)}` : `${ss}s`}
                 </span>
               </div>
             </div>
 
-            <div className="h-[3px] rounded-full bg-white/10 overflow-hidden">
+            <div className="h-[3px] rounded-full bg-[#2c2e33] overflow-hidden">
               <motion.div
                 className={`h-full rounded-full ${lowTime ? 'bg-red-400' : 'bg-white'}`}
                 animate={{ width: `${pct}%` }}

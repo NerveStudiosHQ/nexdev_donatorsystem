@@ -131,7 +131,7 @@ end
 -- every DB error inside a bare pcall, so a schema mismatch looked
 -- identical to "nothing happened" from the admin's side.
 local function vehErr(stage, detail)
-    print(('^1[nex_donatorsystem][vehicle]^7 %s: %s'):format(stage, tostring(detail)))
+    print(('^1[nexdev_donatorsystem][vehicle]^7 %s: %s'):format(stage, tostring(detail)))
 end
 
 -- ============================================================
@@ -484,9 +484,9 @@ function M.deliver(src, item)
         -- Standalone is the one exception — there is no vehicle table, so
         -- spawning is the only way the player ever receives the car.
         if FW.kind() == 'none' then
-            TriggerClientEvent('nex_donatorsystem:client:spawnVehicle', src, item.spawnName, plate)
+            TriggerClientEvent('nexdev_donatorsystem:client:spawnVehicle', src, item.spawnName, plate)
         else
-            TriggerClientEvent('nex_donatorsystem:client:notify', src,
+            TriggerClientEvent('nexdev_donatorsystem:client:notify', src,
                 tr('vehicle_in_garage', plate), 'success')
         end
         return true

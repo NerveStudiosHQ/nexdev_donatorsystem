@@ -7,14 +7,14 @@ local DB = Nex.DB
 -- ============================================================
 local TABLES = {
     [[
-        CREATE TABLE IF NOT EXISTS `nex_donatorsystem` (
+        CREATE TABLE IF NOT EXISTS `nexdev_donatorsystem` (
             `identifier` VARCHAR(60) NOT NULL,
             `coins` INT NOT NULL DEFAULT 0,
             PRIMARY KEY (`identifier`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ]],
     [[
-        CREATE TABLE IF NOT EXISTS `nex_donatorsystem_items` (
+        CREATE TABLE IF NOT EXISTS `nexdev_donatorsystem_items` (
             `id` VARCHAR(50) NOT NULL,
             `name` VARCHAR(100) NOT NULL,
             `description` VARCHAR(255) DEFAULT '',
@@ -33,7 +33,7 @@ local TABLES = {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ]],
     [[
-        CREATE TABLE IF NOT EXISTS `nex_donatorsystem_categories` (
+        CREATE TABLE IF NOT EXISTS `nexdev_donatorsystem_categories` (
             `id` VARCHAR(50) NOT NULL,
             `name` VARCHAR(100) NOT NULL,
             `icon` VARCHAR(500) DEFAULT '',
@@ -43,7 +43,7 @@ local TABLES = {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ]],
     [[
-        CREATE TABLE IF NOT EXISTS `nex_donatorsystem_purchases` (
+        CREATE TABLE IF NOT EXISTS `nexdev_donatorsystem_purchases` (
             `id` INT AUTO_INCREMENT,
             `identifier` VARCHAR(60) NOT NULL,
             `item_id` VARCHAR(50) NOT NULL,
@@ -55,7 +55,7 @@ local TABLES = {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ]],
     [[
-        CREATE TABLE IF NOT EXISTS `nex_donatorsystem_deals` (
+        CREATE TABLE IF NOT EXISTS `nexdev_donatorsystem_deals` (
             `id` VARCHAR(50) NOT NULL,
             `name` VARCHAR(100) NOT NULL,
             `description` VARCHAR(255) DEFAULT '',
@@ -69,7 +69,7 @@ local TABLES = {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ]],
     [[
-        CREATE TABLE IF NOT EXISTS `nex_donatorsystem_redeems` (
+        CREATE TABLE IF NOT EXISTS `nexdev_donatorsystem_redeems` (
             `id` INT AUTO_INCREMENT,
             `identifier` VARCHAR(60) NOT NULL,
             `redeem_key` VARCHAR(100) NOT NULL UNIQUE,
@@ -106,7 +106,7 @@ local CATEGORY_SEEDS = {
 local function run(stmt)
     local ok, err = pcall(function() DB.update(stmt) end)
     if not ok then
-        print(('^1[nex_donatorsystem][schema]^7 statement failed: %s'):format(tostring(err)))
+        print(('^1[nexdev_donatorsystem][schema]^7 statement failed: %s'):format(tostring(err)))
     end
     return ok
 end
@@ -120,15 +120,15 @@ function M.ensureTables()
     for _, cat in ipairs(CATEGORY_SEEDS) do
         local ok = pcall(function()
             DB.insert(
-                'INSERT IGNORE INTO nex_donatorsystem_categories (id, name, icon, type) VALUES (?, ?, ?, ?)',
+                'INSERT IGNORE INTO nexdev_donatorsystem_categories (id, name, icon, type) VALUES (?, ?, ?, ?)',
                 { cat.id, cat.name, cat.icon, cat.type }
             )
         end)
         if not ok then
-            print(('^1[nex_donatorsystem][schema]^7 failed to seed category %s'):format(cat.id))
+            print(('^1[nexdev_donatorsystem][schema]^7 failed to seed category %s'):format(cat.id))
         end
     end
 
-    print(('^2[nex_donatorsystem][schema]^7 %d/%d tables verified, %d default categories seeded.')
+    print(('^2[nexdev_donatorsystem][schema]^7 %d/%d tables verified, %d default categories seeded.')
         :format(applied, #TABLES, #CATEGORY_SEEDS))
 end

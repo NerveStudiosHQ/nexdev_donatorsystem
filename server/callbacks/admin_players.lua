@@ -7,7 +7,7 @@ local WH    = Nex.Webhook
 
 local function tr(k, ...) return T and T(k, ...) or k end
 local function notify(src, msg, ntype)
-    TriggerClientEvent('nex_donatorsystem:client:notify', src, msg, ntype or 'inform')
+    TriggerClientEvent('nexdev_donatorsystem:client:notify', src, msg, ntype or 'inform')
 end
 
 -- ============================================================
@@ -15,15 +15,15 @@ end
 -- ============================================================
 SEC.protectedCallback('getAdminStats', { admin = true }, function()
     return {
-        totalPackages = DB.scalar('SELECT COUNT(*) FROM nex_donatorsystem_items') or 0,
-        totalSales    = DB.scalar('SELECT COUNT(*) FROM nex_donatorsystem_purchases') or 0,
-        coinsSpent24h = DB.scalar('SELECT COALESCE(SUM(price), 0) FROM nex_donatorsystem_purchases WHERE purchased_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)') or 0,
+        totalPackages = DB.scalar('SELECT COUNT(*) FROM nexdev_donatorsystem_items') or 0,
+        totalSales    = DB.scalar('SELECT COUNT(*) FROM nexdev_donatorsystem_purchases') or 0,
+        coinsSpent24h = DB.scalar('SELECT COALESCE(SUM(price), 0) FROM nexdev_donatorsystem_purchases WHERE purchased_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)') or 0,
         activePlayers = #GetPlayers(),
     }
 end)
 
 SEC.protectedCallback('getRecentTransactions', { admin = true }, function()
-    local rows = DB.query('SELECT identifier, item_id, price, purchased_at FROM nex_donatorsystem_purchases ORDER BY purchased_at DESC LIMIT 25')
+    local rows = DB.query('SELECT identifier, item_id, price, purchased_at FROM nexdev_donatorsystem_purchases ORDER BY purchased_at DESC LIMIT 25')
     local out = {}
     for _, r in ipairs(rows or {}) do
         out[#out + 1] = {
@@ -39,8 +39,8 @@ end)
 SEC.protectedCallback('getTopSelling', { admin = true }, function()
     local rows = DB.query([[
         SELECT p.item_id, COUNT(*) AS sales, COALESCE(i.name, p.item_id) AS name
-        FROM nex_donatorsystem_purchases p
-        LEFT JOIN nex_donatorsystem_items i ON i.id = p.item_id
+        FROM nexdev_donatorsystem_purchases p
+        LEFT JOIN nexdev_donatorsystem_items i ON i.id = p.item_id
         GROUP BY p.item_id
         ORDER BY sales DESC
         LIMIT 10
@@ -69,10 +69,10 @@ end)
 SEC.protectedCallback('getPurchaseHistory', { admin = true }, function()
     local rows = DB.query([[
         SELECT 'purchase' AS kind, identifier, item_id AS detail, price, purchased_at AS at
-        FROM nex_donatorsystem_purchases
+        FROM nexdev_donatorsystem_purchases
         UNION ALL
         SELECT 'redeem' AS kind, identifier, redeem_key AS detail, coins_added AS price, redeemed_at AS at
-        FROM nex_donatorsystem_redeems
+        FROM nexdev_donatorsystem_redeems
         ORDER BY at DESC
         LIMIT 50
     ]])
@@ -112,7 +112,7 @@ local function coinAction(src, data, mode)
 
     local currencyTxt = (Config and Config.CurrencyName) or 'Coins'
 
-    TriggerClientEvent('nex_donatorsystem:client:updateCoins', target, newBalance)
+    TriggerClientEvent('nexdev_donatorsystem:client:updateCoins', target, newBalance)
     if mode == 'set' then
         notify(target, tr('coins_set_to', newBalance), 'inform')
         WH.send('admin', '⚙️ ' .. currencyTxt .. ' Set',

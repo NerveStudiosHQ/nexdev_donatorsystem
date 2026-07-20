@@ -25,14 +25,14 @@ local function rowToItem(row)
 end
 
 function M.loadItems()
-    local rows = DB.query('SELECT * FROM nex_donatorsystem_items ORDER BY created_at DESC')
+    local rows = DB.query('SELECT * FROM nexdev_donatorsystem_items ORDER BY created_at DESC')
     local list = {}
     for _, r in ipairs(rows or {}) do list[#list + 1] = rowToItem(r) end
     M.items = list
 end
 
 function M.loadCategories()
-    local rows = DB.query('SELECT * FROM nex_donatorsystem_categories ORDER BY created_at ASC')
+    local rows = DB.query('SELECT * FROM nexdev_donatorsystem_categories ORDER BY created_at ASC')
     local list = {}
     for _, r in ipairs(rows or {}) do
         list[#list + 1] = {
@@ -62,11 +62,11 @@ function M.expandDealItems(itemIds)
 end
 
 function M.loadDeals()
-    DB.update('DELETE FROM nex_donatorsystem_deals WHERE expires_at <= NOW()')
+    DB.update('DELETE FROM nexdev_donatorsystem_deals WHERE expires_at <= NOW()')
     local rows = DB.query([[
         SELECT id, name, description, price, image, items,
                UNIX_TIMESTAMP(expires_at) AS expires_unix
-        FROM nex_donatorsystem_deals
+        FROM nexdev_donatorsystem_deals
         WHERE expires_at > NOW()
         ORDER BY created_at DESC
     ]])
@@ -86,13 +86,13 @@ function M.loadDeals()
 end
 
 function M.broadcastItems()
-    TriggerClientEvent('nex_donatorsystem:client:refreshItems', -1, M.items)
+    TriggerClientEvent('nexdev_donatorsystem:client:refreshItems', -1, M.items)
 end
 
 function M.broadcastCategories()
-    TriggerClientEvent('nex_donatorsystem:client:refreshCategories', -1, M.categories)
+    TriggerClientEvent('nexdev_donatorsystem:client:refreshCategories', -1, M.categories)
 end
 
 function M.broadcastDeals()
-    TriggerClientEvent('nex_donatorsystem:client:refreshDeals', -1, M.deals)
+    TriggerClientEvent('nexdev_donatorsystem:client:refreshDeals', -1, M.deals)
 end

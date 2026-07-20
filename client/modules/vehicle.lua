@@ -40,6 +40,6 @@ function M.spawnPurchased(spawnName, plate)
     -- this event fired, which DB-backed key scripts (t1ger, jaksam) need.
     if VKEYS and VKEYS.give then VKEYS.give(plate, spawnName, veh, 'purchase') end
 
-    TriggerServerEvent('nex_donatorsystem:server:vehicleSpawned', netId, plate)
+    TriggerServerEvent('nexdev_donatorsystem:server:vehicleSpawned', netId, plate)
     return true
 end

@@ -1,4 +1,4 @@
-# nex_donatorsystem
+# nexdev_donatorsystem
 
 A Tebex-integrated **donator shop** for FiveM (Qbox / qb-core / ESX). Your players buy currency packages from your Tebex store, redeem the order number in-game, and spend the currency on vehicles, items, weapons, and limited-time deal bundles. You manage the catalogue from a polished in-game admin panel — no SQL editing, no script changes.
 ---
@@ -60,18 +60,18 @@ filled automatically, and `Config.VehicleGarage` picks the garage name.
 
 ## Installation
 
-1. Drop the `nex_donatorsystem` folder into your resources tree, e.g.:
+1. Drop the `nexdev_donatorsystem` folder into your resources tree, e.g.:
    ```
-   resources/[assets]/nex_donatorsystem
+   resources/[assets]/nexdev_donatorsystem
    ```
 2. Add to your `server.cfg`:
    ```
-   ensure nex_donatorsystem
+   ensure nexdev_donatorsystem
    ```
 3. Start the server. The database tables will create themselves on first boot and you'll see this in the console:
    ```
-   [nex_donatorsystem][schema] 7/7 tables verified, 4 default categories seeded.
-   [nex_donatorsystem] Loaded 0 items, 4 categories, 0 deals.
+   [nexdev_donatorsystem][schema] 7/7 tables verified, 4 default categories seeded.
+   [nexdev_donatorsystem] Loaded 0 items, 4 categories, 0 deals.
    ```
 
 That's it. Now jump into the configuration.
@@ -120,7 +120,7 @@ The script reads the standard `sv_tebexSecret` convar that Tebex's official Five
 1. Sign in to **https://creator.tebex.io**
 2. **Game Servers** → click your server
 3. **Server Keys** → click **Reveal** on the active key
-4. Add this line to your `server.cfg` (above the `ensure nex_donatorsystem` line):
+4. Add this line to your `server.cfg` (above the `ensure nexdev_donatorsystem` line):
    ```
    sv_tebexSecret "paste-your-long-secret-here"
    ```
@@ -170,7 +170,7 @@ Set this to `0` if you want to be strict and require every package to be listed.
 In your server console:
 ```
 refresh
-restart nex_donatorsystem
+restart nexdev_donatorsystem
 ```
 
 Buy any listed package from your Tebex store, copy the `tbx-xxxxx-xxxxx` order ID from the confirmation email, open the shop (`F5`), go to **Redeem**, paste it, and the currency will land in your wallet.

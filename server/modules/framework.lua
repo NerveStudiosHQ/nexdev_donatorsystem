@@ -19,7 +19,7 @@ function M.kind()
     if cfg and cfg ~= 'auto' then
         detected = CONFIG_MAP[cfg]
         if not detected then
-            print(('^1[nex_donatorsystem][framework]^7 unknown Config.Framework value %q - falling back to auto'):format(tostring(cfg)))
+            print(('^1[nexdev_donatorsystem][framework]^7 unknown Config.Framework value %q - falling back to auto'):format(tostring(cfg)))
         else
             return detected
         end

@@ -84,7 +84,7 @@ end
 function M.open()
     if M.isOpen then return end
     M.isOpen = true
-    lib.callback('nex_donatorsystem:server:getShopData', false, function(data)
+    lib.callback('nexdev_donatorsystem:server:getShopData', false, function(data)
         if not data then
             M.isOpen = false
             return

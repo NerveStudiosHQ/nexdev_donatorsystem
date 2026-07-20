@@ -37,7 +37,7 @@ function M.stop()
     SendNUIMessage({ action = 'testDriveHUD', mode = 'hide' })
     -- Send the player back to the main routing bucket.  Fire-and-forget
     -- is fine here - they're already back at their original coords.
-    TriggerServerEvent('nex_donatorsystem:server:exitTestDriveBucket')
+    TriggerServerEvent('nexdev_donatorsystem:server:exitTestDriveBucket')
     UI.notify(T('test_drive_ended'), 'inform')
 end
 
@@ -76,9 +76,9 @@ function M.start(spawnName)
     -- the bucket of their creator at network registration time).  Awaits
     -- the server ack via ox_lib callback so we don't race the move.
     if lib and lib.callback and lib.callback.await then
-        lib.callback.await('nex_donatorsystem:server:enterTestDriveBucket', false)
+        lib.callback.await('nexdev_donatorsystem:server:enterTestDriveBucket', false)
     else
-        TriggerServerEvent('nex_donatorsystem:server:enterTestDriveBucket')
+        TriggerServerEvent('nexdev_donatorsystem:server:enterTestDriveBucket')
         Wait(150) -- best-effort delay when ox_lib callbacks unavailable
     end
 
@@ -91,7 +91,7 @@ function M.start(spawnName)
         returnPos = nil
         -- Spawn failed AFTER the bucket move - release it so the
         -- player isn't stranded in an empty private world.
-        TriggerServerEvent('nex_donatorsystem:server:exitTestDriveBucket')
+        TriggerServerEvent('nexdev_donatorsystem:server:exitTestDriveBucket')
         return
     end
 

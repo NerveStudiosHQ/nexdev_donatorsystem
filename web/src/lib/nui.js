@@ -3,7 +3,7 @@
 export function getResourceName() {
   return (typeof window !== 'undefined' && window.GetParentResourceName)
     ? window.GetParentResourceName()
-    : 'nex_donatorsystem';
+    : 'nexdev_donatorsystem';
 }
 
 export async function sendToLua(action, payload = {}) {

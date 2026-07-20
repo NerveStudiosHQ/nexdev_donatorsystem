@@ -7,7 +7,7 @@ function M.send(channel, title, description, fields)
     local color = (ServerConfig.WebhookColors and ServerConfig.WebhookColors[channel]) or 3447003
 
     PerformHttpRequest(url, function() end, 'POST', json.encode({
-        username   = ServerConfig.WebhookName or 'nex_donatorsystem',
+        username   = ServerConfig.WebhookName or 'nexdev_donatorsystem',
         avatar_url = ServerConfig.WebhookAvatar or '',
         embeds = {{
             title       = title,
@@ -15,7 +15,7 @@ function M.send(channel, title, description, fields)
             color       = color,
             fields      = fields or {},
             timestamp   = os.date('!%Y-%m-%dT%H:%M:%SZ'),
-            footer      = { text = ServerConfig.WebhookName or 'nex_donatorsystem' },
+            footer      = { text = ServerConfig.WebhookName or 'nexdev_donatorsystem' },
         }},
     }), { ['Content-Type'] = 'application/json' })
 end

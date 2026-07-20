@@ -39,24 +39,24 @@ export default function DealPurchaseModal({ open, deal, onClose }) {
 
   return (
     <Modal open={open} onClose={onClose} width={620}>
-      <div className="px-6 pt-6 pb-5 flex items-start justify-between gap-4">
+      <div className="px-6 py-4 flex items-start justify-between gap-4 border-b border-[#2c2e33] bg-[#141517] rounded-t-[12px] shrink-0">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-ox bg-white/[0.08] border border-white/20 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-ox bg-[#2c2e33] border border-[#5c5f66] flex items-center justify-center shrink-0">
             <FiZap className="w-5 h-5 text-white" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-[18px] font-bold text-white leading-tight">{t('ui_confirm_deal', 'Confirm Deal Purchase')}</h3>
-            <p className="text-[12px] text-zinc-400 mt-1.5 truncate">{deal.name}</p>
+            <h3 className="text-[19px] font-bold text-white leading-tight">{t('ui_confirm_deal', 'Confirm Deal Purchase')}</h3>
+            <p className="text-[13px] text-zinc-400 mt-1.5 truncate">{deal.name}</p>
           </div>
         </div>
-        <div className="px-3 py-2 rounded-ox-sm bg-white/[0.06] border border-white/10 shrink-0">
-          <div className="text-[9px] uppercase tracking-[0.15em] text-zinc-500 font-semibold mb-0.5">Balance</div>
+        <div className="px-3 py-2 rounded-ox bg-[#25262b] border border-[#373a40] shrink-0">
+          <div className="text-[12px] uppercase tracking-wider text-[#909296] font-semibold mb-0.5">Balance</div>
           <Coin value={state.coins} size="sm" icon={coinIcon} />
         </div>
       </div>
 
       {deal.image && (
-        <div className="relative h-[160px] bg-black/30 overflow-hidden border-y border-white/[0.06]">
+        <div className="relative h-[160px] bg-[#141517] overflow-hidden border-y border-[#2c2e33]">
           <div
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: `url('${deal.image}')`, filter: 'blur(12px) brightness(0.5)', transform: 'scale(1.15)' }}
@@ -67,25 +67,25 @@ export default function DealPurchaseModal({ open, deal, onClose }) {
       )}
 
       <div className="px-6 py-5 flex flex-col gap-4">
-        {deal.description && <p className="text-[13px] text-zinc-400 leading-relaxed">{deal.description}</p>}
+        {deal.description && <p className="text-[14px] text-zinc-400 leading-relaxed">{deal.description}</p>}
 
         <div className="flex items-center justify-between">
-          <div className="text-[10px] uppercase tracking-[0.15em] text-zinc-500 font-semibold">{t('ui_items_included', 'Items included:')}</div>
+          <div className="text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-semibold">{t('ui_items_included', 'Items included:')}</div>
           <Coin value={deal.price} size="lg" icon={coinIcon} />
         </div>
 
         <div className="flex flex-col gap-1.5 max-h-[220px] overflow-y-auto scrollbar-hide pr-1">
           {(deal.items || []).map((it) => (
-            <div key={it.id} className="flex items-center gap-3 px-3 py-2.5 rounded-ox-sm bg-white/[0.04] border border-white/[0.06]">
+            <div key={it.id} className="flex items-center gap-3 px-3 py-2.5 rounded-ox bg-[#25262b] border border-[#373a40]">
               <img
                 src={resolveItemImage(it, itemImagePath)}
                 alt=""
-                className="w-10 h-10 rounded-ox-sm object-contain bg-black/30 p-1 shrink-0"
+                className="w-11 h-11 rounded-ox-sm object-contain bg-[#141517] p-1 shrink-0"
                 onError={(e) => { e.target.src = PLACEHOLDER; }}
               />
               <div className="flex-1 min-w-0">
-                <div className="text-[13px] font-semibold text-white truncate">{it.name}</div>
-                <div className="text-[10px] uppercase tracking-[0.12em] text-zinc-500 font-semibold">{it.category}</div>
+                <div className="text-[14px] font-semibold text-white truncate">{it.name}</div>
+                <div className="text-[11px] uppercase tracking-[0.12em] text-zinc-500 font-semibold">{it.category}</div>
               </div>
             </div>
           ))}

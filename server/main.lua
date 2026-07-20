@@ -7,7 +7,7 @@ local DB    = Nex.DB
 
 local function tr(k, ...) return T and T(k, ...) or k end
 local function notify(src, msg, ntype)
-    TriggerClientEvent('nex_donatorsystem:client:notify', src, msg, ntype or 'inform')
+    TriggerClientEvent('nexdev_donatorsystem:client:notify', src, msg, ntype or 'inform')
 end
 
 -- ============================================================
@@ -28,7 +28,7 @@ RegisterCommand('givecoins', function(src, args)
         return
     end
     local newBalance = COINS.add(FW.getIdentifier(target), amount)
-    TriggerClientEvent('nex_donatorsystem:client:updateCoins', target, newBalance)
+    TriggerClientEvent('nexdev_donatorsystem:client:updateCoins', target, newBalance)
     notify(target, tr('received_coins', amount), 'success')
     if src ~= 0 then notify(src, tr('gave_coins', amount, target), 'success') end
 end, false)
@@ -48,7 +48,7 @@ RegisterCommand('setcoins', function(src, args)
         return
     end
     COINS.set(FW.getIdentifier(target), amount)
-    TriggerClientEvent('nex_donatorsystem:client:updateCoins', target, amount)
+    TriggerClientEvent('nexdev_donatorsystem:client:updateCoins', target, amount)
     notify(target, tr('coins_set_to', amount), 'inform')
     if src ~= 0 then notify(src, tr('set_coins_msg', target, amount), 'success') end
 end, false)
@@ -56,7 +56,7 @@ end, false)
 -- ============================================================
 -- Net events
 -- ============================================================
-RegisterNetEvent('nex_donatorsystem:server:vehicleSpawned', function(_, _)
+RegisterNetEvent('nexdev_donatorsystem:server:vehicleSpawned', function(_, _)
     -- Hook point for external systems (key/fuel/garage scripts).
 end)
 
@@ -94,7 +94,7 @@ local function plateBelongsTo(src, plate)
     return ok and hit ~= nil
 end
 
-RegisterNetEvent('nex_donatorsystem:server:giveVehicleKeys', function(data)
+RegisterNetEvent('nexdev_donatorsystem:server:giveVehicleKeys', function(data)
     local src = source
     if type(data) ~= 'table' then return end
 
@@ -157,7 +157,7 @@ CreateThread(function()
             secondsToReset = ((24 - now.hour) + resetHour) * 3600 - now.min * 60 - now.sec
         end
         Wait(math.max(60, secondsToReset) * 1000)
-        DB.update('DELETE FROM nex_donatorsystem_deals')
+        DB.update('DELETE FROM nexdev_donatorsystem_deals')
         CACHE.loadDeals()
         CACHE.broadcastDeals()
     end
@@ -176,6 +176,6 @@ CreateThread(function()
     CACHE.loadItems()
     CACHE.loadCategories()
     CACHE.loadDeals()
-    print(('^2[nex_donatorsystem]^7 Loaded %d items, %d categories, %d deals.'):format(
+    print(('^2[nexdev_donatorsystem]^7 Loaded %d items, %d categories, %d deals.'):format(
         #CACHE.items, #CACHE.categories, #CACHE.deals))
 end)

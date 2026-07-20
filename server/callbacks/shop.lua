@@ -12,18 +12,18 @@ local AVA   = Nex.Avatar
 local function tr(k, ...) return T and T(k, ...) or k end
 
 local function notify(src, msg, ntype)
-    TriggerClientEvent('nex_donatorsystem:client:notify', src, msg, ntype or 'inform')
+    TriggerClientEvent('nexdev_donatorsystem:client:notify', src, msg, ntype or 'inform')
 end
 
 local function logPurchase(identifier, itemId, price)
-    DB.insert('INSERT INTO nex_donatorsystem_purchases (identifier, item_id, price) VALUES (?, ?, ?)',
+    DB.insert('INSERT INTO nexdev_donatorsystem_purchases (identifier, item_id, price) VALUES (?, ?, ?)',
         { identifier, itemId, price })
 end
 
 -- ============================================================
 -- Shop data fetch
 -- ============================================================
-lib.callback.register('nex_donatorsystem:server:getShopData', function(src)
+lib.callback.register('nexdev_donatorsystem:server:getShopData', function(src)
     if not SEC.checkRate(src, 'getShopData') then return {} end
     local identifier = FW.getIdentifier(src)
 
@@ -46,7 +46,7 @@ lib.callback.register('nex_donatorsystem:server:getShopData', function(src)
     }
 end)
 
-lib.callback.register('nex_donatorsystem:server:getItem', function(src, itemId)
+lib.callback.register('nexdev_donatorsystem:server:getItem', function(src, itemId)
     if not SEC.checkRate(src, 'getItem') then return nil end
     if not SEC.isString(itemId, 64) then return nil end
     return CACHE.getItem(itemId)
@@ -81,12 +81,12 @@ SEC.protectedCallback('purchaseItem', {}, function(src, data)
     local ok, err = DEL.deliver(src, item)
     if not ok then
         COINS.add(identifier, item.price)
-        TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, COINS.get(identifier))
+        TriggerClientEvent('nexdev_donatorsystem:client:updateCoins', src, COINS.get(identifier))
         return { success = false, message = err or 'Delivery failed' }
     end
 
     logPurchase(identifier, item.id, item.price)
-    TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, newBalance)
+    TriggerClientEvent('nexdev_donatorsystem:client:updateCoins', src, newBalance)
 
     local shopName    = (Config and Config.ShopName)     or 'Donator Shop'
     local currencyTxt = (Config and Config.CurrencyName) or 'Coins'
@@ -134,13 +134,13 @@ SEC.protectedCallback('purchaseDeal', {}, function(src, data)
         local ok, err = DEL.deliver(src, item)
         if not ok then
             COINS.add(identifier, deal.price)
-            TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, COINS.get(identifier))
+            TriggerClientEvent('nexdev_donatorsystem:client:updateCoins', src, COINS.get(identifier))
             return { success = false, message = err or 'Delivery failed' }
         end
     end
 
     logPurchase(identifier, 'deal:' .. deal.id, deal.price)
-    TriggerClientEvent('nex_donatorsystem:client:updateCoins', src, newBalance)
+    TriggerClientEvent('nexdev_donatorsystem:client:updateCoins', src, newBalance)
 
     local names = {}
     for _, i in ipairs(deal.items) do names[#names + 1] = i.name end
@@ -167,7 +167,7 @@ SEC.protectedCallback('redeemCode', {}, function(src, data)
     -- Cheap pre-check so we don't waste a Tebex HTTP round-trip on an
     -- obviously already-redeemed key.  The actual race-safe claim happens
     -- after the Tebex fetch via the UNIQUE constraint.
-    local existing = DB.single('SELECT id FROM nex_donatorsystem_redeems WHERE redeem_key = ?', { redeemKey })
+    local existing = DB.single('SELECT id FROM nexdev_donatorsystem_redeems WHERE redeem_key = ?', { redeemKey })
     if existing then return { success = false, message = tr('order_already_redeemed') } end
 
     local p = promise.new()
@@ -213,7 +213,7 @@ SEC.protectedCallback('redeemCode', {}, function(src, data)
     -- Only credit coins after a successful claim.
     local claimOk = pcall(function()
         DB.insert(
-            'INSERT INTO nex_donatorsystem_redeems (identifier, redeem_key, coins_added) VALUES (?, ?, ?)',
+            'INSERT INTO nexdev_donatorsystem_redeems (identifier, redeem_key, coins_added) VALUES (?, ?, ?)',
             { receiverIdentifier, redeemKey, coins }
         )
     end)
@@ -223,7 +223,7 @@ SEC.protectedCallback('redeemCode', {}, function(src, data)
 
     local newBalance = COINS.add(receiverIdentifier, coins)
 
-    TriggerClientEvent('nex_donatorsystem:client:updateCoins', receiverSrc, newBalance)
+    TriggerClientEvent('nexdev_donatorsystem:client:updateCoins', receiverSrc, newBalance)
     if receiverSrc ~= src then
         notify(receiverSrc, tr('received_coins_gift', coins), 'success')
     end

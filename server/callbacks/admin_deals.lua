@@ -29,7 +29,7 @@ SEC.protectedCallback('adminCreateDeal', { admin = true }, function(src, data)
 
     local id = slugify(data.name, 'deal')
     DB.insert([[
-        INSERT INTO nex_donatorsystem_deals (id, name, description, price, image, items, expires_at)
+        INSERT INTO nexdev_donatorsystem_deals (id, name, description, price, image, items, expires_at)
         VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))
     ]], {
         id,
@@ -52,7 +52,7 @@ SEC.protectedCallback('adminDeleteDeal', { admin = true }, function(src, data)
     if not SEC.isNonEmptyString(data.dealId, 64) then
         return { success = false, message = tr('deal_id_required') }
     end
-    DB.update('DELETE FROM nex_donatorsystem_deals WHERE id = ?', { data.dealId })
+    DB.update('DELETE FROM nexdev_donatorsystem_deals WHERE id = ?', { data.dealId })
     CACHE.loadDeals()
     CACHE.broadcastDeals()
     WH.send('admin', '🗑️ Deal Deleted',

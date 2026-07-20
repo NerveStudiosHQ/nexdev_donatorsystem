@@ -58,7 +58,7 @@ SEC.protectedCallback('adminCreateItem', { admin = true }, function(src, data)
     local id = slugify(data.name, category:sub(1, 3))
 
     DB.insert([[
-        INSERT INTO nex_donatorsystem_items
+        INSERT INTO nexdev_donatorsystem_items
             (id, name, description, category, tags, price, images, spawn_name, item_name, item_count, weapon_name, trending, custom_category)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ]], {
@@ -93,7 +93,7 @@ SEC.protectedCallback('adminEditItem', { admin = true }, function(src, data)
     local priceNum = priceOrErr
 
     DB.update([[
-        UPDATE nex_donatorsystem_items SET
+        UPDATE nexdev_donatorsystem_items SET
             name = ?, description = ?, category = ?, tags = ?, price = ?, images = ?,
             spawn_name = ?, item_name = ?, item_count = ?, weapon_name = ?, trending = ?, custom_category = ?
         WHERE id = ?
@@ -124,7 +124,7 @@ SEC.protectedCallback('adminDeleteItem', { admin = true }, function(src, data)
     if not SEC.isNonEmptyString(data.itemId, 64) then
         return { success = false, message = tr('item_id_required') }
     end
-    DB.update('DELETE FROM nex_donatorsystem_items WHERE id = ?', { data.itemId })
+    DB.update('DELETE FROM nexdev_donatorsystem_items WHERE id = ?', { data.itemId })
     CACHE.loadItems()
     CACHE.broadcastItems()
     WH.send('admin', '🗑️ Item Deleted',
@@ -141,13 +141,13 @@ SEC.protectedCallback('adminCreateCategory', { admin = true }, function(src, dat
     end
 
     local existing = DB.single(
-        'SELECT id FROM nex_donatorsystem_categories WHERE LOWER(name) = LOWER(?) AND type IS NULL',
+        'SELECT id FROM nexdev_donatorsystem_categories WHERE LOWER(name) = LOWER(?) AND type IS NULL',
         { data.name }
     )
     if existing then return { success = false, message = tr('category_exists') } end
 
     local id = slugify(data.name, 'cat')
-    DB.insert('INSERT INTO nex_donatorsystem_categories (id, name, icon, type) VALUES (?, ?, ?, NULL)', {
+    DB.insert('INSERT INTO nexdev_donatorsystem_categories (id, name, icon, type) VALUES (?, ?, ?, NULL)', {
         id, SEC.sanitizeString(data.name, 100), SEC.sanitizeString(data.icon or '', 1024),
     })
     CACHE.loadCategories()
@@ -161,10 +161,10 @@ SEC.protectedCallback('adminEditCategory', { admin = true }, function(src, data)
     if not SEC.isNonEmptyString(data.id, 64) then
         return { success = false, message = tr('category_id_required') }
     end
-    local existing = DB.single('SELECT id FROM nex_donatorsystem_categories WHERE id = ?', { data.id })
+    local existing = DB.single('SELECT id FROM nexdev_donatorsystem_categories WHERE id = ?', { data.id })
     if not existing then return { success = false, message = tr('category_not_found') } end
 
-    DB.update('UPDATE nex_donatorsystem_categories SET name = ?, icon = ? WHERE id = ?', {
+    DB.update('UPDATE nexdev_donatorsystem_categories SET name = ?, icon = ? WHERE id = ?', {
         SEC.sanitizeString(data.name, 100),
         SEC.sanitizeString(data.icon or '', 1024),
         data.id,
@@ -180,8 +180,8 @@ SEC.protectedCallback('adminDeleteCategory', { admin = true }, function(src, dat
     if not SEC.isNonEmptyString(data.categoryId, 64) then
         return { success = false, message = tr('category_id_required') }
     end
-    DB.update('DELETE FROM nex_donatorsystem_categories WHERE id = ? AND type IS NULL', { data.categoryId })
-    DB.update('UPDATE nex_donatorsystem_items SET custom_category = NULL WHERE custom_category = ?', { data.categoryId })
+    DB.update('DELETE FROM nexdev_donatorsystem_categories WHERE id = ? AND type IS NULL', { data.categoryId })
+    DB.update('UPDATE nexdev_donatorsystem_items SET custom_category = NULL WHERE custom_category = ?', { data.categoryId })
     CACHE.loadCategories()
     CACHE.loadItems()
     CACHE.broadcastCategories()
@@ -195,9 +195,9 @@ end)
 -- Clear-all
 -- ============================================================
 SEC.protectedCallback('adminClearAll', { admin = true }, function(src)
-    DB.update('DELETE FROM nex_donatorsystem_items')
-    DB.update('DELETE FROM nex_donatorsystem_categories WHERE type IS NULL')
-    DB.update('DELETE FROM nex_donatorsystem_deals')
+    DB.update('DELETE FROM nexdev_donatorsystem_items')
+    DB.update('DELETE FROM nexdev_donatorsystem_categories WHERE type IS NULL')
+    DB.update('DELETE FROM nexdev_donatorsystem_deals')
     CACHE.loadItems(); CACHE.loadCategories(); CACHE.loadDeals()
     CACHE.broadcastItems(); CACHE.broadcastCategories(); CACHE.broadcastDeals()
     WH.send('admin', '⚠️ Shop Reset',

@@ -34,7 +34,7 @@ function M.enterTestDrive(src)
     active[src] = true
 
     if Config and Config.Debug then
-        print(('^5[nex_donatorsystem][buckets]^7 player %s -> bucket %s'):format(src, bucket))
+        print(('^5[nexdev_donatorsystem][buckets]^7 player %s -> bucket %s'):format(src, bucket))
     end
     return true
 end
@@ -51,27 +51,27 @@ function M.exitTestDrive(src)
     active[src] = nil
 
     if Config and Config.Debug then
-        print(('^5[nex_donatorsystem][buckets]^7 player %s -> bucket 0'):format(src))
+        print(('^5[nexdev_donatorsystem][buckets]^7 player %s -> bucket 0'):format(src))
     end
     return true
 end
 
 -- Net events the client awaits before teleport + after teardown.
-RegisterNetEvent('nex_donatorsystem:server:enterTestDriveBucket', function()
+RegisterNetEvent('nexdev_donatorsystem:server:enterTestDriveBucket', function()
     M.enterTestDrive(source)
 end)
 
-RegisterNetEvent('nex_donatorsystem:server:exitTestDriveBucket', function()
+RegisterNetEvent('nexdev_donatorsystem:server:exitTestDriveBucket', function()
     M.exitTestDrive(source)
 end)
 
 -- ox_lib callback flavour - lets the client await acknowledgement so it
 -- doesn't spawn the vehicle in the wrong bucket due to network jitter.
 if lib and lib.callback and lib.callback.register then
-    lib.callback.register('nex_donatorsystem:server:enterTestDriveBucket', function(src)
+    lib.callback.register('nexdev_donatorsystem:server:enterTestDriveBucket', function(src)
         return M.enterTestDrive(src)
     end)
-    lib.callback.register('nex_donatorsystem:server:exitTestDriveBucket', function(src)
+    lib.callback.register('nexdev_donatorsystem:server:exitTestDriveBucket', function(src)
         return M.exitTestDrive(src)
     end)
 end

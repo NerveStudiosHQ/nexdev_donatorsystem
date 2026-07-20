@@ -96,18 +96,17 @@ export default function PackageModal({ open, onClose, item }) {
 
   return (
     <Modal open={open} onClose={onClose} width={720}>
-      <div className="px-5 pt-5 pb-3 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-ox bg-white/[0.06] border border-white/10 flex items-center justify-center">
+      <div className="px-5 py-4 flex items-center gap-3 border-b border-[#2c2e33] bg-[#141517] rounded-t-[12px] shrink-0">
+        <div className="w-11 h-11 rounded-ox bg-[#25262b] border border-[#373a40] flex items-center justify-center">
           <FiPackage className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h3 className="text-[16px] font-bold text-white">{editing ? 'Edit Package' : 'Create Package'}</h3>
-          <p className="text-[12px] text-zinc-400">Configure shop item details</p>
+          <h3 className="text-[19px] font-bold text-white leading-tight">{editing ? 'Edit Package' : 'Create Package'}</h3>
+          <p className="text-[13px] text-zinc-400 mt-1 font-medium">Configure shop item details</p>
         </div>
       </div>
-      <div className="ox-divider" />
 
-      <div className="px-5 py-4 max-h-[60vh] overflow-y-auto scrollbar-hide flex flex-col gap-4">
+      <div className="px-5 py-4 max-h-[calc(60vh/var(--ui-scale))] overflow-y-auto scrollbar-hide flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
           <Input label="Name" value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Truffade Adder" />
           <Input label={t('ui_price_coins', 'Price (Coins)')} type="number" value={form.price} onChange={(e) => set({ price: e.target.value })} placeholder="5000" />
