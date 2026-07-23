@@ -28,16 +28,13 @@ const initialState = {
   currencyName: 'Coins',
   currencyIcon: '',
   itemImagePath: 'nui://ox_inventory/web/images/',
+  trendingBackground: '',
   storeUrl: '',
   accentColor: '#ffffff',
 
   // Test-drive HUD: { active, duration, position, startedAt }
   testDrive: { active: false, duration: 0, position: 'top', startedAt: 0 },
-
-  toasts: [],   // [{ id, message, type }]
 };
-
-let _toastId = 0;
 
 export function AppProvider({ children }) {
   const [state, setState] = useState(initialState);
@@ -48,13 +45,11 @@ export function AppProvider({ children }) {
   }, []);
   updateRef.current = update;
 
+  // Notifications go to the game's notify stack (ox_lib via the Lua
+  // bridge) instead of an in-NUI toast layer.
   const pushToast = useCallback((message, type = 'inform') => {
     if (!message) return;
-    const id = ++_toastId;
-    setState((s) => ({ ...s, toasts: [...s.toasts, { id, message, type }] }));
-    setTimeout(() => {
-      setState((s) => ({ ...s, toasts: s.toasts.filter((t) => t.id !== id) }));
-    }, 3500);
+    sendToLua('notify', { message, type });
   }, []);
 
   useEffect(() => {
@@ -79,6 +74,7 @@ export function AppProvider({ children }) {
             currencyName: data.currencyName || 'Coins',
             currencyIcon: data.currencyIcon || '',
             itemImagePath: data.itemImagePath || 'nui://ox_inventory/web/images/',
+            trendingBackground: data.trendingBackground || '',
             storeUrl: data.storeUrl || '',
             accentColor: data.accentColor || '#ffffff',
           });
@@ -97,9 +93,6 @@ export function AppProvider({ children }) {
           break;
         case 'refreshDeals':
           update({ deals: data.deals || [] });
-          break;
-        case 'notify':
-          pushToast(data.message, data.type || 'inform');
           break;
         case 'testDriveHUD':
           if (data.mode === 'show') {

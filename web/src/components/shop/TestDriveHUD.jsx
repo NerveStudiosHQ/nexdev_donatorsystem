@@ -8,14 +8,14 @@
 // chatter.  Drive ends -> Lua sends 'hide' and this unmounts.
 //
 // FiveM's CEF does NOT support backdrop-filter / backdrop-blur, so this
-// uses a solid dark fill instead.  The motion transform is also kept on
-// an inner element while a plain wrapper handles fixed positioning, so
-// the framer-motion inline transform never collides with translate-x.
+// uses a solid dark fill instead.  Deliberately animation-free: it is
+// on screen while the player is driving, so every frame it costs is a
+// frame stolen from the game.
 
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { FiPlay, FiClock } from 'react-icons/fi';
 import { useApp } from '../../state/AppContext.jsx';
+import { useFadePresence } from '../../lib/fade.js';
 
 // `outer` positions the anchor box (no transform - just top/left/right
 // with flex centering for the centered variants).  `enterY` is how far
@@ -75,29 +75,21 @@ export default function TestDriveHUD() {
   const ss   = remaining % 60;
   const lowTime = remaining <= 10;
 
+  const mounted = useFadePresence(!!td.active, 100);
+  if (!mounted) return null;
+
   return (
     <div className={`fixed ${slot.outer} z-[200] pointer-events-none select-none`}>
-      <AnimatePresence>
-        {td.active && (
-          <motion.div
-            key="test-drive-hud"
-            initial={{ opacity: 0, y: slot.enterY }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: slot.enterY }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col gap-2 min-w-[260px] px-5 py-3.5 rounded-2xl bg-zinc-950/95 border border-[#373a40] shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)]"
+          <div
+            className={`flex flex-col gap-2 min-w-[260px] px-5 py-3.5 rounded-2xl bg-zinc-950/95 border border-[#373a40] shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)] ${td.active ? 'nex-fade-in' : 'nex-fade-out'}`}
           >
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">
-                <motion.div
-                  className="w-9 h-9 rounded-full bg-white flex items-center justify-center"
-                  animate={lowTime ? { scale: [1, 1.08, 1] } : { scale: 1 }}
-                  transition={lowTime ? { duration: 0.8, repeat: Infinity, ease: 'easeInOut' } : {}}
-                >
+                <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center">
                   <FiPlay className="w-3.5 h-3.5 text-accent-fg ml-0.5" />
-                </motion.div>
+                </div>
                 <div className="flex flex-col leading-tight">
-                  <span className="text-[11px] uppercase tracking-[0.22em] text-zinc-400 font-bold">Test Drive</span>
+                  <span className="text-[13px] text-white font-bold">Test Drive</span>
                   <span className="text-[10.5px] text-zinc-500 font-medium">Vehicle returns when timer ends</span>
                 </div>
               </div>
@@ -111,15 +103,12 @@ export default function TestDriveHUD() {
             </div>
 
             <div className="h-[3px] rounded-full bg-[#2c2e33] overflow-hidden">
-              <motion.div
+              <div
                 className={`h-full rounded-full ${lowTime ? 'bg-red-400' : 'bg-white'}`}
-                animate={{ width: `${pct}%` }}
-                transition={{ duration: 0.4, ease: 'linear' }}
+                style={{ width: `${pct}%` }}
               />
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
     </div>
   );
 }

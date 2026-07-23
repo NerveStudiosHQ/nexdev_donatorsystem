@@ -5,11 +5,10 @@
 //   3. Empty state (nothing trending / no deals)
 
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { FiZap, FiClock } from 'react-icons/fi';
+import { FiClock } from 'react-icons/fi';
 import { useApp, useT, useItemImagePath } from '../../state/AppContext.jsx';
 import { Coin } from '../ui/Primitives.jsx';
-import { resolveItemImage, PLACEHOLDER } from '../../lib/itemImage';
+import { resolveItemImage, handleItemImageError } from '../../lib/itemImage';
 
 function formatRemaining(seconds) {
   if (!seconds || seconds <= 0) return '00H 00M 00S';
@@ -24,9 +23,8 @@ function TrendingItemCard({ item, onSelect }) {
   const itemImagePath = useItemImagePath();
   const img = resolveItemImage(item, itemImagePath);
   return (
-    <motion.button
+    <button
       type="button"
-      whileTap={{ scale: 0.97 }}
       onClick={() => onSelect && onSelect(item)}
       className="shrink-0 w-[160px] bg-[#25262b] border border-[#373a40] rounded-ox overflow-hidden text-left hover:border-[#5c5f66] hover:shadow-[0_8px_20px_-8px_rgba(0,0,0,0.7)] transition-[border-color,box-shadow] cursor-pointer"
     >
@@ -35,7 +33,7 @@ function TrendingItemCard({ item, onSelect }) {
           src={img}
           alt={item.name}
           className="max-h-full max-w-full object-contain"
-          onError={(e) => { e.target.src = PLACEHOLDER; }}
+          onError={handleItemImageError}
           draggable={false}
         />
       </div>
@@ -43,7 +41,7 @@ function TrendingItemCard({ item, onSelect }) {
         <div className="text-[13px] font-bold text-white truncate mb-1">{item.name}</div>
         <Coin value={item.price} size="sm" />
       </div>
-    </motion.button>
+    </button>
   );
 }
 
@@ -76,14 +74,9 @@ export default function DealBanner({ onBuy, onSelectItem }) {
   if (!deal && trendingItems.length === 0) {
     return (
       <div className="ox-card relative overflow-hidden">
-        <div className="px-6 py-5 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-ox bg-[#25262b] border border-[#2c2e33] flex items-center justify-center shrink-0">
-            <FiZap className="w-5 h-5 text-zinc-400" />
-          </div>
-          <div>
-            <div className="text-[17px] font-bold text-white">Trending Deals</div>
-            <div className="text-[14px] text-zinc-400 mt-0.5">No active deals or trending items right now — check back later.</div>
-          </div>
+        <div className="px-6 py-5">
+          <div className="text-[17px] font-bold text-white">Trending Deals</div>
+          <div className="text-[14px] text-zinc-400 mt-0.5">No active deals or trending items right now — check back later.</div>
         </div>
       </div>
     );
@@ -93,20 +86,27 @@ export default function DealBanner({ onBuy, onSelectItem }) {
   // Fallback — no deal, but admin has flagged items as trending
   // ──────────────────────────────────────────────────────────
   if (!deal) {
+    const trendingBg = state.trendingBackground;
     return (
       <div className="ox-card relative overflow-hidden">
-        <div className="relative p-5 flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-ox bg-white border border-white flex items-center justify-center shrink-0">
-              <FiZap className="w-5 h-5 text-accent-fg" />
+        {trendingBg && (
+          <>
+            {/* Same no-blur treatment as the deal banner below — a dimmed
+                sharp image + gradient instead of CSS blur. */}
+            <div
+              className="absolute inset-0 bg-cover bg-center"
+              style={{ backgroundImage: `url('${trendingBg}')`, opacity: 0.3 }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/30" />
+          </>
+        )}
+        <div className="relative z-10 p-5 flex flex-col gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="text-[19px] font-bold text-white">Trending Items</h3>
+              <span className="px-2 py-0.5 rounded-ox-sm bg-white border border-white text-[12px] font-bold text-accent-fg">Hot</span>
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="text-[19px] font-bold text-white">Trending Items</h3>
-                <span className="px-2 py-0.5 rounded-ox-sm bg-white border border-white text-[12px] font-bold uppercase tracking-wider text-accent-fg">Hot</span>
-              </div>
-              <p className="text-[14px] text-zinc-400 mt-0.5">Most popular packages on the shop right now.</p>
-            </div>
+            <p className="text-[14px] text-zinc-400 mt-0.5">Most popular packages on the shop right now.</p>
           </div>
 
           {/* 12px inflation so the cards' hover scale + drop shadow don't
@@ -130,9 +130,11 @@ export default function DealBanner({ onBuy, onSelectItem }) {
     <div className="ox-card relative overflow-hidden">
       {bgImage && (
         <>
+          {/* No CSS blur — large-surface filters are frame killers in
+              FiveM's CEF. A dimmed sharp image + gradient reads the same. */}
           <div
             className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url('${bgImage}')`, filter: 'blur(18px) brightness(0.35)', transform: 'scale(1.15)' }}
+            style={{ backgroundImage: `url('${bgImage}')`, opacity: 0.3 }}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/30" />
         </>
@@ -141,19 +143,16 @@ export default function DealBanner({ onBuy, onSelectItem }) {
       <div className="relative z-10 p-6 flex flex-col lg:flex-row gap-6">
         <div className="flex-1 min-w-0">
           <div className="flex items-start gap-3">
-            <div className="w-12 h-12 rounded-ox bg-white border border-white flex items-center justify-center shrink-0">
-              <FiZap className="w-5 h-5 text-accent-fg" />
-            </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-0.5">
                 <h3 className="text-[19px] font-bold text-white truncate">{deal.name}</h3>
-                <span className="px-2 py-0.5 rounded-ox-sm bg-white border border-white text-[12px] font-bold uppercase tracking-wider text-accent-fg">Deal</span>
+                <span className="px-2 py-0.5 rounded-ox-sm bg-white border border-white text-[12px] font-bold text-accent-fg">Deal</span>
               </div>
               {deal.description && <p className="text-[14px] text-zinc-300 line-clamp-2">{deal.description}</p>}
 
               <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-ox bg-[#25262b] border border-[#373a40]">
                 <FiClock className="w-3.5 h-3.5 text-zinc-400" />
-                <span className="text-[12px] uppercase tracking-wider text-zinc-400 font-semibold">{t('ui_expires_in', 'Expires in')}</span>
+                <span className="text-[12px] text-zinc-400 font-semibold">{t('ui_expires_in', 'Expires in')}</span>
                 <span className="font-mono text-[13px] font-bold text-white tabular-nums">{formatRemaining(remaining)}</span>
               </div>
             </div>
@@ -162,7 +161,7 @@ export default function DealBanner({ onBuy, onSelectItem }) {
           {deal.items && deal.items.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {deal.items.slice(0, 6).map((it) => (
-                <motion.div
+                <div
                   key={it.id}
                   className="flex items-center gap-2 px-2.5 py-1.5 rounded-ox bg-[#25262b] border border-[#373a40]"
                 >
@@ -170,10 +169,10 @@ export default function DealBanner({ onBuy, onSelectItem }) {
                     src={resolveItemImage(it, itemImagePath)}
                     alt=""
                     className="w-5 h-5 object-contain"
-                    onError={(e) => { e.target.src = PLACEHOLDER; }}
+                    onError={handleItemImageError}
                   />
                   <span className="text-[13px] font-semibold text-white truncate max-w-[140px]">{it.name}</span>
-                </motion.div>
+                </div>
               ))}
               {deal.items.length > 6 && (
                 <span className="px-2.5 py-1.5 rounded-ox bg-[#25262b] border border-[#373a40] text-[13px] font-semibold text-zinc-400">

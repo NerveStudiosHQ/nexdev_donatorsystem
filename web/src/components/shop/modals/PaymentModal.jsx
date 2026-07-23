@@ -5,7 +5,7 @@ import { Modal, Button, Tag, Coin } from '../../ui/Primitives.jsx';
 import { useApp, useNotify, useT, useCurrency } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 
-import { resolveItemImage, PLACEHOLDER } from '../../../lib/itemImage';
+import { resolveItemImage, handleItemImageError, sizeImageToNative } from '../../../lib/itemImage';
 import { useItemImagePath } from '../../../state/AppContext.jsx';
 
 export default function PaymentModal({ open, item, onClose }) {
@@ -62,18 +62,20 @@ export default function PaymentModal({ open, item, onClose }) {
           <h3 className="text-[19px] font-bold text-white leading-tight">{t('ui_confirm_payment', 'Confirm Payment')}</h3>
           <p className="text-[13px] text-zinc-400 mt-1 font-medium">{t('ui_confirm_question', 'Are you sure you want to confirm it?')}</p>
         </div>
-        <div className="px-3 py-2 rounded-ox bg-[#25262b] border border-[#373a40] shrink-0">
-          <div className="text-[12px] uppercase tracking-wider text-[#909296] font-semibold mb-0.5">Balance</div>
+        <div className="flex items-center gap-2.5 h-11 px-3.5 rounded-ox bg-[#25262b] border border-[#373a40] shrink-0">
+          <span className="text-[13px] font-semibold text-[#909296] leading-none whitespace-nowrap">Balance</span>
+          <span className="w-px h-5 bg-[#373a40] shrink-0" />
           <Coin value={state.coins} size="sm" icon={coinIcon} />
         </div>
       </div>
 
-      <div className="relative bg-[#141517] h-[260px] flex items-center justify-center overflow-hidden border-b border-[#2c2e33]">
+      <div className="relative bg-[#141517] h-[260px] px-12 py-4 flex items-center justify-center overflow-hidden border-b border-[#2c2e33]">
         <img
           src={images[imgIdx]}
           alt={item.name}
-          className="max-h-full max-w-full object-contain px-12"
-          onError={(e) => { e.target.src = PLACEHOLDER; }}
+          className="max-h-full max-w-full object-contain"
+          onLoad={sizeImageToNative}
+          onError={handleItemImageError}
         />
         {images.length > 1 && (
           <>

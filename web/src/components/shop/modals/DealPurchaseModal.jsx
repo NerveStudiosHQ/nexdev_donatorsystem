@@ -5,7 +5,7 @@ import { Modal, Button, Coin } from '../../ui/Primitives.jsx';
 import { useApp, useNotify, useT, useCurrency } from '../../../state/AppContext.jsx';
 import { sendToLua } from '../../../lib/nui';
 
-import { resolveItemImage, PLACEHOLDER } from '../../../lib/itemImage';
+import { resolveItemImage, handleItemImageError } from '../../../lib/itemImage';
 import { useItemImagePath } from '../../../state/AppContext.jsx';
 
 export default function DealPurchaseModal({ open, deal, onClose }) {
@@ -49,17 +49,20 @@ export default function DealPurchaseModal({ open, deal, onClose }) {
             <p className="text-[13px] text-zinc-400 mt-1.5 truncate">{deal.name}</p>
           </div>
         </div>
-        <div className="px-3 py-2 rounded-ox bg-[#25262b] border border-[#373a40] shrink-0">
-          <div className="text-[12px] uppercase tracking-wider text-[#909296] font-semibold mb-0.5">Balance</div>
+        <div className="flex items-center gap-2.5 h-11 px-3.5 rounded-ox bg-[#25262b] border border-[#373a40] shrink-0">
+          <span className="text-[13px] font-semibold text-[#909296] leading-none whitespace-nowrap">Balance</span>
+          <span className="w-px h-5 bg-[#373a40] shrink-0" />
           <Coin value={state.coins} size="sm" icon={coinIcon} />
         </div>
       </div>
 
       {deal.image && (
         <div className="relative h-[160px] bg-[#141517] overflow-hidden border-y border-[#2c2e33]">
+          {/* No CSS blur — large-surface filters are frame killers in
+              FiveM's CEF. A dimmed sharp image + gradient reads the same. */}
           <div
             className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url('${deal.image}')`, filter: 'blur(12px) brightness(0.5)', transform: 'scale(1.15)' }}
+            style={{ backgroundImage: `url('${deal.image}')`, opacity: 0.35 }}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/30" />
           <img src={deal.image} alt="" className="relative z-10 h-full w-full object-contain px-8 py-4" />
@@ -70,7 +73,7 @@ export default function DealPurchaseModal({ open, deal, onClose }) {
         {deal.description && <p className="text-[14px] text-zinc-400 leading-relaxed">{deal.description}</p>}
 
         <div className="flex items-center justify-between">
-          <div className="text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-semibold">{t('ui_items_included', 'Items included:')}</div>
+          <div className="text-[13px] text-zinc-400 font-semibold">{t('ui_items_included', 'Items included:')}</div>
           <Coin value={deal.price} size="lg" icon={coinIcon} />
         </div>
 
@@ -81,11 +84,11 @@ export default function DealPurchaseModal({ open, deal, onClose }) {
                 src={resolveItemImage(it, itemImagePath)}
                 alt=""
                 className="w-11 h-11 rounded-ox-sm object-contain bg-[#141517] p-1 shrink-0"
-                onError={(e) => { e.target.src = PLACEHOLDER; }}
+                onError={handleItemImageError}
               />
               <div className="flex-1 min-w-0">
                 <div className="text-[14px] font-semibold text-white truncate">{it.name}</div>
-                <div className="text-[11px] uppercase tracking-[0.12em] text-zinc-500 font-semibold">{it.category}</div>
+                <div className="text-[12px] capitalize text-zinc-500 font-semibold">{it.category}</div>
               </div>
             </div>
           ))}

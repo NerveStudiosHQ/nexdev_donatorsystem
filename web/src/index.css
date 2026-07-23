@@ -176,6 +176,16 @@ p { margin: 0; }
   }
 }
 
+/* ─── Fast fades ──────────────────────────────────────────────
+   Opacity-only keyframes: compositor-friendly and fully supported
+   by FiveM's CEF (unlike backdrop-filter / large blurs). fade-in
+   has no fill so inline opacity styles regain control afterwards;
+   fade-out holds its end state until the node unmounts. */
+@keyframes nex-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nex-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.nex-fade-in  { animation: nex-fade-in 120ms ease-out; }
+.nex-fade-out { animation: nex-fade-out 100ms ease-in forwards; }
+
 /* ═══════════════════════════════════════════════════════════════
    FORM CONTROLS
    ═══════════════════════════════════════════════════════════════ */

@@ -58,8 +58,9 @@ export default function RedeemModal({ open, onClose }) {
             <p className="text-[13px] text-zinc-400 mt-1 font-medium">{t('ui_redeem_desc', 'Enter your Tebex order number to redeem {currency}.')}</p>
           </div>
         </div>
-        <div className="px-3 py-2 rounded-ox bg-[#25262b] border border-[#373a40] shrink-0">
-          <div className="text-[12px] uppercase tracking-wider text-[#909296] font-semibold mb-0.5">Balance</div>
+        <div className="flex items-center gap-2.5 h-11 px-3.5 rounded-ox bg-[#25262b] border border-[#373a40] shrink-0">
+          <span className="text-[13px] font-semibold text-[#909296] leading-none whitespace-nowrap">Balance</span>
+          <span className="w-px h-5 bg-[#373a40] shrink-0" />
           <Coin value={state.coins} size="sm" />
         </div>
       </div>

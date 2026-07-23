@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FiZap, FiSearch, FiCheck } from 'react-icons/fi';
 import { Modal, ModalFooter, Input, Textarea, Button } from '../../ui/Primitives.jsx';
 import { useApp, useNotify, useT, useItemImagePath } from '../../../state/AppContext.jsx';
-import { resolveItemImage, PLACEHOLDER } from '../../../lib/itemImage';
+import { resolveItemImage, handleItemImageError } from '../../../lib/itemImage';
 import { sendToLua } from '../../../lib/nui';
 
 function parseExpiry(str) {
@@ -119,7 +119,7 @@ export default function DealModal({ open, onClose }) {
                   <div className={`w-5 h-5 rounded-ox-sm flex items-center justify-center transition-colors ${sel ? 'bg-white' : 'bg-[#141517] border border-[#373a40]'}`}>
                     {sel && <FiCheck className="w-3 h-3 text-accent-fg" />}
                   </div>
-                  <img src={resolveItemImage(i, itemImagePath)} alt="" className="w-7 h-7 object-contain bg-[#141517] rounded-ox-sm" onError={(e) => { e.target.src = PLACEHOLDER; }} />
+                  <img src={resolveItemImage(i, itemImagePath)} alt="" className="w-7 h-7 object-contain bg-[#141517] rounded-ox-sm" onError={handleItemImageError} />
                   <span className="text-[14px] font-semibold text-white truncate flex-1">{i.name}</span>
                 </button>
               );

@@ -106,10 +106,10 @@ export default function PlayersTab() {
 
         <div className="ox-card overflow-hidden">
           <div className="grid grid-cols-[64px_1fr_140px_180px] gap-4 px-5 py-3 bg-[#25262b] border-b border-[#2c2e33]">
-            <div className="text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-bold">ID</div>
-            <div className="text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-bold">Name</div>
-            <div className="text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-bold text-right">{currency}</div>
-            <div className="text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-bold text-right">Actions</div>
+            <div className="text-[12px] text-zinc-500 font-semibold">ID</div>
+            <div className="text-[12px] text-zinc-500 font-semibold">Name</div>
+            <div className="text-[12px] text-zinc-500 font-semibold text-right">{currency}</div>
+            <div className="text-[12px] text-zinc-500 font-semibold text-right">Actions</div>
           </div>
           {filtered.length === 0 ? (
             <EmptyState icon={FiUsers} title="No players found" />
@@ -159,7 +159,7 @@ export default function PlayersTab() {
                 <div key={i} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-ox bg-[#25262b] border border-[#373a40]">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-[11px] uppercase tracking-[0.12em] font-bold px-1.5 py-0.5 rounded-ox-sm ${h.kind === 'redeem' ? 'bg-white text-accent-fg' : 'bg-[#2c2e33] text-white'}`}>{h.kind}</span>
+                      <span className={`text-[12px] capitalize font-bold px-1.5 py-0.5 rounded-ox-sm ${h.kind === 'redeem' ? 'bg-white text-accent-fg' : 'bg-[#2c2e33] text-white'}`}>{h.kind}</span>
                       <span className="text-[13px] text-white font-semibold truncate">{h.detail}</span>
                     </div>
                     <div className="text-[12px] text-zinc-500 truncate">{(h.identifier || '').substring(0, 24)}… · {timeAgo(h.date)}</div>

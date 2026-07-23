@@ -1,6 +1,5 @@
 
 import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import { FiSearch, FiGrid, FiTruck, FiPackage, FiCrosshair, FiTool } from 'react-icons/fi';
 import { useApp, useT } from '../../../state/AppContext.jsx';
 import ItemCard from '../ItemCard.jsx';
@@ -79,11 +78,9 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
           const Icon = tab.icon;
           const active = activeCat === tab.id;
           return (
-            <motion.button
+            <button
               key={tab.id}
               onClick={() => setActiveCat(tab.id)}
-              whileTap={{ scale: 0.95 }}
-              transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className={`inline-flex items-center gap-2 h-10 px-3.5 rounded-ox text-[14px] font-semibold border transition-colors duration-150 ${
                 active
                   ? 'bg-white text-accent-fg border-white'
@@ -92,7 +89,7 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
             >
               <Icon className="w-3.5 h-3.5" />
               <span>{tab.label}</span>
-            </motion.button>
+            </button>
           );
         })}
       </div>
@@ -101,15 +98,14 @@ export default function HomePage({ onSelectItem, onSelectDeal }) {
         {filteredItems.length === 0 ? (
           <EmptyState icon={FiPackage} title="No items found" hint={search ? 'Try a different search term.' : 'This category is empty.'} />
         ) : (
-          <motion.div
-            layout
+          <div
             className="grid gap-4"
-            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))' }}
+            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}
           >
             {filteredItems.map((item) => (
               <ItemCard key={item.id} item={item} onClick={() => onSelectItem(item)} />
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
     </div>

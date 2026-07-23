@@ -1,5 +1,5 @@
 
-import { AnimatePresence, motion } from 'framer-motion';
+import { useFadePresence } from '../../../lib/fade.js';
 import { useEscapeClose } from '../../../lib/escape.js';
 import { useModalLayer } from '../../../lib/layers.js';
 import { useState } from 'react';
@@ -21,23 +21,17 @@ export default function AdminPanel({ open, onClose }) {
   useEscapeClose(open, onClose);
   const { isTop } = useModalLayer(open);
 
+  const mounted = useFadePresence(open, 100);
+  if (!mounted) return null;
+
   return createPortal(
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 bg-black/70 flex items-center justify-center z-40"
-          style={{ opacity: isTop ? 1 : 0, pointerEvents: isTop ? 'auto' : 'none' }}
+    (
+        <div
+          className={`fixed inset-0 bg-black/70 flex items-center justify-center z-40 ${open ? 'nex-fade-in' : 'nex-fade-out'}`}
+          style={{ opacity: isTop ? 1 : 0, pointerEvents: isTop && open ? 'auto' : 'none' }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          <div
             className="ox-panel w-[1240px] h-[800px] flex flex-col overflow-hidden shadow-2xl"
           >
             <div className="px-6 py-4 flex items-center justify-between border-b border-[#2c2e33] bg-[#141517] rounded-t-[12px] shrink-0">
@@ -89,24 +83,17 @@ export default function AdminPanel({ open, onClose }) {
             </div>
 
             <div className="flex-1 overflow-y-auto scrollbar-hide">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={tab}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  {tab === 'admin'   && <AdminCenterTab />}
-                  {tab === 'creator' && <CreatorCenterTab />}
-                  {tab === 'players' && <PlayersTab />}
-                </motion.div>
-              </AnimatePresence>
+              {/* key remount + CSS fade-in = the tab transition, without
+                  framer-motion's per-frame JS cost */}
+              <div key={tab} className="nex-fade-in">
+                {tab === 'admin'   && <AdminCenterTab />}
+                {tab === 'creator' && <CreatorCenterTab />}
+                {tab === 'players' && <PlayersTab />}
+              </div>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
+          </div>
+        </div>
+    ),
     document.body
   );
 }

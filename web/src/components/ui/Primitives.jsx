@@ -4,8 +4,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { FiChevronDown, FiCheck, FiX } from 'react-icons/fi';
+import { useFadePresence } from '../../lib/fade.js';
 import { useEscapeClose } from '../../lib/escape.js';
 import { useModalLayer } from '../../lib/layers.js';
 import { getUiScale, getUiPosScale, getUiZoom } from '../../lib/scale.js';
@@ -18,16 +18,14 @@ export function Modal({ open, onClose, children, zIndex = 50, width = 540, close
   // Only the topmost dialog stays visible — anything stacked beneath fades
   // out entirely and returns when the layer above closes.
   const { isTop } = useModalLayer(open);
+  const mounted = useFadePresence(open, 100);
+  if (!mounted) return null;
+
   return createPortal(
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: isTop ? 1 : 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="fixed inset-0 bg-black/75 flex items-center justify-center"
-          style={{ zIndex, pointerEvents: isTop ? 'auto' : 'none' }}
+    (
+        <div
+          className={`fixed inset-0 bg-black/75 flex items-center justify-center ${open ? 'nex-fade-in' : 'nex-fade-out'}`}
+          style={{ zIndex, opacity: isTop ? 1 : 0, pointerEvents: isTop && open ? 'auto' : 'none' }}
           onMouseDown={(e) => closeOnBackdrop && e.target === e.currentTarget && onClose && onClose()}
         >
           {/* Soft accent halo focusing the eye on the dialog */}
@@ -35,19 +33,14 @@ export function Modal({ open, onClose, children, zIndex = 50, width = 540, close
             className="absolute inset-0 pointer-events-none"
             style={{ background: 'radial-gradient(ellipse 620px 520px at 50% 50%, rgb(var(--nex-accent-rgb) / 0.07), transparent 65%)' }}
           />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 6 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          <div
             className="ox-panel max-h-[calc(90vh/var(--ui-scale))] overflow-visible flex flex-col"
             style={{ width }}
           >
             {children}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
+          </div>
+        </div>
+    ),
     document.body
   );
 }
@@ -132,14 +125,11 @@ export function Toggle({ value, onChange, label }) {
           value ? 'bg-white' : 'bg-[#25262b] border border-[#373a40] hover:bg-[#2c2e33]'
         }`}
       >
-        <motion.span
-          initial={false}
-          animate={{ x: value ? 22 : 2 }}
-          transition={{ type: 'spring', stiffness: 600, damping: 32 }}
-          className={`absolute w-[20px] h-[20px] rounded-full shadow-[0_2px_4px_rgba(0,0,0,0.35)] flex items-center justify-center ${
+        <span
+          className={`absolute w-[20px] h-[20px] rounded-full shadow-[0_2px_4px_rgba(0,0,0,0.35)] flex items-center justify-center transition-transform duration-150 ease-out ${
             value ? 'bg-black' : 'bg-zinc-400'
           }`}
-          style={{ top: 2, left: 0 }}
+          style={{ top: 2, left: 0, transform: `translateX(${value ? 22 : 2}px)` }}
         >
           {value ? (
             <svg viewBox="0 0 10 10" className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -151,7 +141,7 @@ export function Toggle({ value, onChange, label }) {
               <line x1="7.5" y1="2.5" x2="2.5" y2="7.5" />
             </svg>
           )}
-        </motion.span>
+        </span>
       </button>
       {label && <span className="text-[14px] text-zinc-300 font-medium">{label}</span>}
     </label>
@@ -251,16 +241,12 @@ export function Dropdown({ value, options, onChange, placeholder, fullWidth = tr
         </button>
 
         {createPortal(
-          <AnimatePresence>
+          <>
             {open && (
-              <motion.div
+              <div
                 ref={menuRef}
-                initial={{ opacity: 0, y: openUpward ? 4 : -4, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: openUpward ? 4 : -4, scale: 0.98 }}
-                transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
                 style={menuStyle}
-                className="overflow-y-auto bg-[#25262b] border border-[#373a40] rounded-ox shadow-2xl"
+                className="overflow-y-auto bg-[#25262b] border border-[#373a40] rounded-ox shadow-2xl nex-fade-in"
               >
                 {options.map((opt) => (
                   <button
@@ -276,9 +262,9 @@ export function Dropdown({ value, options, onChange, placeholder, fullWidth = tr
                     <span className="whitespace-nowrap">{opt.label}</span>
                   </button>
                 ))}
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>,
+          </>,
           document.body
         )}
       </div>

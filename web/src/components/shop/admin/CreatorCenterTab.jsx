@@ -10,7 +10,7 @@ import DealModal      from '../modals/DealModal.jsx';
 import ConfirmModal   from '../modals/ConfirmModal.jsx';
 
 import { useItemImagePath } from '../../../state/AppContext.jsx';
-import { resolveItemImage, PLACEHOLDER } from '../../../lib/itemImage';
+import { resolveItemImage, handleItemImageError } from '../../../lib/itemImage';
 
 export default function CreatorCenterTab() {
   const { state } = useApp();
@@ -129,7 +129,7 @@ export default function CreatorCenterTab() {
                     src={resolveItemImage(it, itemImagePath)}
                     alt=""
                     className="max-h-full max-w-full object-contain"
-                    onError={(e) => { e.target.src = PLACEHOLDER; }}
+                    onError={handleItemImageError}
                   />
                 </div>
                 <div className="p-4 flex-1 flex flex-col gap-2">
@@ -137,7 +137,7 @@ export default function CreatorCenterTab() {
                     <span className="text-[14px] font-bold text-white truncate flex-1">{it.name}</span>
                     {it.trending && <Tag tone="warn">Trending</Tag>}
                   </div>
-                  <div className="text-[11px] uppercase tracking-[0.12em] text-zinc-500 font-semibold">{it.category}</div>
+                  <div className="text-[12px] capitalize text-zinc-500 font-semibold">{it.category}</div>
                   <div className="flex items-center justify-between mt-auto pt-2">
                     <Coin value={it.price} size="sm" icon={coinIcon} />
                     <div className="flex items-center gap-1.5">

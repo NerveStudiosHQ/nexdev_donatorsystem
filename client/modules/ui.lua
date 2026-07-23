@@ -106,6 +106,7 @@ function M.open()
             currencyName  = (Config and Config.CurrencyName) or 'Coins',
             currencyIcon  = (Config and Config.CurrencyIcon)  or '',
             itemImagePath = (Config and Config.ItemImagePath) or 'nui://ox_inventory/web/images/',
+            trendingBackground = (Config and Config.TrendingBackground) or '',
             storeUrl      = (Config and Config.StoreURL)      or '',
             accentColor   = (Config and Config.Theme and Config.Theme.AccentColor) or '#ffffff',
         })

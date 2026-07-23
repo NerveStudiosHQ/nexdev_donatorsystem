@@ -42,7 +42,7 @@ Config.Inventory = 'auto'
 --   'esx'     - ESX:ShowNotification
 --   'okok'    - okokNotify
 --   'native'  - always use GTA's built-in notification widget
-Config.NotifyScript = 'auto'
+Config.NotifyScript = 'oxlib'
 
 -- ============================================================
 -- Locale
@@ -89,7 +89,7 @@ Config.CurrencyName = 'Coins'
 --   '#22d3ee'  - cyan        (electric / techy)
 --   '#f43f5e'  - rose        '#10b981' - emerald   '#3b82f6' - blue
 Config.Theme = {
-    AccentColor = '#8b5cf6',
+    AccentColor = '#ffffff',
 }
 
 -- ============================================================
@@ -234,9 +234,22 @@ Config.CurrencyIcon = ''
 --   qb-inventory:  'nui://qb-inventory/html/images/'
 --   ps-inventory:  'nui://ps-inventory/html/images/'
 --   qs-inventory:  'nui://qs-inventory/html/images/'
+-- The file extension is detected automatically: the UI tries
+-- <item>.png first and falls back to <item>.webp, so both image
+-- pack conventions work without any configuration.
 -- Vehicles auto-fall-back to https://docs.fivem.net/vehicles/<spawn>.webp
 -- so you only need to enter a manual URL for non-stock or custom models.
 Config.ItemImagePath = 'nui://ox_inventory/web/images/'
+
+-- ============================================================
+-- Trending banner background
+-- ============================================================
+-- Background image for the "Trending Items" banner at the top of
+-- the shop (shown when items are marked trending and no deal is
+-- active).  Rendered dimmed behind a dark gradient so the cards
+-- and text stay readable.  Leave empty ('') for the plain dark
+-- card background.
+Config.TrendingBackground = 'https://r2.fivemanage.com/R7IAid9kRm2Lfcw4iVs2o/pic1.jpg'
 
 -- ============================================================
 -- Tebex storefront link
