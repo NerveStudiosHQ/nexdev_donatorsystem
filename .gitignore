@@ -9,3 +9,6 @@ Thumbs.db
 # Editor
 .vscode/
 .idea/
+
+# Build artifact written by .github/scripts during a release run
+release-notes.md
