@@ -12,12 +12,12 @@
      (surfaces/inputs) · #2c2e33 dark.5 (dividers/hover) · #373a40 dark.4
      (borders) · #c1c2c5 text · #909296 dimmed · accent (white by default)
    The accent stays recolorable from Config.Theme.AccentColor via CSS vars;
-   --nex-accent-fg is the readable on-accent text color (set from luminance).
+   --nexdev-accent-fg is the readable on-accent text color (set from luminance).
    All surfaces are fully opaque — the game world never bleeds through.
    ═══════════════════════════════════════════════════════════════ */
 :root {
-  --nex-accent-rgb: 255 255 255;
-  --nex-accent-fg: 9 9 11;
+  --nexdev-accent-rgb: 255 255 255;
+  --nexdev-accent-fg: 9 9 11;
   /* Resolution scale factor, set at runtime from lib/scale.js (1 = 1080p). */
   --ui-scale: 1;
 }
@@ -57,7 +57,7 @@ html, body, #root {
 code, .font-mono { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
 p { margin: 0; }
 
-::selection { background: rgb(var(--nex-accent-rgb) / 0.25); color: #fafafa; }
+::selection { background: rgb(var(--nexdev-accent-rgb) / 0.25); color: #fafafa; }
 
 /* ─── Scrollbars — solid Mantine ─────────────────────────────── */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -111,9 +111,9 @@ p { margin: 0; }
   .ox-btn-primary {
     @apply h-11 px-4 text-[14px] font-semibold tracking-tight rounded-ox transition-all duration-150 inline-flex items-center justify-center gap-2 whitespace-nowrap select-none active:scale-[0.98];
     cursor: pointer;
-    background: rgb(var(--nex-accent-rgb));
-    border: 1px solid rgb(var(--nex-accent-rgb));
-    color: rgb(var(--nex-accent-fg));
+    background: rgb(var(--nexdev-accent-rgb));
+    border: 1px solid rgb(var(--nexdev-accent-rgb));
+    color: rgb(var(--nexdev-accent-fg));
   }
   .ox-btn-primary:hover { filter: brightness(0.85); }
   .ox-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
@@ -138,7 +138,7 @@ p { margin: 0; }
   textarea.ox-input { @apply h-auto py-2.5; }
   .ox-input::placeholder { color: #5c5f66; font-weight: 400; }
   .ox-input:focus {
-    border-color: rgb(var(--nex-accent-rgb) / 0.45);
+    border-color: rgb(var(--nexdev-accent-rgb) / 0.45);
   }
   .ox-input:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -158,19 +158,19 @@ p { margin: 0; }
   }
 
   /* ═══════════════════════════════════════════════════════════
-     nex-* surface helpers (kept for the shells)
+     nexdev-* surface helpers (kept for the shells)
      ═══════════════════════════════════════════════════════════ */
-  .nex-glass {
+  .nexdev-glass {
     background: #1a1b1e;
     border: 1px solid #2c2e33;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
   }
 
-  .nex-card-interactive {
+  .nexdev-card-interactive {
     cursor: pointer;
     transition: border-color 180ms ease, background-color 180ms ease;
   }
-  .nex-card-interactive:hover {
+  .nexdev-card-interactive:hover {
     border-color: #5c5f66;
     background: #2c2e33;
   }
@@ -181,10 +181,10 @@ p { margin: 0; }
    by FiveM's CEF (unlike backdrop-filter / large blurs). fade-in
    has no fill so inline opacity styles regain control afterwards;
    fade-out holds its end state until the node unmounts. */
-@keyframes nex-fade-in  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes nex-fade-out { from { opacity: 1; } to { opacity: 0; } }
-.nex-fade-in  { animation: nex-fade-in 120ms ease-out; }
-.nex-fade-out { animation: nex-fade-out 100ms ease-in forwards; }
+@keyframes nexdev-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nexdev-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.nexdev-fade-in  { animation: nexdev-fade-in 120ms ease-out; }
+.nexdev-fade-out { animation: nexdev-fade-out 100ms ease-in forwards; }
 
 /* ═══════════════════════════════════════════════════════════════
    FORM CONTROLS
@@ -203,15 +203,15 @@ input[type='checkbox'].ox-check {
 }
 input[type='checkbox'].ox-check:hover { border-color: #5c5f66; }
 input[type='checkbox'].ox-check:checked {
-  background: rgb(var(--nex-accent-rgb));
-  border-color: rgb(var(--nex-accent-rgb));
+  background: rgb(var(--nexdev-accent-rgb));
+  border-color: rgb(var(--nexdev-accent-rgb));
 }
 input[type='checkbox'].ox-check:checked::after {
   content: '';
   position: absolute;
   top: 3px; left: 6px;
   width: 5px; height: 10px;
-  border: solid rgb(var(--nex-accent-fg));
+  border: solid rgb(var(--nexdev-accent-fg));
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -229,7 +229,7 @@ input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 16px; height: 16px;
   border-radius: 9999px;
-  background: rgb(var(--nex-accent-rgb));
+  background: rgb(var(--nexdev-accent-rgb));
   border: 3px solid #1a1b1e;
   cursor: pointer;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
@@ -237,7 +237,7 @@ input[type='range']::-webkit-slider-thumb {
 input[type='range']::-moz-range-thumb {
   width: 16px; height: 16px;
   border-radius: 9999px;
-  background: rgb(var(--nex-accent-rgb));
+  background: rgb(var(--nexdev-accent-rgb));
   border: 3px solid #1a1b1e;
   cursor: pointer;
 }

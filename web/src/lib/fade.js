@@ -1,9 +1,9 @@
 // Presence helper for fast CSS fades. Keeps a node mounted briefly
-// after `open` flips false so the .nex-fade-out animation can play,
+// after `open` flips false so the .nexdev-fade-out animation can play,
 // then unmounts it. Pair with:
 //   const mounted = useFadePresence(open);
 //   if (!mounted) return null;
-//   <div className={open ? 'nex-fade-in' : 'nex-fade-out'} />
+//   <div className={open ? 'nexdev-fade-in' : 'nexdev-fade-out'} />
 import { useEffect, useRef, useState } from 'react';
 
 export function useFadePresence(open, outMs = 100) {

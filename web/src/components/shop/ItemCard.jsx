@@ -20,7 +20,7 @@ export default function ItemCard({ item, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="ox-card nex-card-interactive group relative w-full overflow-hidden text-left p-0"
+      className="ox-card nexdev-card-interactive group relative w-full overflow-hidden text-left p-0"
     >
       {/* Buttons are unreliable flex containers in CEF — when the grid
           stretches the card, children may not follow and the card base

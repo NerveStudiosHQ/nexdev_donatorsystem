@@ -24,14 +24,14 @@ export function Modal({ open, onClose, children, zIndex = 50, width = 540, close
   return createPortal(
     (
         <div
-          className={`fixed inset-0 bg-black/75 flex items-center justify-center ${open ? 'nex-fade-in' : 'nex-fade-out'}`}
+          className={`fixed inset-0 bg-black/75 flex items-center justify-center ${open ? 'nexdev-fade-in' : 'nexdev-fade-out'}`}
           style={{ zIndex, opacity: isTop ? 1 : 0, pointerEvents: isTop && open ? 'auto' : 'none' }}
           onMouseDown={(e) => closeOnBackdrop && e.target === e.currentTarget && onClose && onClose()}
         >
           {/* Soft accent halo focusing the eye on the dialog */}
           <div
             className="absolute inset-0 pointer-events-none"
-            style={{ background: 'radial-gradient(ellipse 620px 520px at 50% 50%, rgb(var(--nex-accent-rgb) / 0.07), transparent 65%)' }}
+            style={{ background: 'radial-gradient(ellipse 620px 520px at 50% 50%, rgb(var(--nexdev-accent-rgb) / 0.07), transparent 65%)' }}
           />
           <div
             className="ox-panel max-h-[calc(90vh/var(--ui-scale))] overflow-visible flex flex-col"
@@ -246,7 +246,7 @@ export function Dropdown({ value, options, onChange, placeholder, fullWidth = tr
               <div
                 ref={menuRef}
                 style={menuStyle}
-                className="overflow-y-auto bg-[#25262b] border border-[#373a40] rounded-ox shadow-2xl nex-fade-in"
+                className="overflow-y-auto bg-[#25262b] border border-[#373a40] rounded-ox shadow-2xl nexdev-fade-in"
               >
                 {options.map((opt) => (
                   <button

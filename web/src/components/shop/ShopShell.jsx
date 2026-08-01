@@ -27,7 +27,7 @@ export default function ShopShell({ closing = false }) {
     <>
       <div
         style={{ opacity: modalDepth > 0 ? 0 : 1, pointerEvents: modalDepth > 0 || closing ? 'none' : 'auto' }}
-        className={`nex-glass relative z-10 w-[1608px] h-[908px] flex flex-col gap-6 p-6 rounded-[12px] overflow-hidden ${closing ? 'nex-fade-out' : 'nex-fade-in'}`}
+        className={`nexdev-glass relative z-10 w-[1608px] h-[908px] flex flex-col gap-6 p-6 rounded-[12px] overflow-hidden ${closing ? 'nexdev-fade-out' : 'nexdev-fade-in'}`}
       >
         <TopBar
           current={page}
@@ -49,7 +49,7 @@ export default function ShopShell({ closing = false }) {
         <div className="flex-1 w-full relative min-h-0">
           {/* key remount + CSS fade-in = the tab transition, without
               framer-motion's per-frame JS cost */}
-          <div key={page} className="absolute inset-0 flex flex-col nex-fade-in">
+          <div key={page} className="absolute inset-0 flex flex-col nexdev-fade-in">
             {page === 'home'     && <HomePage onSelectItem={setSelItem} onSelectDeal={setSelDeal} />}
             {page === 'tutorial' && <TutorialPage />}
           </div>

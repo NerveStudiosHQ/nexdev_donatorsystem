@@ -1,7 +1,7 @@
 // Applies the configured accent color to the CSS variables that the whole
 // theme is driven by. Every text-white / bg-white / border-white utility and
-// the ox.accent* / nex tokens follow `--nex-accent-rgb`; text that sits ON an
-// accent fill (primary buttons, badges, active pills) uses `--nex-accent-fg`,
+// the ox.accent* / nex tokens follow `--nexdev-accent-rgb`; text that sits ON an
+// accent fill (primary buttons, badges, active pills) uses `--nexdev-accent-fg`,
 // set to black or white based on the accent's luminance so it's always
 // readable.
 //
@@ -44,7 +44,7 @@ export function applyAccent(color) {
   if (!rgb) return;
 
   const root = document.documentElement.style;
-  root.setProperty('--nex-accent-rgb', rgb.join(' '));
+  root.setProperty('--nexdev-accent-rgb', rgb.join(' '));
   // Light accent → near-black text; dark accent → near-white text.
-  root.setProperty('--nex-accent-fg', luminance(rgb) > 0.45 ? '9 9 11' : '250 250 250');
+  root.setProperty('--nexdev-accent-fg', luminance(rgb) > 0.45 ? '9 9 11' : '250 250 250');
 }

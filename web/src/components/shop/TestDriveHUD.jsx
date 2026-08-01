@@ -81,7 +81,7 @@ export default function TestDriveHUD() {
   return (
     <div className={`fixed ${slot.outer} z-[200] pointer-events-none select-none`}>
           <div
-            className={`flex flex-col gap-2 min-w-[260px] px-5 py-3.5 rounded-2xl bg-zinc-950/95 border border-[#373a40] shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)] ${td.active ? 'nex-fade-in' : 'nex-fade-out'}`}
+            className={`flex flex-col gap-2 min-w-[260px] px-5 py-3.5 rounded-2xl bg-zinc-950/95 border border-[#373a40] shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)] ${td.active ? 'nexdev-fade-in' : 'nexdev-fade-out'}`}
           >
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">

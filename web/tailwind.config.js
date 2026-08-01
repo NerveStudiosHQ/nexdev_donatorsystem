@@ -10,12 +10,12 @@ export default {
         // Config.Theme.AccentColor. Because EVERY existing component uses
         // text-white / bg-white / border-white/[x], aliasing `white` to the
         // accent var recolors the entire UI in one stroke.
-        white: 'rgb(var(--nex-accent-rgb, 255 255 255) / <alpha-value>)',
+        white: 'rgb(var(--nexdev-accent-rgb, 255 255 255) / <alpha-value>)',
         // Readable foreground that sits ON an accent fill (primary buttons,
         // active pills, badges). Black for light accents, white for dark —
         // computed at runtime from the accent's luminance.
-        'accent-fg': 'rgb(var(--nex-accent-fg, 9 9 11) / <alpha-value>)',
-        accent: 'rgb(var(--nex-accent-rgb, 255 255 255) / <alpha-value>)',
+        'accent-fg': 'rgb(var(--nexdev-accent-fg, 9 9 11) / <alpha-value>)',
+        accent: 'rgb(var(--nexdev-accent-rgb, 255 255 255) / <alpha-value>)',
         ox: {
           bg: '#141517',
           surface: '#1a1b1e',
@@ -31,8 +31,8 @@ export default {
           muted: '#909296',
           subtle: '#c1c2c5',
           text: '#c1c2c5',
-          bright: 'rgb(var(--nex-accent-rgb, 255 255 255) / <alpha-value>)',
-          accent: 'rgb(var(--nex-accent-rgb, 255 255 255) / <alpha-value>)',
+          bright: 'rgb(var(--nexdev-accent-rgb, 255 255 255) / <alpha-value>)',
+          accent: 'rgb(var(--nexdev-accent-rgb, 255 255 255) / <alpha-value>)',
           'accent-dim': '#25262b',
           'accent-glow': '#373a40',
           danger: '#f87171',
@@ -49,26 +49,26 @@ export default {
         ox: '8px',
         'ox-lg': '12px',
         'ox-sm': '6px',
-        nex: '8px',
-        'nex-lg': '12px',
-        'nex-sm': '6px',
+        nexdev: '8px',
+        'nexdev-lg': '12px',
+        'nexdev-sm': '6px',
       },
       boxShadow: {
         panel:        '0 20px 60px rgba(0,0,0,0.65)',
         modal:        '0 20px 60px rgba(0,0,0,0.65)',
         card:         '0 1px 0 rgba(255,255,255,0.03), inset 0 1px 0 rgba(255,255,255,0.025)',
-        'card-hover': '0 14px 30px -16px rgba(0,0,0,0.70), 0 0 0 1px rgb(var(--nex-accent-rgb,255 255 255) / 0.16), inset 0 1px 0 rgba(255,255,255,0.05)',
-        'glow-accent':'0 0 28px -2px rgb(var(--nex-accent-rgb,255 255 255) / 0.30), 0 0 0 1px rgb(var(--nex-accent-rgb,255 255 255) / 0.22)',
+        'card-hover': '0 14px 30px -16px rgba(0,0,0,0.70), 0 0 0 1px rgb(var(--nexdev-accent-rgb,255 255 255) / 0.16), inset 0 1px 0 rgba(255,255,255,0.05)',
+        'glow-accent':'0 0 28px -2px rgb(var(--nexdev-accent-rgb,255 255 255) / 0.30), 0 0 0 1px rgb(var(--nexdev-accent-rgb,255 255 255) / 0.22)',
         // Tight glow for elements sitting near an overflow-hidden edge or
         // inside a small padded container — the full glow-accent halo gets
         // visibly cut off there.
-        'glow-accent-sm':'0 0 12px -3px rgb(var(--nex-accent-rgb,255 255 255) / 0.50), 0 0 0 1px rgb(var(--nex-accent-rgb,255 255 255) / 0.25)',
+        'glow-accent-sm':'0 0 12px -3px rgb(var(--nexdev-accent-rgb,255 255 255) / 0.50), 0 0 0 1px rgb(var(--nexdev-accent-rgb,255 255 255) / 0.25)',
         'glow-danger':'0 0 32px -2px rgba(248,113,113,0.35)',
         'inset-light':'inset 0 1px 0 rgba(255,255,255,0.05)',
       },
       backgroundImage: {
         'gradient-panel': 'linear-gradient(180deg, #1a1b1e, #1a1b1e)',
-        'gradient-accent': 'linear-gradient(180deg, rgb(var(--nex-accent-rgb,255 255 255)), rgb(var(--nex-accent-rgb,255 255 255)))',
+        'gradient-accent': 'linear-gradient(180deg, rgb(var(--nexdev-accent-rgb,255 255 255)), rgb(var(--nexdev-accent-rgb,255 255 255)))',
         'gradient-active': 'linear-gradient(180deg, #2c2e33, #2c2e33)',
         'gradient-card-hover': 'linear-gradient(180deg, #2c2e33, #2c2e33)',
       },
